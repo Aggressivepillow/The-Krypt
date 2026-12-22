@@ -31,7 +31,7 @@ test('a nickname in the server is shown instead of the Discord name', async ({ p
 test('the Architekt gets a title and tagline', async ({ page }) => {
   await signIn(page, 'owner');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['The Architekt']);
-  await expect(page.getByText('Omniscient. No questions asked.')).toBeVisible();
+  await expect(page.getByText('Omniscient', { exact: true })).toBeVisible();
 });
 
 test('someone outside the server is a seeker, and can sign out', async ({ page }) => {

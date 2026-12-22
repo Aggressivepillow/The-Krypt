@@ -93,7 +93,7 @@ export const hitSquad: Role = {
 export const architekt = {
   id: 'architekt',
   name: 'The Architekt',
-  tagline: `Omniscient. ${motto}`,
+  tagline: 'Omniscient',
 };
 
 export const job = [
