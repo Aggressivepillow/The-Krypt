@@ -2,7 +2,7 @@
 import Art from '../components/Art.astro';
 import Door from '../components/Door.astro';
 import { art } from '../data/art';
-import { asides, hitSquad, job, koffers, joinText, motto, roles, tagline, tome, trailText } from '../data/krypt';
+import { asides, hitSquad, job, koffers, joinText, ladder, lore, motto, roles, tagline, tome, trailText } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 
 const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
@@ -81,6 +81,7 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
         </li>
       ))}
     </ul>
+    <a class="onward" href="/ranks/">{ladder.link}</a>
   </section>
 
   <section class="squad">
@@ -100,6 +101,7 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
     <dl>
       {tome.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}
     </dl>
+    <a class="onward" href="/lore/">{lore.link}</a>
   </section>
 
   <section id="join" class="join">

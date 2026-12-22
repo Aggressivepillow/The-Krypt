@@ -1,0 +1,34 @@
+---
+import { architekt, ladder, lore, ranks } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+
+const needs = (jobs?: number) => (jobs === undefined ? ladder.byHand : jobs === 0 ? ladder.first : `${jobs} jobs finished`);
+---
+<Page title="The ranks | The Krypt" description={ladder.text}>
+  <section class="scroll">
+    <h1>{ladder.title}</h1>
+    <p>{ladder.text}</p>
+    <ol class="rungs" reversed>
+      <li class="above">
+        <h2>{architekt.name}</h2>
+        <p>{architekt.tagline}</p>
+      </li>
+      {[...ranks].reverse().map((rank) => (
+        <li>
+          <h2>{rank.name}</h2>
+          <span>{needs(rank.jobs)}</span>
+          <p>{rank.line}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="how">
+      <h2>{ladder.how}</h2>
+      <ul>{ladder.rules.map((rule) => <li>{rule}</li>)}</ul>
+    </div>
+    <article>
+      <h2>{ladder.cost.title}</h2>
+      {ladder.cost.text.map((text) => <p>{text}</p>)}
+    </article>
+    <a class="onward" href="/lore/">{lore.link}</a>
+  </section>
+</Page>

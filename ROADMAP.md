@@ -16,11 +16,13 @@ On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames, 
 
 A seeker posts a request, a broker prices it in aUEC, a harvester and a runner take it. Each side sees only its own part. Payment happens in the game only.
 
+## Done: 5. Ranks and 7. Lore
+
+Seven ranks counted from finished jobs, and four stories of the Krypt's own. The whiteboard points to the Star Citizen wikis for lore, but the terms ask for written permission for that. Not built: ranks for ambassadors and the hit squad, losing a rank, jobs kept for a rank.
+
 ## Later
 
-5. **Ranks.** Earned through finished jobs. Order still to be chosen.
 6. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
-7. **Lore.** Written pages, drawing on the Star Citizen wikis.
 8. **YouTube intro.** Unsettling, open to interpretation: Morse and binary messages, warped voices, role names flashing past. Commercial songs named on the whiteboard need a license.
 
 ## Open questions from the whiteboard

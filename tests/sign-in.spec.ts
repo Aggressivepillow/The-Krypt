@@ -15,7 +15,7 @@ test('a server member gets their name and roles', async ({ page }) => {
   await expect(page.getByText('Your name is in the ledger.')).toBeVisible();
   // The name is shown as typed, never as markup.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vex <b>Marrow</b>');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Broker', 'Runner']);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Shade', 'Broker', 'Runner']);
   expect(await session(page)).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
   await expect(page.getByText('Omniscient')).toHaveCount(0);
   // Going back to enlist while signed in leads to the dossier.
