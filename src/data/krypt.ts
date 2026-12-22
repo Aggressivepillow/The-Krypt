@@ -122,7 +122,7 @@ export const joinText =
 export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
-  kept: 'We read your Discord name and, if you are in our server, your roles there. They are kept in a cookie in your browser for one day, and nowhere else.',
+  kept: 'We read your Discord name and, if you are in our server, your nickname and roles there. They are kept in a cookie in your browser for one day, and nowhere else.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',

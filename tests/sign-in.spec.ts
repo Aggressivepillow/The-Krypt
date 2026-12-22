@@ -21,6 +21,12 @@ test('a server member gets their name and roles', async ({ page }) => {
   await expect(page).toHaveURL(/\/dossier\/$/);
 });
 
+test('a nickname in the server is shown instead of the Discord name', async ({ page }) => {
+  await signIn(page, 'nicknamed');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vex_Marrow');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Seeker']);
+});
+
 test('someone outside the server is a seeker, and can sign out', async ({ page }) => {
   await signIn(page, 'stranger');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('nobody');

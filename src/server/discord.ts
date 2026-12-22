@@ -55,19 +55,22 @@ export async function identify(config: Config, code: string, verifier: string): 
   try {
     const headers = { authorization: `Bearer ${token}` };
     const user = await readJson(await call(config, '/api/v10/users/@me', { headers }), 'user');
-    const name = user.global_name || user.username;
-    if (typeof name !== 'string') throw new Error('Discord sent no user name');
+    let name = user.global_name || user.username;
 
     let roles: string[] = [];
     if (config.server) {
       const response = await call(config, `/api/v10/users/@me/guilds/${config.server.id}/member`, { headers });
       // 404 means that the visitor is not in the server, which is allowed.
       if (response.status !== 404) {
-        const held = (await readJson(response, 'member')).roles;
+        const member = await readJson(response, 'member');
+        // A nickname in the server wins, so that members can go by their Star Citizen name here.
+        name = member.nick || name;
+        const held = member.roles;
         if (!Array.isArray(held)) throw new Error('Discord sent no role list');
         roles = [...new Set(held.flatMap((id) => config.server!.roles.get(String(id)) ?? []))];
       }
     }
+    if (typeof name !== 'string') throw new Error('Discord sent no user name');
     return { name: name.slice(0, 64), roles };
   } finally {
     // The token has done its job. Sign-in still counts if Discord fails to revoke it.

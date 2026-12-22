@@ -30,7 +30,7 @@ Sign-in stays closed until this is done. The rest of the site works without it.
 4. Put the client ID and client secret from the OAuth2 page in `.env`, and make a `SESSION_SECRET` with the command shown there.
 5. Run `npm run dev` and open http://localhost:4321/enlist/.
 
-To give people Krypt roles from your Discord server, also fill in `DISCORD_SERVER_ID` and `DISCORD_ROLES`. Turn on Developer Mode in Discord's Advanced settings, then right-click a server or role to copy its ID.
+To show members under their nickname in your Discord server, fill in `DISCORD_SERVER_ID`. To give them Krypt roles from it as well, fill in `DISCORD_ROLES`. Turn on Developer Mode in Discord's Advanced settings, then right-click a server or role to copy its ID.
 
 For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/callback` on the OAuth2 page. Then add `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` and a new `SESSION_SECRET` to the Vercel project under Settings, Environment Variables, for Production, and redeploy.
 

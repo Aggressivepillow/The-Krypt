@@ -10,7 +10,7 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 ## Now: 3. Live
 
-On Vercel. Left to do: the owner adds the Discord settings, then sign-in is checked against the real Discord.
+On Vercel, with Discord sign-in on. Left to do: connect the owner's Discord server for nicknames and roles.
 
 ## Later
 

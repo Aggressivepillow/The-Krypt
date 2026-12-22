@@ -41,9 +41,7 @@ export function readConfig(): Config | null {
 
   const serverId = getSecret('DISCORD_SERVER_ID');
   const roleText = getSecret('DISCORD_ROLES');
-  if (Boolean(serverId) !== Boolean(roleText)) {
-    throw new Error('Set both DISCORD_SERVER_ID and DISCORD_ROLES, or neither');
-  }
+  if (roleText && !serverId) throw new Error('DISCORD_ROLES needs DISCORD_SERVER_ID');
   if (serverId && !isId(serverId)) throw new Error('DISCORD_SERVER_ID must be a number');
 
   return {
@@ -54,6 +52,6 @@ export function readConfig(): Config | null {
     sessionSecret: new TextEncoder().encode(secret),
     // Only the tests change this, to use a stand-in for Discord.
     discordUrl: getSecret('DISCORD_URL') || 'https://discord.com',
-    server: serverId && roleText ? { id: serverId, roles: readRoles(roleText) } : undefined,
+    server: serverId ? { id: serverId, roles: roleText ? readRoles(roleText) : new Map() } : undefined,
   };
 }

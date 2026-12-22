@@ -9,8 +9,9 @@ const PORT = 4330;
 const REDIRECT = 'http://localhost:4321/auth/callback';
 const BASIC = `Basic ${Buffer.from('10001:test-client-secret').toString('base64')}`;
 
-const people: Record<string, { user: object; roles: string[] | null }> = {
+const people: Record<string, { user: object; roles: string[] | null; nick?: string }> = {
   member: { user: { id: '1', username: 'vex', global_name: 'Vex <b>Marrow</b>' }, roles: ['90001', '90002', '99999'] },
+  nicknamed: { user: { id: '3', username: 'plain', global_name: 'Plain Name' }, roles: [], nick: 'Vex_Marrow' },
   stranger: { user: { id: '2', username: 'nobody', global_name: null }, roles: null },
 };
 const codes = new Map<string, { who: string; challenge: string }>();
@@ -62,8 +63,8 @@ createServer(async (req, res) => {
   if (!who) return json(401, {});
   if (url.pathname === '/api/v10/users/@me') return json(200, people[who]!.user);
   if (url.pathname === '/api/v10/users/@me/guilds/50005/member') {
-    const roles = people[who]!.roles;
-    return roles ? json(200, { roles }) : json(404, {});
+    const { roles, nick = null } = people[who]!;
+    return roles ? json(200, { nick, roles }) : json(404, {});
   }
   json(404, {});
 }).listen(PORT);
