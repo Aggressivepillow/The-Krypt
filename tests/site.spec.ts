@@ -28,7 +28,7 @@ test('the keyboard opens the doors', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#inside')).toHaveJSProperty('inert', true);
   // Nothing but the title is on the page at first.
-  await expect(page.locator('#enter')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#enter span')).toHaveCSS('opacity', '0');
   await page.keyboard.press('Enter');
   await expect(page.locator('#threshold')).toBeHidden({ timeout: 8000 });
 });
@@ -64,6 +64,14 @@ test('the site is readable without JavaScript', async ({ browser }) => {
   await expect(page.locator('#threshold')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Broker' })).toBeVisible();
   await context.close();
+});
+
+test('a click still opens the page when the script does not load', async ({ page }) => {
+  await page.route('**/*.js', (route) => route.abort());
+  await page.goto('/');
+  await page.locator('#threshold').click({ position: { x: 40, y: 40 } });
+  await expect(page.locator('#threshold')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
 test('terminal answers, recalls and rejects commands', async ({ page }) => {
