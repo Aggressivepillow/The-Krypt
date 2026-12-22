@@ -1,0 +1,48 @@
+---
+import { board } from '../data/krypt';
+import { MAX_BODY, spotFields } from '../server/spot';
+
+interface Props { typed: (name: string) => string }
+const { typed } = Astro.props;
+const words = board.spot;
+const system = typed('system');
+---
+<details class="spot" open={spotFields.some((name) => typed(name))}>
+  <summary>{words.title}</summary>
+  <div class="paper">
+    <p>{words.text}</p>
+    <div>
+      <label for="system">{words.system}</label>
+      <select id="system" name="system">
+        <option value="">{words.none}</option>
+        {words.systems.map((name) => <option selected={name === system}>{name}</option>)}
+      </select>
+    </div>
+    <fieldset>
+      <legend>{words.ground}</legend>
+      <div>
+        <label for="body">{words.body}</label>
+        <input id="body" name="body" value={typed('body')} maxlength={MAX_BODY} autocomplete="off" />
+      </div>
+      <div class="pair">
+        <div>
+          <label for="latitude">{words.latitude}</label>
+          <input id="latitude" name="latitude" value={typed('latitude')} maxlength="16" autocomplete="off" aria-describedby="degrees-hint" />
+        </div>
+        <div>
+          <label for="longitude">{words.longitude}</label>
+          <input id="longitude" name="longitude" value={typed('longitude')} maxlength="16" autocomplete="off" aria-describedby="degrees-hint" />
+        </div>
+      </div>
+      <p id="degrees-hint">{words.degreesHint}</p>
+    </fieldset>
+    <fieldset>
+      <legend>{words.space}</legend>
+      <div>
+        <label for="showlocation">{words.showlocation}</label>
+        <input id="showlocation" name="showlocation" value={typed('showlocation')} maxlength="120" autocomplete="off" aria-describedby="showlocation-hint" />
+        <p id="showlocation-hint">{words.showlocationHint}</p>
+      </div>
+    </fieldset>
+  </div>
+</details>

@@ -1,4 +1,5 @@
 ---
+import SpotFields from '../../components/SpotFields.astro';
 import { board, job, roles } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { act, limits, readRequest, type Action, type Problem, type Shown } from '../../server/board';
@@ -39,7 +40,9 @@ const facts = request ? [
   ['Koffer', request.koffer.name],
   ['Posted', date(request.posted)],
   ['Goes to', request.destination],
+  ['Exact spot', request.destinationSpot ?? (request.spotSealed && board.spot.sealed)],
   ['Lies at', request.pickup],
+  ['Exactly at', request.pickupSpot],
   ['Price', request.price !== undefined && amount(request.price)],
   ['Harvester is paid', request.harvesterPay !== undefined && amount(request.harvesterPay)],
   ['Runner is paid', request.runnerPay !== undefined && amount(request.runnerPay)],
@@ -94,20 +97,22 @@ const amounts = request ? [
                   <input id="pickup" name="pickup" value={typed('pickup')} maxlength={limits.pickup} required autocomplete="off" />
                 </div>
               )}
+              {action === 'found' && <SpotFields typed={typed} />}
               <button class="button" name="do" value={action}>{board.actions[action].button}</button>
             </form>
           ))}
           {careful.map((action) => (
-            <details>
+            <details open={problem !== null && form.get('do') === action}>
               <summary>{board.actions[action].button}</summary>
               <form method="post" class="paper">
                 <p>{board.actions[action].text}</p>
                 {action === 'drop-koffer' && (
                   <div>
                     <label for="left-at">Where do you leave it?</label>
-                    <input id="left-at" name="pickup" maxlength={limits.pickup} required autocomplete="off" />
+                    <input id="left-at" name="pickup" value={typed('pickup')} maxlength={limits.pickup} required autocomplete="off" />
                   </div>
                 )}
+                {action === 'drop-koffer' && <SpotFields typed={typed} />}
                 <button class="button" name="do" value={action}>Yes, do it</button>
               </form>
             </details>

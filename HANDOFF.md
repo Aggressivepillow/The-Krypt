@@ -4,8 +4,8 @@
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
 - **Trail to the Discord invite:** merged, at `/knox/`. On 2026-12-22 its deploy waited on the daily limit. `TRAIL` is set in Vercel. The real trail was solved from start to end on a local server.
-- **Request board:** merged. The owner connected a free Neon database on 2026-12-22 (`neon-champagne-lens`, Washington, Production only). The board opens with the first deploy after that.
-- **Validation:** type check clean; 92 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Request board:** merged. The owner connected a free Neon database on 2026-12-22 (`neon-champagne-lens`, Washington, Production only). It is live, and the owner reports posting a first request. A whole job has not been tried there. Optional coordinates are built on `claude/project-thread-agmia2` and wait for the owner's word; the first use after a deploy adds two columns to the live table.
+- **Validation:** type check clean; 96 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 

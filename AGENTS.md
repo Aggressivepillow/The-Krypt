@@ -13,7 +13,7 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 - `src/scripts/threshold.ts`: entrance, doors, Morse light. `smoke.ts`: smoke title. `sound.ts`: generated door sound. `terminal.ts`: commands.
 - `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
 - `src/pages/knox/`: the trail of puzzles that ends in the Discord invite. `src/server/trail.ts`: its settings, answer check and progress cookie.
-- `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table.
+- `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table. `src/server/spot.ts`: checks optional coordinates.
 - `src/styles/krypt.css`: all styles. Every color is a variable at the top, the drawings and the picture tint included; only `public/favicon.svg` has its own. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
 
 ## Rules
