@@ -1,6 +1,6 @@
 # The Krypt
 
-The website of The Krypt, a Star Citizen organization that trades in information, dead drops and deliveries. Unofficial fansite, not affiliated with the Cloud Imperium group of companies.
+The website of The Krypt, a Star Citizen organization that trades in information, dead drops and deliveries. Live at https://enter-the-krypt.vercel.app. Unofficial fansite, not affiliated with the Cloud Imperium group of companies.
 
 ## Run it
 
@@ -31,6 +31,8 @@ Sign-in stays closed until this is done. The rest of the site works without it.
 5. Run `npm run dev` and open http://localhost:4321/enlist/.
 
 To give people Krypt roles from your Discord server, also fill in `DISCORD_SERVER_ID` and `DISCORD_ROLES`. Turn on Developer Mode in Discord's Advanced settings, then right-click a server or role to copy its ID.
+
+For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/callback` on the OAuth2 page. Then add `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` and a new `SESSION_SECRET` to the Vercel project under Settings, Environment Variables, for Production, and redeploy.
 
 Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 

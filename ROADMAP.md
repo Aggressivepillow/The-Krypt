@@ -8,17 +8,17 @@ Black page with smoke title, hidden click, stone doors with sound, terminal, kof
 
 Built and tested against a stand-in for Discord. Everyone starts as a seeker; other roles come from roles in the Discord server.
 
-## Next: go live
+## Now: 3. Live
 
-Choose a host, create the Discord application, and put the settings there. The site needs a host that runs Node, not a plain file host.
+On Vercel. Left to do: the owner adds the Discord settings, then sign-in is checked against the real Discord.
 
 ## Later
 
-3. **Requests.** A seeker posts a request, a broker prices it in in-game currency, a harvester and a runner take it. Needs a database. Payment happens in the game only.
-4. **Ranks.** Earned through finished jobs. Order still to be chosen.
-5. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
-6. **Lore.** Written pages, drawing on the Star Citizen wikis.
-7. **YouTube intro.** Unsettling, open to interpretation: Morse and binary messages, warped voices, role names flashing past. Commercial songs named on the whiteboard need a license.
+4. **Requests.** A seeker posts a request, a broker prices it in in-game currency, a harvester and a runner take it. Needs a database. Payment happens in the game only.
+5. **Ranks.** Earned through finished jobs. Order still to be chosen.
+6. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
+7. **Lore.** Written pages, drawing on the Star Citizen wikis.
+8. **YouTube intro.** Unsettling, open to interpretation: Morse and binary messages, warped voices, role names flashing past. Commercial songs named on the whiteboard need a license.
 
 ## Open questions from the whiteboard
 
