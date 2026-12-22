@@ -1,5 +1,5 @@
 ---
-import Gate from '../components/Gate.astro';
+import Art from '../components/Art.astro';
 import { enlist } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
@@ -28,6 +28,6 @@ const problem = Object.hasOwn(enlist.problems, asked) ? enlist.problems[asked] :
         </>
       ) : <p>{enlist.closed}</p>}
     </div>
-    <div class="arch"><Gate /></div>
+    <div class="arch"><Art name="sign-in" now /></div>
   </section>
 </Page>

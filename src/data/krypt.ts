@@ -5,7 +5,9 @@
 
 export type ArtKey =
   | 'seeker' | 'broker' | 'hacker' | 'explorer' | 'agent' | 'runner' | 'ambassador'
-  | 'hit-squad' | 'koffer-intelligence' | 'koffer-dead-drop' | 'koffer-goods';
+  | 'architekt' | 'hit-squad' | 'squad-leader' | 'squad-intel' | 'squad-weapons' | 'squad-medic'
+  | 'koffer-intelligence' | 'koffer-dead-drop' | 'koffer-goods'
+  | 'hall-computer' | 'hall-phone' | 'sign-in' | 'empty-grave' | 'empty-board' | 'knox-background';
 
 export interface Role {
   id: string;
@@ -84,8 +86,9 @@ export const hitSquad: Role = {
   id: 'hit-squad',
   name: 'The hit squad',
   does: 'Called when a deal goes bad',
+  // Pictures and positions are in the same order.
   detail: 'Four people in black suits. In the Verse, they are what stands behind a promise made in the Krypt.',
-  art: ['hit-squad'],
+  art: ['squad-leader', 'squad-intel', 'squad-weapons', 'squad-medic'],
   positions: ['Leader', 'Intel specialist', 'Weapons specialist', 'Combat medic'],
 };
 
@@ -98,7 +101,7 @@ export const architekt = {
 
 /**
  * The rank ladder, lowest first. This list is the only place that sets the names, their order
- * and how many finished jobs each one takes. Not yet confirmed by the owner.
+ * and how many finished jobs each one takes.
  * A rank without a number is given by hand: connect its id to a Discord role in DISCORD_ROLES.
  */
 export interface Rank {

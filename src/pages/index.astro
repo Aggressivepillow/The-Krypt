@@ -1,6 +1,6 @@
 ---
+import Art from '../components/Art.astro';
 import Door from '../components/Door.astro';
-import Gate from '../components/Gate.astro';
 import { art } from '../data/art';
 import { asides, hitSquad, job, koffers, joinText, ladder, lore, motto, roles, tagline, tome, trailText } from '../data/krypt';
 import Page from '../layouts/Page.astro';
@@ -21,7 +21,10 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
   </div>
 
   <section class="hero">
-    <Gate />
+    <picture>
+      <source media="(max-width: 760px)" srcset={art('hall-phone').src} />
+      <Art class="hall" name="hall-computer" now />
+    </picture>
     <div class="pitch">
       <h1 id="top-title" tabindex="-1">{tagline}</h1>
       <p>{motto}</p>
@@ -46,7 +49,7 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
     <ul>
       {koffers.map((k) => (
         <li>
-          <img src={art(k.art).src} width="88" height="88" alt="" />
+          <Art name={k.art} />
           <h3>{k.name}</h3>
           <p>{k.text}</p>
         </li>
@@ -67,7 +70,7 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
       {roles.map((r) => (
         <li class={r.art.length > 1 ? 'many' : undefined}>
           <div class="faces">
-            {r.art.map((a) => <img src={art(a).src} width="210" height="210" alt="" loading="lazy" />)}
+            {r.art.map((a) => <Art name={a} />)}
           </div>
           <div>
             <h3>{r.name}</h3>
@@ -82,13 +85,15 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
   </section>
 
   <section class="squad">
-    <img src={art('hit-squad').src} width="138" height="138" alt="" loading="lazy" />
+    <Art name="hit-squad" />
     <div>
       <h2>{hitSquad.name}</h2>
       <p class="does">{hitSquad.does}</p>
       <p>{hitSquad.detail}</p>
-      <p class="positions">{hitSquad.positions!.join(', ')}</p>
     </div>
+    <ul>
+      {hitSquad.art.map((a, i) => <li><Art name={a} /><p>{hitSquad.positions![i]}</p></li>)}
+    </ul>
   </section>
 
   <section id="tome" class="tome">

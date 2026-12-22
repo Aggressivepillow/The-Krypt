@@ -1,12 +1,13 @@
 # Handoff
 
-- **Objective:** go live. The site is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
+- **Objective:** put the new art and the logo on the site. Pictures are black and white or lilac: change `look` in `src/data/art.ts`.
+- **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
-- **Trail to the Discord invite:** merged, at `/knox/`. On 2026-12-22 its deploy waited on the daily limit. `TRAIL` is set in Vercel. The real trail was solved from start to end on a local server.
-- **Request board:** merged. The owner connected a free Neon database on 2026-12-22 (`neon-champagne-lens`, Washington, Production only). The board has been live since 2026-12-22. A whole job has not been tried there yet.
-- **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier, built on `claude/project-thread-6h30dm`. The owner has not confirmed the names, order, job counts or stories. All of them are in `src/data/krypt.ts`.
-- **Validation:** type check clean; 106 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Trail to the Discord invite:** live at `/knox/`, and solved from start to end on the live site on 2026-12-22. `TRAIL` is set in Vercel.
+- **Request board:** live since 2026-12-22, on a free Neon database (`neon-champagne-lens`, Washington, Production only). The owner posted a test request there. A whole job has not been tried live.
+- **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
+- **Validation:** type check clean; 108 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
@@ -16,14 +17,15 @@
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
-- The owner wants the site black and lilac "for now" (2026-12-22). The pictures keep their own colors on disk and are tinted by `--tint` in `krypt.css`.
+- The owner wants the site black and lilac "for now" (2026-12-22). They then asked for the pictures in black and white, with small logos in purple. The picture files are black and white; the lilac look is a tint in `krypt.css`.
 - The door sound is generated in the browser, so there is no audio file to license.
-- The original artwork is lost, so the pictures cut from the whiteboard stay. They are 70 to 210 pixels wide; do not show them larger.
+- The pictures come from the owner's art kit, kept outside the repository. To replace one, keep its file name in `src/assets/art/` and save it black and white, 640 pixels wide for squares. `ambassador.webp` is still a 210 pixel whiteboard crop, until its replacement arrives; do not show it larger.
+- The logo is The Keeper, chosen by the owner on 2026-12-22. Source files for Discord and print are kept outside the repository.
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
 - The owner wants visitors to earn the Discord invite by solving secrets on the site. The repository is public, so puzzles, answers and invite are Vercel settings. Progress is a signed cookie for 90 days; there is no limit on guesses, so answers are phrases rather than single common words.
 - Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
-- Ranks, chosen while building and not yet confirmed by the owner: a rank is counted from finished jobs each time the dossier opens, so nothing extra is stored, and striking a finished job from the board takes it off the count. Voidwalker is given by hand through a Discord role, `voidwalker` in `DISCORD_ROLES`.
+- Ranks: a rank is counted from finished jobs each time the dossier opens, so nothing extra is stored, and striking a finished job from the board takes it off the count. Voidwalker is given by hand through a Discord role, `voidwalker` in `DISCORD_ROLES`.
 - The stories name nothing from the game, because its terms ask for written permission for that. The owner wants everything to make sense in Star Citizen's world, so write stations, airlocks and data, not candles, paper and stone.
 - The board creates its own table on first use, so there is no separate setup step.
 
@@ -38,4 +40,4 @@
 
 ## Next
 
-Try the roles and the board on the live site, then get the owner's word on the ranks and stories. See `ROADMAP.md`.
+Try the roles and the board on the live site, then a whole job on the board. See `ROADMAP.md`.

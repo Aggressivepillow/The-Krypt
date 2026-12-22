@@ -12,11 +12,11 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames, the Architekt title and the runner, broker, harvester and ambassador roles.
 
-## Live: 4. Requests
+## Done: 4. Requests
 
 A seeker posts a request, a broker prices it in aUEC, a harvester and a runner take it. Each side sees only its own part. Payment happens in the game only.
 
-## Built, waiting for the owner's word: 5. Ranks and 7. Lore
+## Done: 5. Ranks and 7. Lore
 
 Seven ranks counted from finished jobs, and four stories of the Krypt's own. The whiteboard points to the Star Citizen wikis for lore, but the terms ask for written permission for that. Not built: ranks for ambassadors and the hit squad, losing a rank, jobs kept for a rank.
 
@@ -30,7 +30,7 @@ Seven ranks counted from finished jobs, and four stories of the Krypt's own. The
 - What is Knox? Currently a hidden vault, reached by reading the Morse light on the entrance page and typing the word. The trail of puzzles to the Discord invite lies in it.
 - What does information cost, and how is it paid for in the game?
 - Rank names to choose from: wraith, spectre, phantom, apparition, lemure, shade, geist, phantasm, spirit, banshee, demon, goryo, hantu, jinn, mare, myling, obake, oni, onryo, poltergeist, raiju, revenant, yurei, yokai, dybbuk, warlock, magus, witch, sorcerer, ashbringer, mistspeaker, voidwalker, tracker, houndmaster.
-- Logo: the whiteboard asks for shadow, negative space and a cryptic symbol. The keyhole on the doors is a candidate.
+- Logo: decided 2026-12-22, The Keeper. A hooded figure whose face and open robe are the keyhole on the doors. Drawn in `src/components/Keeper.astro` and `public/favicon.svg`.
 
 ## Limits set by Star Citizen's terms
 

@@ -1,6 +1,6 @@
 ---
-import { art } from '../data/art';
 import { board } from '../data/krypt';
+import Art from './Art.astro';
 import type { Shown } from '../server/board';
 import { amount } from '../server/format';
 
@@ -10,7 +10,7 @@ const { request } = Astro.props;
 const figure = request.price ?? request.harvesterPay ?? request.runnerPay;
 ---
 <li>
-  <img src={art(request.koffer.art).src} width="72" height="72" alt="" loading="lazy" />
+  <Art name={request.koffer.art} />
   <div>
     <h3><a href={`/board/${request.id}/`}>{request.title ?? `${board.sealed} ${request.id}`}</a></h3>
     <p>{request.koffer.name}{request.destination && `, to ${request.destination}`}</p>
