@@ -1,0 +1,37 @@
+---
+import { art } from '../data/art';
+import { dossier, roles } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+import { readConfig } from '../server/config';
+import { readSession } from '../server/session';
+
+export const prerender = false;
+
+const visitor = await readSession(readConfig(), Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/');
+
+const given = roles.filter((role) => visitor.roles.includes(role.id));
+const held = given.length ? given : roles.filter((role) => role.id === 'seeker');
+---
+<Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
+  <section class="room">
+    <div>
+      <p>{dossier.greeting}</p>
+      <h1>{visitor.name}</h1>
+      {!given.length && <p>{dossier.seeker}</p>}
+      <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
+    </div>
+    <ul class="held">
+      {held.map((role) => (
+        <li>
+          <img src={art(role.art[0]!).src} width="210" height="210" alt="" />
+          <div>
+            <h2>{role.name}</h2>
+            <p class="does">{role.does}</p>
+            <p>{role.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Page>

@@ -1,15 +1,33 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Made-up values for the stand-in in tests/fake-discord.ts. None of them is a real credential.
+const signIn = {
+  SITE_URL: 'http://localhost:4321',
+  DISCORD_CLIENT_ID: '10001',
+  DISCORD_CLIENT_SECRET: 'test-client-secret',
+  SESSION_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
+  DISCORD_SERVER_ID: '50005',
+  DISCORD_ROLES: 'broker:90001, runner:90002',
+  DISCORD_URL: 'http://localhost:4330',
+};
+const site = (port: number, env: Record<string, string>) => ({
+  command: 'node dist/server/entry.mjs',
+  url: `http://localhost:${port}`,
+  env: { HOST: 'localhost', PORT: String(port), ...env },
+  reuseExistingServer: false,
+});
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   workers: 4,
   use: { baseURL: 'http://localhost:4321' },
-  webServer: {
-    command: 'npm run build && npx astro preview --ignore-lock',
-    url: 'http://localhost:4321',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    { command: 'node tests/fake-discord.ts', url: 'http://localhost:4330/ready', reuseExistingServer: false },
+    site(4321, signIn),
+    // Every value emptied, so that a developer's own settings cannot open it.
+    site(4322, Object.fromEntries(Object.keys(signIn).map((key) => [key, '']))),
+  ],
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

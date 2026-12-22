@@ -116,8 +116,25 @@ export const tome = [
   },
 ];
 
-export const membership =
-  'The rolls are not open yet. When they are, an ambassador will be the one to let you in.';
+export const joinText =
+  'Everyone comes in as a seeker. The other roles are given by an ambassador, never asked for.';
+
+export const enlist = {
+  title: 'Give us a name',
+  text: 'Sign in with Discord. We never see your password.',
+  kept: 'We read your Discord name and, if you are in our server, your roles there. They are kept in a cookie in your browser for one day, and nowhere else.',
+  closed: 'The rolls are closed for now. Come back later.',
+  problems: {
+    expired: 'That took too long, or it did not start here. Try again.',
+    refused: 'You turned back at Discord. Nothing was kept.',
+    discord: 'Discord did not answer properly. Try again in a minute.',
+  } as Record<string, string>,
+};
+
+export const dossier = {
+  greeting: 'You are in the book as',
+  seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
+};
 
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */
 export const knox = [

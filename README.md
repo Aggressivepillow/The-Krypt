@@ -16,8 +16,23 @@ Then open http://localhost:4321.
 | Command | Does |
 | --- | --- |
 | `npm run build` | Writes the finished site to `dist/` |
+| `npm start` | Runs the built site, with the settings in `.env` |
 | `npm run check` | Type checks |
 | `npm test` | Builds the site and tests it in Chromium, desktop and phone. Run `npx playwright install chromium` once first |
+
+## Turn on Discord sign-in
+
+Sign-in stays closed until this is done. The rest of the site works without it.
+
+1. Open the [Discord developer portal](https://discord.com/developers/applications), choose **New Application** and name it The Krypt.
+2. On its **OAuth2** page, add the redirect `http://localhost:4321/auth/callback`. Add the same path on the real address once the site has one.
+3. Copy the settings file: `Copy-Item .env.example .env`
+4. Put the client ID and client secret from the OAuth2 page in `.env`, and make a `SESSION_SECRET` with the command shown there.
+5. Run `npm run dev` and open http://localhost:4321/enlist/.
+
+To give people Krypt roles from your Discord server, also fill in `DISCORD_SERVER_ID` and `DISCORD_ROLES`. Turn on Developer Mode in Discord's Advanced settings, then right-click a server or role to copy its ID.
+
+Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 
 ## Change the wording
 

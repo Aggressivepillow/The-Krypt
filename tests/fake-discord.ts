@@ -1,0 +1,69 @@
+/**
+ * A stand-in for Discord, used only by the tests. It checks what the real one checks:
+ * client, redirect address, PKCE and that a code is used once.
+ */
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+
+const PORT = 4330;
+const REDIRECT = 'http://localhost:4321/auth/callback';
+const BASIC = `Basic ${Buffer.from('10001:test-client-secret').toString('base64')}`;
+
+const people: Record<string, { user: object; roles: string[] | null }> = {
+  member: { user: { id: '1', username: 'vex', global_name: 'Vex <b>Marrow</b>' }, roles: ['90001', '90002', '99999'] },
+  stranger: { user: { id: '2', username: 'nobody', global_name: null }, roles: null },
+};
+const codes = new Map<string, { who: string; challenge: string }>();
+const tokens = new Map<string, string>();
+let count = 0;
+
+createServer(async (req, res) => {
+  const url = new URL(req.url!, `http://localhost:${PORT}`);
+  let text = '';
+  for await (const chunk of req) text += chunk;
+  const body = new URLSearchParams(text);
+  const json = (status: number, value: unknown) =>
+    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
+  const who = tokens.get((req.headers.authorization ?? '').replace('Bearer ', ''));
+
+  if (url.pathname === '/ready') return json(200, { live: tokens.size });
+
+  if (url.pathname === '/oauth2/authorize') {
+    const q = url.searchParams;
+    if (q.get('client_id') !== '10001' || q.get('redirect_uri') !== REDIRECT || q.get('code_challenge_method') !== 'S256') {
+      return json(400, { error: 'invalid_request' });
+    }
+    const back = (extra: Record<string, string>) =>
+      `${REDIRECT}?${new URLSearchParams({ ...extra, state: q.get('state')! })}`.replaceAll('&', '&amp;');
+    const links = Object.keys(people).map((name) => {
+      const code = `code-${name}-${++count}`;
+      codes.set(code, { who: name, challenge: q.get('code_challenge')! });
+      return `<a href="${back({ code })}">${name}</a>`;
+    });
+    links.push(`<a href="${back({ error: 'access_denied' })}">cancel</a>`, `<a href="${back({ code: 'wrong' })}">broken</a>`);
+    return res.writeHead(200, { 'content-type': 'text/html' }).end(links.join(' '));
+  }
+
+  if (url.pathname === '/api/oauth2/token') {
+    const found = codes.get(body.get('code') ?? '');
+    codes.delete(body.get('code') ?? '');
+    const challenge = createHash('sha256').update(body.get('code_verifier') ?? '').digest('base64url');
+    if (req.headers.authorization !== BASIC || body.get('redirect_uri') !== REDIRECT || found?.challenge !== challenge) {
+      return json(400, { error: 'invalid_grant' });
+    }
+    const token = `token-${++count}`;
+    tokens.set(token, found.who);
+    return json(200, { access_token: token, token_type: 'Bearer' });
+  }
+  if (url.pathname === '/api/oauth2/token/revoke') {
+    tokens.delete(body.get('token') ?? '');
+    return json(200, {});
+  }
+  if (!who) return json(401, {});
+  if (url.pathname === '/api/v10/users/@me') return json(200, people[who]!.user);
+  if (url.pathname === '/api/v10/users/@me/guilds/50005/member') {
+    const roles = people[who]!.roles;
+    return roles ? json(200, { roles }) : json(404, {});
+  }
+  json(404, {});
+}).listen(PORT);

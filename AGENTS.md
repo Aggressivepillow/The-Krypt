@@ -4,14 +4,15 @@ Read `HANDOFF.md` for the current state and `ROADMAP.md` for what comes next.
 
 ## What this is
 
-A static Astro site in TypeScript, one page, no backend, no UI framework. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
+An Astro site in TypeScript, no UI framework, no database. The front page is built once; sign-in pages run on the server through the Node adapter. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
 
 ## Layout
 
 - `src/data/krypt.ts`: all wording. Change text here, never in the page or the terminal.
 - `src/pages/index.astro`: the page. `src/components/`: the stone doors and the gate drawing.
 - `src/scripts/threshold.ts`: entrance, doors, Morse light. `smoke.ts`: smoke title. `sound.ts`: generated door sound. `terminal.ts`: commands.
-- `src/styles/krypt.css`: all styles. `tests/site.spec.ts`: browser tests.
+- `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
+- `src/styles/krypt.css`: all styles. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there.
 
 ## Rules
 
@@ -19,6 +20,9 @@ A static Astro site in TypeScript, one page, no backend, no UI framework. The ow
 - Nothing may be sold for real money, sit behind a fee, or carry advertising. Star Citizen's terms forbid it for fansites and for in-game services. Keep the unofficial-fansite notice in the footer.
 - The theme is fiction inside the game. Build nothing that collects or trades information about real people, or that helps attack real systems.
 - Keep the Content-Security-Policy in `astro.config.mjs` strict: no inline `style` attributes, no third-party scripts. Write user input with `textContent`.
+- Store as little about visitors as possible. If that changes, change `enlist.kept` in `krypt.ts`, which tells them what is kept.
+- Check a role on the server for every page or action that needs one. Roles are read at sign-in and last up to a day.
+- Log no tokens, codes or response bodies.
 - The site must stay readable without JavaScript and respect reduced motion.
 - Anything in the browser code can be read by visitors. Hidden commands are puzzles, not protection.
 

@@ -11,12 +11,15 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "playwright test"
+    "start": "node --env-file-if-exists=.env dist/server/entry.mjs",
+    "test": "astro build && playwright test"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/pirata-one": "^5.3.1",
-    "astro": "^7.5.3"
+    "astro": "^7.5.3",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

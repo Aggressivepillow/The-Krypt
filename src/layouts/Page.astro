@@ -1,0 +1,44 @@
+---
+import '@fontsource/pirata-one/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/krypt.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <slot name="before" />
+
+    <div id="inside">
+      <header>
+        <a class="mark" href="/#main">The Krypt</a>
+        <nav aria-label="Sections">
+          <a href="/#koffers">Koffers</a>
+          <a href="/#roles">Roles</a>
+          <a href="/#tome">Tome</a>
+          <a href="/#join">Join</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer>
+        <p class="binary" aria-hidden="true">01010011 01000101 01000101 01001011</p>
+        <p>This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users is property of its respective owners.</p>
+      </footer>
+    </div>
+  </body>
+</html>

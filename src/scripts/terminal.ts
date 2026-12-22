@@ -1,4 +1,4 @@
-import { hitSquad, job, knox, koffers, membership, motto, roles, tome, type Role } from '../data/krypt';
+import { hitSquad, job, knox, koffers, joinText, motto, roles, tome, type Role } from '../data/krypt';
 
 const form = document.querySelector<HTMLFormElement>('#terminal')!;
 const input = document.querySelector<HTMLInputElement>('#command')!;
@@ -21,6 +21,7 @@ const commands: Record<string, () => Line[]> = {
     { name: 'roles', text: 'who we are. Type a role to read about it' },
     { name: 'tome', text: 'the rules' },
     { name: 'join', text: 'membership' },
+    { name: 'enlist', text: 'sign in' },
     { name: 'clear', text: 'empty this screen' },
     { name: 'seal', text: 'close the doors behind you' },
     'Not everything is listed.',
@@ -29,7 +30,7 @@ const commands: Record<string, () => Line[]> = {
   job: () => job.map(({ who, step }) => ({ name: who, text: step })),
   roles: () => [...roles, hitSquad].map((r) => ({ name: r.name, text: r.does })),
   tome: () => tome.map(({ name, text }) => ({ name, text })),
-  join: () => [membership],
+  join: () => [joinText, 'Type enlist to go and sign in.'],
   seek: () => ['And ye shall find. There was a light before the doors opened. Did you read it?'],
   knox: () => knox,
 };
@@ -37,7 +38,7 @@ const commands: Record<string, () => Line[]> = {
 for (const role of [...roles, hitSquad]) commands[role.id] = () => describe(role);
 
 const aliases: Record<string, string> = {
-  '?': 'help', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join',
+  '?': 'help', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join', login: 'enlist', 'sign in': 'enlist',
   runners: 'runner', courier: 'runner', brokers: 'broker', seekers: 'seeker', client: 'seeker',
   harvesters: 'harvester', hackers: 'harvester', explorers: 'harvester', agents: 'harvester',
   ambassadors: 'ambassador', recruiter: 'ambassador', hitsquad: 'hit-squad', 'hit squad': 'hit-squad',
@@ -75,6 +76,7 @@ function run(raw: string): void {
   const name = Object.hasOwn(aliases, word) ? aliases[word]! : word;
   if (name === 'clear') output.replaceChildren();
   else if (name === 'seal') document.dispatchEvent(new Event('krypt:seal'));
+  else if (name === 'enlist') location.assign('/enlist/');
   else if (Object.hasOwn(commands, name)) print(typed, commands[name]!());
   else print(typed, [`${motto} But that is not one we answer. Try help.`]);
 }

@@ -4,13 +4,17 @@
 
 Black page with smoke title, hidden click, stone doors with sound, terminal, koffers, roles, tome.
 
-## Next: 2. Accounts
+## Done: 2. Discord sign-in
 
-The whiteboard sends a visitor from the doors to account creation. Suggested: sign in with Discord only, so the site stores no passwords and Discord roles can match the roles here. Needs the owner's decision on hosting and a database.
+Built and tested against a stand-in for Discord. Everyone starts as a seeker; other roles come from roles in the Discord server.
+
+## Next: go live
+
+Choose a host, create the Discord application, and put the settings there. The site needs a host that runs Node, not a plain file host.
 
 ## Later
 
-3. **Requests.** A seeker posts a request, a broker prices it in in-game currency, a harvester and a runner take it. Payment happens in the game only.
+3. **Requests.** A seeker posts a request, a broker prices it in in-game currency, a harvester and a runner take it. Needs a database. Payment happens in the game only.
 4. **Ranks.** Earned through finished jobs. Order still to be chosen.
 5. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
 6. **Lore.** Written pages, drawing on the Star Citizen wikis.
@@ -19,7 +23,6 @@ The whiteboard sends a visitor from the doors to account creation. Suggested: si
 ## Open questions from the whiteboard
 
 - What is Knox? Currently a hidden vault, reached by reading the Morse light on the entrance page and typing the word.
-- Who can become a member, and how?
 - What does information cost, and how is it paid for in the game?
 - Rank names to choose from: wraith, spectre, phantom, apparition, lemure, shade, geist, phantasm, spirit, banshee, demon, goryo, hantu, jinn, mare, myling, obake, oni, onryo, poltergeist, raiju, revenant, yurei, yokai, dybbuk, warlock, magus, witch, sorcerer, ashbringer, mistspeaker, voidwalker, tracker, houndmaster.
 - Logo: the whiteboard asks for shadow, negative space and a cryptic symbol. The keyhole on the doors is a candidate.
