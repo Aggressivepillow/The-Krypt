@@ -4,6 +4,7 @@ import { art } from '../data/art';
 import { architekt, dossier, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
+import { boardIsOpen } from '../server/db';
 import { readSession } from '../server/session';
 
 export const prerender = false;
@@ -28,6 +29,7 @@ const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
         </div>
       )}
       {isNew && <p>{dossier.seeker}</p>}
+      {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
     </div>
     {!held.length && <div class="arch"><Gate /></div>}

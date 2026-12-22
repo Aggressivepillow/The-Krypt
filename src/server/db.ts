@@ -1,0 +1,77 @@
+import { attachDatabasePool } from '@vercel/functions';
+import { getSecret } from 'astro:env/server';
+import pg from 'pg';
+
+/** The request board's database. Nothing else on the site uses it. */
+
+// Safe to run again: it changes nothing once the table is there. The lock stops two servers
+// that start at the same moment from both creating it.
+const SCHEMA = `
+  SELECT pg_advisory_xact_lock(5337);
+  CREATE TABLE IF NOT EXISTS requests (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    status text NOT NULL DEFAULT 'posted' CHECK (status IN
+      ('posted', 'priced', 'agreed', 'hunting', 'found', 'carrying', 'delivered', 'closed', 'withdrawn', 'called-off')),
+    koffer text NOT NULL,
+    title text NOT NULL,
+    details text NOT NULL,
+    destination text NOT NULL,
+    pickup text NOT NULL DEFAULT '',
+    price integer CHECK (price >= 0),
+    harvester_pay integer CHECK (harvester_pay >= 0),
+    runner_pay integer CHECK (runner_pay >= 0),
+    seeker_id text NOT NULL,
+    seeker_name text NOT NULL,
+    broker_id text,
+    broker_name text,
+    harvester_id text,
+    harvester_name text,
+    runner_id text,
+    runner_name text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
+`;
+
+let pool: pg.Pool | undefined;
+let ready: Promise<unknown> | undefined;
+
+/** The board stays closed until it has a database. */
+export const boardIsOpen = () => Boolean(getSecret('DATABASE_URL'));
+
+function connect(): pg.Pool {
+  const url = new URL(getSecret('DATABASE_URL')!);
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  // Off this computer, always encrypt and always check who is answering.
+  if (!local) url.searchParams.set('sslmode', 'verify-full');
+  const made = new pg.Pool({
+    connectionString: url.href,
+    max: 3,
+    idleTimeoutMillis: 5000,
+    connectionTimeoutMillis: 8000,
+    query_timeout: 8000,
+  });
+  // A dropped idle connection must not stop the server. The next query opens another.
+  made.on('error', () => console.error('The database closed an idle connection'));
+  attachDatabasePool(made);
+  return made;
+}
+
+export async function query<Row extends pg.QueryResultRow>(text: string, values: unknown[]): Promise<Row[]> {
+  pool ??= connect();
+  ready ??= pool.query(SCHEMA);
+  try {
+    await ready;
+  } catch (error) {
+    ready = undefined; // Try again on the next visit.
+    throw error;
+  }
+  return (await pool.query<Row>(text, values)).rows;
+}
+
+/** Database errors can quote what a member wrote, so only the code is logged. */
+export function logFault(error: unknown): void {
+  const code = error instanceof Error && 'code' in error ? String(error.code) : 'no code';
+  console.error('The board could not use its database:', code);
+}

@@ -3,6 +3,7 @@ import Gate from '../components/Gate.astro';
 import { enlist } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
+import { boardIsOpen } from '../server/db';
 import { readSession } from '../server/session';
 
 export const prerender = false;
@@ -23,6 +24,7 @@ const problem = Object.hasOwn(enlist.problems, asked) ? enlist.problems[asked] :
           <p>{enlist.text}</p>
           <a class="button" href="/auth/discord">Sign in with Discord</a>
           <p>{enlist.kept}</p>
+          {boardIsOpen() && <p>{enlist.keptByBoard}</p>}
         </>
       ) : <p>{enlist.closed}</p>}
     </div>

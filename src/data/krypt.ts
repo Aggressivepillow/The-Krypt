@@ -129,7 +129,8 @@ export const joinText =
 export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
-  kept: 'We read your Discord name and, if you are in our server, your nickname and roles there. They are kept in a cookie in your browser for one day, and nowhere else.',
+  kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
+  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
@@ -141,6 +142,72 @@ export const enlist = {
 export const dossier = {
   greeting: 'Your name is in the ledger.',
   seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
+};
+
+/** The request board. The keys are used by src/server/board.ts, so change only the wording. */
+export const board = {
+  title: 'The board',
+  text: 'Ask, and someone in the Krypt will find it. Only brokers and the Architekt see who is asking.',
+  currency: 'aUEC',
+  payment: 'Every price is in aUEC and paid inside the game. Never pay or accept real money.',
+  closed: 'The board is not up yet. Come back later.',
+  broken: 'The board does not answer. Try again in a minute.',
+  hidden: 'There is nothing here, or it is not yours to read.',
+  sealed: 'Sealed koffer',
+  sections: {
+    mine: 'Your business',
+    nothingMine: 'You have asked for nothing and carry nothing.',
+    posted: 'Waiting for a price',
+    agreed: 'Waiting for a harvester',
+    found: 'Waiting for a runner',
+    moving: 'In other hands',
+    nothingWaiting: 'Nothing is waiting for you.',
+  },
+  statuses: {
+    posted: 'Waiting for a broker',
+    priced: 'Priced, waiting for the seeker',
+    agreed: 'Agreed, waiting for a harvester',
+    hunting: 'A harvester is on it',
+    found: 'Found, waiting for a runner',
+    carrying: 'On the move',
+    delivered: 'Delivered, waiting to be opened',
+    closed: 'Done',
+    withdrawn: 'Withdrawn by the seeker',
+    'called-off': 'Called off',
+  },
+  form: {
+    title: 'Post a request',
+    warning: 'Write only about things in the game. No real names, accounts or addresses.',
+    koffer: 'What kind of koffer?',
+    what: 'What do you want?',
+    whatHint: 'One line. Brokers and harvesters see it.',
+    details: 'What should the harvester know? (optional)',
+    destination: 'Where should the koffer go?',
+    destinationHint: 'A place in the Verse. Only the broker and the runner see it.',
+    submit: 'Post it',
+  },
+  actions: {
+    price: { button: 'Send the price', text: 'You keep what is left after the harvester and the runner are paid. The seeker sees only the price.' },
+    accept: { button: 'Agree to the price', text: 'Once you agree, a harvester can start looking.' },
+    hunt: { button: 'Take the hunt', text: 'It becomes yours, and nobody else can take it.' },
+    found: { button: 'I found it', text: 'Leave the koffer somewhere for the runner. Only the runner who takes it is told where.' },
+    carry: { button: 'Take the koffer', text: 'You learn where it lies once you take it.' },
+    deliver: { button: 'I delivered it', text: 'Say so once the koffer is where it should be.' },
+    close: { button: 'Koffer received', text: 'This ends the job. The details and places are erased.' },
+    'drop-hunt': { button: 'Give up the hunt', text: 'Another harvester can take it.' },
+    'drop-koffer': { button: 'Put the koffer down', text: 'Say where you leave it, so that another runner can take it.' },
+    withdraw: { button: 'Withdraw the request', text: 'This cannot be undone. The details and places are erased.' },
+    'call-off': { button: 'Call the deal off', text: 'This cannot be undone. The details and places are erased.' },
+    strike: { button: 'Strike it from the ledger', text: 'This deletes the request and everyone in it for good.' },
+  },
+  problems: {
+    missing: 'Something is missing. Fill in every field that is not optional.',
+    long: 'That is too long. Make it shorter.',
+    many: 'You have five requests open. Finish or withdraw one first.',
+    amount: 'Write each amount as a whole number, one billion aUEC at most.',
+    loss: 'The harvester and the runner would cost more than the price.',
+    late: 'That is no longer possible. Someone may have been faster.',
+  },
 };
 
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */

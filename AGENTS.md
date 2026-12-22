@@ -4,7 +4,7 @@ Read `HANDOFF.md` for the current state and `ROADMAP.md` for what comes next.
 
 ## What this is
 
-An Astro site in TypeScript, no UI framework, no database. The front page is built once; sign-in pages run on the server. Hosted on Vercel; the Vercel adapter is used when `VERCEL` is set, and the Node adapter everywhere else, tests included. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
+An Astro site in TypeScript, no UI framework. The front page is built once; sign-in pages and the request board run on the server. Only the board uses a database (Postgres). Hosted on Vercel; the Vercel adapter is used when `VERCEL` is set, and the Node adapter everywhere else, tests included. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
 
 ## Layout
 
@@ -12,7 +12,8 @@ An Astro site in TypeScript, no UI framework, no database. The front page is bui
 - `src/pages/index.astro`: the page. `src/components/`: the stone doors and the gate drawing.
 - `src/scripts/threshold.ts`: entrance, doors, Morse light. `smoke.ts`: smoke title. `sound.ts`: generated door sound. `terminal.ts`: commands.
 - `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
-- `src/styles/krypt.css`: all styles. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there.
+- `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table.
+- `src/styles/krypt.css`: all styles. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
 
 ## Rules
 
@@ -20,9 +21,10 @@ An Astro site in TypeScript, no UI framework, no database. The front page is bui
 - Nothing may be sold for real money, sit behind a fee, or carry advertising. Star Citizen's terms forbid it for fansites and for in-game services. Keep the unofficial-fansite notice in the footer.
 - The theme is fiction inside the game. Build nothing that collects or trades information about real people, or that helps attack real systems.
 - Keep the Content-Security-Policy in `astro.config.mjs` strict: no inline `style` attributes, no third-party scripts. Write user input with `textContent`.
-- Store as little about visitors as possible. If that changes, change `enlist.kept` in `krypt.ts`, which tells them what is kept.
+- Store as little about visitors as possible. If that changes, change `enlist.kept` or `enlist.keptByBoard` in `krypt.ts`, which tell them what is kept.
 - Check a role on the server for every page or action that needs one. Roles are read at sign-in and last up to a day.
-- Log no tokens, codes or response bodies.
+- On the board, send a page only what `show` in `board.ts` allows. Check status and member inside the same UPDATE that makes a change.
+- Log no tokens, codes, response bodies or database error messages.
 - The site must stay readable without JavaScript and respect reduced motion.
 - Anything in the browser code can be read by visitors. Hidden commands are puzzles, not protection.
 
