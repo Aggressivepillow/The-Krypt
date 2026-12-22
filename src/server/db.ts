@@ -32,6 +32,9 @@ const SCHEMA = `
     updated_at timestamptz NOT NULL DEFAULT now()
   );
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
+  -- The host can offer other ways in, such as a public web API. With no policy, only the
+  -- table's owner, which is this site, can read or change a row.
+  ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;
