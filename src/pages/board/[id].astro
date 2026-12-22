@@ -1,0 +1,129 @@
+---
+import { board, job, roles } from '../../data/krypt';
+import Page from '../../layouts/Page.astro';
+import { act, limits, readRequest, type Action, type Problem, type Shown } from '../../server/board';
+import { readConfig } from '../../server/config';
+import { boardIsOpen, logFault } from '../../server/db';
+import { amount, date } from '../../server/format';
+import { readSession } from '../../server/session';
+
+export const prerender = false;
+
+const visitor = await readSession(readConfig(), Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/');
+if (!boardIsOpen()) return Astro.redirect('/board/');
+
+const { id } = Astro.params;
+let problem: Problem | null = null;
+let broken = false;
+let request: Shown | null = null;
+let form = new FormData();
+try {
+  if (Astro.request.method === 'POST') {
+    form = await Astro.request.formData().catch(() => form);
+    problem = await act(visitor, id, form);
+    if (!problem) return Astro.redirect(form.get('do') === 'strike' ? '/board/' : `/board/${id}/`, 303);
+    Astro.response.status = problem === 'late' ? 409 : 400;
+  }
+  request = await readRequest(visitor, id);
+  if (!request) Astro.response.status = 404;
+} catch (error) {
+  logFault(error);
+  broken = true;
+  Astro.response.status = 503;
+}
+
+const title = request?.title ?? `${board.sealed} ${request?.id ?? ''}`;
+const nameOf = (part: string) => roles.find((role) => role.id === part)!.name;
+const facts = request ? [
+  ['Koffer', request.koffer.name],
+  ['Posted', date(request.posted)],
+  ['Goes to', request.destination],
+  ['Lies at', request.pickup],
+  ['Price', request.price !== undefined && amount(request.price)],
+  ['Harvester is paid', request.harvesterPay !== undefined && amount(request.harvesterPay)],
+  ['Runner is paid', request.runnerPay !== undefined && amount(request.runnerPay)],
+  ...request.names.map(({ part, name }) => [nameOf(part), name]),
+].filter(([, value]) => value) : [];
+
+// Which of the five steps in `job` the request has reached. An ended one has none.
+const steps: Partial<Record<Shown['status'], number>> =
+  { posted: 1, priced: 1, agreed: 2, hunting: 2, found: 3, carrying: 3, delivered: 4 };
+const step = request ? steps[request.status] : undefined;
+
+// These end or undo something, so they take a second click.
+const guarded: Action[] = ['drop-hunt', 'drop-koffer', 'withdraw', 'call-off', 'strike'];
+const plain = request?.actions.filter((action) => !guarded.includes(action)) ?? [];
+const careful = request?.actions.filter((action) => guarded.includes(action)) ?? [];
+
+const typed = (name: string, before?: number) => String(form.get(name) ?? before ?? '');
+const amounts = request ? [
+  { name: 'price', label: 'Price for the seeker', value: typed('price', request.price) },
+  { name: 'harvester-pay', label: 'Pay for the harvester', value: typed('harvester-pay', request.harvesterPay) },
+  { name: 'runner-pay', label: 'Pay for the runner', value: typed('runner-pay', request.runnerPay) },
+] : [];
+---
+<Page title={`${request ? title : board.title} | The Krypt`} description="A request brought to The Krypt.">
+  <section class="ledger">
+    <a class="back" href="/board/">{board.title}</a>
+    {problem && <p class="problem" role="alert">{board.problems[problem]}</p>}
+    {!request && !problem && <p role="alert">{broken ? board.broken : board.hidden}</p>}
+    {request && (
+      <>
+      <h1>{title}</h1>
+      <p class="does">{board.statuses[request.status]}</p>
+      <div class="deal">
+        <div>
+          {request.details && <p class="details">{request.details}</p>}
+          <dl>{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        </div>
+        {request.actions.length > 0 && <div class="acts">
+          {plain.map((action) => (
+            <form method="post" class="paper">
+              <p>{board.actions[action].text}</p>
+              {action === 'price' && amounts.map(({ name, label, value }) => (
+                <div>
+                  <label for={name}>{label}, in {board.currency}</label>
+                  <input id={name} name={name} value={value} inputmode="numeric" maxlength="16" required autocomplete="off" />
+                </div>
+              ))}
+              {action === 'accept' && <input type="hidden" name="price" value={request.price} />}
+              {action === 'found' && (
+                <div>
+                  <label for="pickup">Where does it lie?</label>
+                  <input id="pickup" name="pickup" value={typed('pickup')} maxlength={limits.pickup} required autocomplete="off" />
+                </div>
+              )}
+              <button class="button" name="do" value={action}>{board.actions[action].button}</button>
+            </form>
+          ))}
+          {careful.map((action) => (
+            <details>
+              <summary>{board.actions[action].button}</summary>
+              <form method="post" class="paper">
+                <p>{board.actions[action].text}</p>
+                {action === 'drop-koffer' && (
+                  <div>
+                    <label for="left-at">Where do you leave it?</label>
+                    <input id="left-at" name="pickup" maxlength={limits.pickup} required autocomplete="off" />
+                  </div>
+                )}
+                <button class="button" name="do" value={action}>Yes, do it</button>
+              </form>
+            </details>
+          ))}
+        </div>}
+      </div>
+      </>
+    )}
+  </section>
+  {step !== undefined && (
+    <section class="job" aria-label="How far it is">
+      <ol>
+        {job.map(({ who, step: text }, i) => (
+          <li class={i > step ? 'ahead' : undefined} aria-current={i === step ? 'step' : undefined}><b>{who}</b> {text}</li>
+        ))}
+      </ol>
+    </section>
+  )}
+</Page>

@@ -1,0 +1,67 @@
+---
+import { board, koffers } from '../../data/krypt';
+import Page from '../../layouts/Page.astro';
+import { limits, post, type Problem } from '../../server/board';
+import { readConfig } from '../../server/config';
+import { boardIsOpen, logFault } from '../../server/db';
+import { readSession } from '../../server/session';
+
+export const prerender = false;
+
+const visitor = await readSession(readConfig(), Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/');
+if (!boardIsOpen()) return Astro.redirect('/board/');
+
+let problem: Problem | undefined;
+let broken = false;
+let form = new FormData();
+if (Astro.request.method === 'POST') {
+  form = await Astro.request.formData().catch(() => form);
+  try {
+    const result = await post(visitor, form);
+    if ('id' in result) return Astro.redirect(`/board/${result.id}/`, 303);
+    problem = result.problem;
+    Astro.response.status = 400;
+  } catch (error) {
+    logFault(error);
+    broken = true;
+    Astro.response.status = 503;
+  }
+}
+// What was typed is put back, so that a mistake does not cost the whole text.
+const typed = (name: string) => String(form.get(name) ?? '');
+const chosen = typed('koffer') || koffers[0]!.id;
+const words = board.form;
+---
+<Page title="Post a request | The Krypt" description="Bring a request to The Krypt.">
+  <section class="ledger">
+    <a class="back" href="/board/">{board.title}</a>
+    <h1>{words.title}</h1>
+    <p>{words.warning}</p>
+    {(problem || broken) && <p class="problem" role="alert">{problem ? board.problems[problem] : board.broken}</p>}
+    <form method="post" class="paper">
+      <fieldset>
+        <legend>{words.koffer}</legend>
+        {koffers.map((k) => (
+          <label><input type="radio" name="koffer" value={k.id} checked={k.id === chosen} required />{k.name}</label>
+        ))}
+      </fieldset>
+      <div>
+        <label for="title">{words.what}</label>
+        <input id="title" name="title" value={typed('title')} maxlength={limits.title} required autocomplete="off" aria-describedby="title-hint" />
+        <p id="title-hint">{words.whatHint}</p>
+      </div>
+      <div>
+        <label for="details">{words.details}</label>
+        <textarea id="details" name="details" rows="5" maxlength={limits.details} set:text={typed('details')} />
+      </div>
+      <div>
+        <label for="destination">{words.destination}</label>
+        <input id="destination" name="destination" value={typed('destination')} maxlength={limits.destination} required autocomplete="off" aria-describedby="destination-hint" />
+        <p id="destination-hint">{words.destinationHint}</p>
+      </div>
+      <button class="button" type="submit">{words.submit}</button>
+      <p>{board.payment}</p>
+    </form>
+  </section>
+</Page>

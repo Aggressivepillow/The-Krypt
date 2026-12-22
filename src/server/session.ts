@@ -4,7 +4,7 @@ import type { Config } from './config';
 import type { Visitor } from './discord';
 
 /**
- * A session is a signed cookie. Nothing about a visitor is stored on the server.
+ * A session is a signed cookie. Signing in stores nothing on the server; only the board does.
  * Roles are read from Discord at sign-in only, so a session is kept short: a role
  * taken away in Discord is gone here within a day.
  */
@@ -19,6 +19,7 @@ export const cookieOptions = (config: Config, maxAge: number) =>
 export async function startSession(config: Config, cookies: AstroCookies, visitor: Visitor): Promise<void> {
   const token = await new SignJWT({ name: visitor.name, roles: visitor.roles })
     .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(visitor.id)
     .setIssuer(ISSUER)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_SECONDS}s`)
@@ -31,11 +32,11 @@ export async function readSession(config: Config | null, cookies: AstroCookies):
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, config.sessionSecret, {
-      algorithms: ['HS256'], issuer: ISSUER, requiredClaims: ['exp'],
+      algorithms: ['HS256'], issuer: ISSUER, requiredClaims: ['exp', 'sub'],
     });
-    const { name, roles } = payload;
-    if (typeof name !== 'string' || !Array.isArray(roles)) return null;
-    return { name, roles: roles.map(String) };
+    const { sub: id, name, roles } = payload;
+    if (!id || typeof name !== 'string' || !Array.isArray(roles)) return null;
+    return { id, name, roles: roles.map(String) };
   } catch {
     return null; // Expired or altered: treat the visitor as signed out.
   }

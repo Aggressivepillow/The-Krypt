@@ -1,0 +1,258 @@
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { SignJWT } from 'jose';
+
+const SITE = 'http://localhost:4321';
+let count = 0;
+
+/** A signed-in member with an ID of their own, so that tests running at once do not meet. */
+async function member(browser: Browser, name: string, roles: string[] = []): Promise<Page> {
+  const id = `${process.pid}${Date.now()}${++count}`;
+  const value = await new SignJWT({ name, roles })
+    .setProtectedHeader({ alg: 'HS256' }).setIssuer('the-krypt').setSubject(id).setExpirationTime('1h')
+    .sign(new TextEncoder().encode('only-for-tests-only-for-tests-only-for-tests'));
+  const context = await browser.newContext();
+  await context.addCookies([{ name: 'krypt', value, url: SITE, httpOnly: true, sameSite: 'Lax' }]);
+  return context.newPage();
+}
+
+const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
+const confirm = async (page: Page, name: string) => {
+  await page.locator('summary', { hasText: name }).click();
+  await page.locator('details[open]').getByRole('button').click();
+};
+const standing = (page: Page) => page.locator('.ledger > .does');
+
+async function ask(page: Page, title: string): Promise<string> {
+  await page.goto('/board/');
+  await page.getByRole('link', { name: 'Post a request' }).click();
+  await page.getByLabel('Dead drops').check();
+  await page.getByLabel('What do you want?').fill(title);
+  await page.getByLabel('What should the harvester know?').fill('Secret detail');
+  await page.getByLabel('Where should the koffer go?').fill('Grim HEX locker');
+  await press(page, 'Post it');
+  await expect(page).toHaveURL(/\/board\/\d+\/$/);
+  return page.url();
+}
+async function price(page: Page, url: string, [total, harvester, runner]: [string, string, string]) {
+  await page.goto(url);
+  await page.getByLabel('Price for the seeker').fill(total);
+  await page.getByLabel('Pay for the harvester').fill(harvester);
+  await page.getByLabel('Pay for the runner').fill(runner);
+  await press(page, 'Send the price');
+}
+
+test('a job goes from hand to hand, and each side learns only its own part', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal Seeker');
+  const broker = await member(browser, 'Bo Broker', ['broker']);
+  const harvester = await member(browser, 'Hal Harvester', ['harvester']);
+  const runner = await member(browser, 'Ru Runner', ['runner']);
+  const outsider = await member(browser, 'Otto Other', ['harvester', 'runner']);
+  const text = async (page: Page) => { await page.goto(url); return page.locator('main').innerText(); };
+
+  const title = `Route <b>${Date.now()}</b>`;
+  const url = await ask(seeker, title);
+  await expect(seeker.getByRole('heading', { level: 1 })).toHaveText(title);
+
+  // Before it is priced, only brokers see it.
+  for (const page of [harvester, runner]) expect(await text(page)).toContain('not yours to read');
+  await broker.goto('/board/');
+  await broker.getByRole('link', { name: title }).click();
+  await price(broker, url, ['1,500,000', '600000', '200 000']);
+  await expect(standing(broker)).toContainText('Priced');
+
+  const quoted = await text(seeker);
+  expect(quoted).toContain('1,500,000 aUEC');
+  expect(quoted).not.toContain('600,000');
+  await press(seeker, 'Agree to the price');
+
+  const offered = await text(harvester);
+  expect(offered).toContain('Secret detail');
+  expect(offered).toContain('600,000 aUEC');
+  for (const hidden of ['Sal Seeker', 'Grim HEX', '1,500,000', '200,000']) expect(offered).not.toContain(hidden);
+  await press(harvester, 'Take the hunt');
+  expect(await text(outsider)).toContain('not yours to read');
+  await harvester.getByLabel('Where does it lie?').fill('Under the third crate');
+  await press(harvester, 'I found it');
+
+  // Someone who has not taken the koffer is not told where it lies.
+  const lying = await text(outsider);
+  expect(lying).toContain('Grim HEX');
+  expect(lying).not.toContain('third crate');
+  const sealed = await text(runner);
+  for (const hidden of [title, 'Secret detail', 'Sal Seeker', 'Hal Harvester', '600,000', 'third crate']) expect(sealed).not.toContain(hidden);
+  await press(runner, 'Take the koffer');
+  await expect(runner.locator('main')).toContainText('Under the third crate');
+  expect(await runner.content()).not.toContain('Secret detail');
+  await press(runner, 'I delivered it');
+
+  const delivered = await text(seeker);
+  for (const hidden of ['Hal Harvester', 'Ru Runner', 'third crate']) expect(delivered).not.toContain(hidden);
+  await press(seeker, 'Koffer received');
+  await expect(standing(seeker)).toHaveText('Done');
+  // Details and places are erased for everyone, the broker included.
+  const kept = await text(broker);
+  expect(kept).toContain('Hal Harvester');
+  for (const gone of ['Secret detail', 'Grim HEX', 'third crate']) expect(kept).not.toContain(gone);
+});
+
+test('a role is checked on the server, whatever the browser sends', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal', ['broker', 'harvester', 'runner']);
+  const plain = await member(browser, 'Plain');
+  const url = await ask(seeker, 'Role check');
+  const send = (page: Page, form: Record<string, string>, origin = SITE) =>
+    page.request.post(url, { form, headers: { origin }, maxRedirects: 0 });
+  const quote = { do: 'price', price: '10', 'harvester-pay': '1', 'runner-pay': '1' };
+  const everything = [quote, { do: 'accept', price: '10' }, { do: 'hunt' }, { do: 'found', pickup: 'x' }, { do: 'carry' },
+    { do: 'deliver' }, { do: 'close' }, { do: 'withdraw' }, { do: 'call-off' }, { do: 'strike' }, { do: 'constructor' }, {}];
+  // 404, because this member may not even see it.
+  for (const form of everything) expect((await send(plain, form as Record<string, string>)).status()).toBe(404);
+  // Nobody works on their own request, whatever roles they hold.
+  expect((await send(seeker, quote)).status()).toBe(409);
+  // Another site cannot post in a member's name.
+  expect((await send(seeker, { do: 'withdraw' }, 'https://example.com')).status()).toBe(403);
+  await seeker.reload();
+  await expect(standing(seeker)).toHaveText('Waiting for a broker');
+});
+
+test('two people cannot take the same job', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const broker = await member(browser, 'Bo', ['broker']);
+  const url = await ask(seeker, 'Race');
+  await price(broker, url, ['100', '50', '50']);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await expect(standing(seeker)).toContainText('Agreed');
+  const racers = await Promise.all(Array.from({ length: 6 }, (_, i) => member(browser, `H${i}`, ['harvester'])));
+  const answers = await Promise.all(racers.map((page) =>
+    page.request.post(url, { form: { do: 'hunt' }, headers: { origin: SITE }, maxRedirects: 0 })));
+  expect(answers.map((a) => a.status()).sort()).toEqual([303, 404, 404, 404, 404, 404]);
+  await seeker.reload();
+  await expect(standing(seeker)).toHaveText('A harvester is on it');
+});
+
+test('a seeker cannot agree to a price that changed meanwhile', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const broker = await member(browser, 'Bo', ['broker']);
+  const url = await ask(seeker, 'Price change');
+  await price(broker, url, ['100', '50', '60']);
+  await expect(broker.getByRole('alert')).toContainText('more than the price');
+  await expect(broker.getByLabel('Pay for the runner')).toHaveValue('60');
+  await price(broker, url, ['100', '50', '-5']);
+  await expect(broker.getByRole('alert')).toContainText('whole number');
+  await price(broker, url, ['100', '50', '20']);
+  await seeker.goto(url);
+  await price(broker, url, ['900', '50', '20']);
+  await expect(broker.locator('dl')).toContainText('900 aUEC');
+  await press(seeker, 'Agree to the price');
+  await expect(seeker.getByRole('alert')).toContainText('no longer possible');
+  await expect(seeker.locator('dl')).toContainText('900 aUEC');
+});
+
+test('a hunt and a koffer can be put down for someone else', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const broker = await member(browser, 'Bo', ['broker']);
+  const worker = await member(browser, 'Wyn', ['harvester', 'runner']);
+  const url = await ask(seeker, 'Put down');
+  await price(broker, url, ['100', '50', '20']);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await expect(standing(seeker)).toContainText('Agreed');
+  await worker.goto(url);
+  await press(worker, 'Take the hunt');
+  await confirm(worker, 'Give up the hunt');
+  await expect(standing(worker)).toHaveText('Agreed, waiting for a harvester');
+  await press(worker, 'Take the hunt');
+  await worker.getByLabel('Where does it lie?').fill('First place');
+  await press(worker, 'I found it');
+  await press(worker, 'Take the koffer');
+  await worker.locator('summary', { hasText: 'Put the koffer down' }).click();
+  await worker.getByLabel('Where do you leave it?').fill('Second place');
+  await press(worker, 'Yes, do it');
+  await expect(standing(worker)).toHaveText('Found, waiting for a runner');
+  await broker.goto(url);
+  await expect(broker.locator('dl')).toContainText('Second place');
+  await confirm(broker, 'Call the deal off');
+  await expect(standing(broker)).toHaveText('Called off');
+  await expect(broker.locator('main')).not.toContainText('Second place');
+});
+
+test('the Architekt sees every request and can strike one', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal Seeker');
+  const architekt = await member(browser, 'Archi', ['architekt']);
+  const url = await ask(seeker, 'Strike me');
+  await architekt.goto(url);
+  await expect(architekt.locator('dl')).toContainText('Sal Seeker');
+  await confirm(architekt, 'Strike it from the ledger');
+  await expect(architekt).toHaveURL(/\/board\/$/);
+  expect((await seeker.goto(url))!.status()).toBe(404);
+});
+
+test('a seeker can have five requests open, and keeps what was typed when refused', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  let url = '';
+  for (let i = 1; i <= 5; i++) url = await ask(seeker, `Number ${i}`);
+  await seeker.goto('/board/new/');
+  await seeker.getByLabel('What do you want?').fill('Sixth');
+  await seeker.getByLabel('What should the harvester know?').fill('</textarea><script>x</script>');
+  await seeker.getByLabel('Where should the koffer go?').fill('Lorville');
+  await press(seeker, 'Post it');
+  await expect(seeker.getByRole('alert')).toContainText('five requests open');
+  await expect(seeker.getByLabel('What should the harvester know?')).toHaveValue('</textarea><script>x</script>');
+  await seeker.goto(url);
+  await confirm(seeker, 'Withdraw the request');
+  await expect(standing(seeker)).toHaveText('Withdrawn by the seeker');
+  await ask(seeker, 'Sixth');
+});
+
+test('a request that skips the form is still checked', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const good = { koffer: 'goods', title: 'x', details: '', destination: 'y' };
+  const send = async (form: Record<string, string>) =>
+    (await seeker.request.post('/board/new/', { form, headers: { origin: SITE }, maxRedirects: 0 })).status();
+  expect(await send({ ...good, koffer: 'weapons' })).toBe(400);
+  expect(await send({ ...good, title: ' \u202e ' })).toBe(400);
+  expect(await send({ ...good, title: 'x'.repeat(81) })).toBe(400);
+  expect(await send({ ...good, title: 'null\u0000byte' })).toBe(303);
+  for (const id of ['0', '-1', '1e3', '99999999999999', 'x']) {
+    expect((await seeker.request.get(`/board/${id}/`)).status()).toBe(404);
+  }
+});
+
+test('the board needs a session and a database', async ({ page, browser }) => {
+  for (const path of ['/board/', '/board/new/', '/board/1/']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/enlist\/$/);
+  }
+  await expect(page.getByText('strikes them')).toBeVisible();
+  // A session from before the board has no ID in it, so its owner signs in again.
+  const old = await new SignJWT({ name: 'Old', roles: [] })
+    .setProtectedHeader({ alg: 'HS256' }).setIssuer('the-krypt').setExpirationTime('1h')
+    .sign(new TextEncoder().encode('only-for-tests-only-for-tests-only-for-tests'));
+  await page.context().addCookies([{ name: 'krypt', value: old, url: SITE }]);
+  await page.goto('/board/');
+  await expect(page).toHaveURL(/\/enlist\/$/);
+
+  // The site on this port has sign-in but no database, or one that does not answer.
+  for (const [port, message] of [[4323, 'not up yet'], [4324, 'does not answer']] as const) {
+    const visitor = await member(browser, 'Sal');
+    expect((await visitor.goto(`http://localhost:${port}/board/`))!.status()).toBe(503);
+    await expect(visitor.getByRole('alert')).toContainText(message);
+    await visitor.goto(`http://localhost:${port}/dossier/`);
+    await expect(visitor.getByRole('link', { name: 'Go to the board' })).toHaveCount(port === 4323 ? 0 : 1);
+  }
+});
+
+test('the board works without JavaScript and fits a narrow screen', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const problems: string[] = [];
+  seeker.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  await seeker.setViewportSize({ width: 360, height: 700 });
+  const url = await ask(seeker, 'W'.repeat(80));
+  for (const path of ['/board/', '/board/new/', url]) {
+    await seeker.goto(path);
+    expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    // The board has no script of its own.
+    expect(await seeker.locator('script[src]').count()).toBe(0);
+  }
+  expect(problems).toEqual([]);
+});

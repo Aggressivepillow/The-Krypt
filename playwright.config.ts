@@ -12,6 +12,7 @@ const signIn = {
   DISCORD_URL: 'http://localhost:4330',
   TRAIL,
   DISCORD_INVITE: 'https://discord.gg/not-a-real-invite',
+  DATABASE_URL: process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres',
 };
 const site = (port: number, env: Record<string, string>) => ({
   command: 'node dist/server/entry.mjs',
@@ -27,9 +28,13 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4321' },
   webServer: [
     { command: 'node tests/fake-discord.ts', url: 'http://localhost:4330/ready', reuseExistingServer: false },
+    { command: 'node tests/local-db.ts', port: 4331, reuseExistingServer: false },
     site(4321, signIn),
     // The trail before there is an invite.
     site(4325, { ...signIn, SITE_URL: 'http://localhost:4325', DISCORD_INVITE: '' }),
+    // Sign-in without a database, and with one that does not answer.
+    site(4323, { ...signIn, DATABASE_URL: '' }),
+    site(4324, { ...signIn, DATABASE_URL: 'postgres://postgres@localhost:1/postgres' }),
     // Every value emptied, so that a developer's own settings cannot open it.
     site(4322, Object.fromEntries(Object.keys(signIn).map((key) => [key, '']))),
   ],
