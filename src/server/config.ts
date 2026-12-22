@@ -1,5 +1,7 @@
 import { getSecret } from 'astro:env/server';
-import { roles } from '../data/krypt';
+import { architekt, roles } from '../data/krypt';
+
+const known = new Set([architekt.id, ...roles.map((role) => role.id)]);
 
 export interface Config {
   siteUrl: string;
@@ -18,7 +20,7 @@ function readRoles(text: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const pair of text.split(',')) {
     const [role = '', id] = pair.split(':').map((part) => part.trim());
-    if (!roles.some((r) => r.id === role) || !isId(id)) {
+    if (!known.has(role) || !isId(id)) {
       throw new Error(`DISCORD_ROLES has an entry that is not role:id, near "${role.slice(0, 20)}"`);
     }
     map.set(id, role);

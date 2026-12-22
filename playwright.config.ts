@@ -7,7 +7,7 @@ const signIn = {
   DISCORD_CLIENT_SECRET: 'test-client-secret',
   SESSION_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
   DISCORD_SERVER_ID: '50005',
-  DISCORD_ROLES: 'broker:90001, runner:90002',
+  DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003',
   DISCORD_URL: 'http://localhost:4330',
 };
 const site = (port: number, env: Record<string, string>) => ({

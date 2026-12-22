@@ -89,6 +89,13 @@ export const hitSquad: Role = {
   positions: ['Leader', 'Intel specialist', 'Weapons specialist', 'Combat medic'],
 };
 
+/** The owner's title. It is given by a Discord role and shown on their dossier only. */
+export const architekt = {
+  id: 'architekt',
+  name: 'The Architekt',
+  tagline: `Omniscient. ${motto}`,
+};
+
 export const job = [
   { who: 'Seeker', step: 'asks for something' },
   { who: 'Broker', step: 'names a price' },

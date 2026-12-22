@@ -12,6 +12,7 @@ const BASIC = `Basic ${Buffer.from('10001:test-client-secret').toString('base64'
 const people: Record<string, { user: object; roles: string[] | null; nick?: string }> = {
   member: { user: { id: '1', username: 'vex', global_name: 'Vex <b>Marrow</b>' }, roles: ['90001', '90002', '99999'] },
   nicknamed: { user: { id: '3', username: 'plain', global_name: 'Plain Name' }, roles: [], nick: 'Vex_Marrow' },
+  owner: { user: { id: '4', username: 'boss', global_name: 'Boss' }, roles: ['90003'], nick: 'Test Owner' },
   stranger: { user: { id: '2', username: 'nobody', global_name: null }, roles: null },
 };
 const codes = new Map<string, { who: string; challenge: string }>();

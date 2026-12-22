@@ -1,6 +1,7 @@
 ---
+import Gate from '../components/Gate.astro';
 import { art } from '../data/art';
-import { dossier, roles } from '../data/krypt';
+import { architekt, dossier, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
 import { readSession } from '../server/session';
@@ -11,17 +12,26 @@ const visitor = await readSession(readConfig(), Astro.cookies);
 if (!visitor) return Astro.redirect('/enlist/');
 
 const given = roles.filter((role) => visitor.roles.includes(role.id));
-const held = given.length ? given : roles.filter((role) => role.id === 'seeker');
+const isArchitekt = visitor.roles.includes(architekt.id);
+const isNew = !given.length && !isArchitekt;
+const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
 ---
 <Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
   <section class="room">
     <div>
       <p>{dossier.greeting}</p>
       <h1>{visitor.name}</h1>
-      {!given.length && <p>{dossier.seeker}</p>}
+      {isArchitekt && (
+        <div class="title">
+          <h2>{architekt.name}</h2>
+          <p>{architekt.tagline}</p>
+        </div>
+      )}
+      {isNew && <p>{dossier.seeker}</p>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
     </div>
-    <ul class="held">
+    {!held.length && <div class="arch"><Gate /></div>}
+    {held.length > 0 && <ul class="held">
       {held.map((role) => (
         <li>
           <img src={art(role.art[0]!).src} width="210" height="210" alt="" />
@@ -32,6 +42,6 @@ const held = given.length ? given : roles.filter((role) => role.id === 'seeker')
           </div>
         </li>
       ))}
-    </ul>
+    </ul>}
   </section>
 </Page>

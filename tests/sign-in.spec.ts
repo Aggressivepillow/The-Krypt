@@ -16,6 +16,7 @@ test('a server member gets their name and roles', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vex <b>Marrow</b>');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Broker', 'Runner']);
   expect(await session(page)).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
+  await expect(page.getByText('Omniscient')).toHaveCount(0);
   // Going back to enlist while signed in leads to the dossier.
   await page.goto('/enlist/');
   await expect(page).toHaveURL(/\/dossier\/$/);
@@ -25,6 +26,12 @@ test('a nickname in the server is shown instead of the Discord name', async ({ p
   await signIn(page, 'nicknamed');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vex_Marrow');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Seeker']);
+});
+
+test('the Architekt gets a title and tagline', async ({ page }) => {
+  await signIn(page, 'owner');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['The Architekt']);
+  await expect(page.getByText('Omniscient. No questions asked.')).toBeVisible();
 });
 
 test('someone outside the server is a seeker, and can sign out', async ({ page }) => {
