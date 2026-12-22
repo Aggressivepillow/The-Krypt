@@ -150,6 +150,28 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .held .does { color: var(--lilac); }
 .quiet { margin-top: 26px; padding: 0; color: var(--ash); text-decoration: underline; text-underline-offset: 5px; }
 
+/* Ranks and lore */
+.onward { display: inline-block; margin-top: 32px; line-height: 44px; color: var(--lilac); text-underline-offset: 5px; }
+.title a { display: inline-block; margin-top: 8px; line-height: 44px; color: var(--lilac); text-underline-offset: 5px; }
+.scroll { padding: 56px max(var(--gutter), (100% - 860px) / 2) 80px; }
+.scroll > p { margin-top: 18px; color: var(--ash); }
+.scroll article, .scroll .how { margin-top: 64px; scroll-margin-top: 90px; }
+.scroll article p, .scroll .how li { margin-top: 16px; max-width: 66ch; }
+.scroll article h2, .scroll .how h2 { font-size: clamp(32px, 4.5vw, 44px); }
+.how li { color: var(--ash); }
+.rungs { margin-top: 44px; border-top: 1px solid var(--edge); }
+.rungs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--edge); }
+.rungs h2 { font-size: clamp(32px, 5vw, 46px); }
+.rungs p { grid-column: 1 / -1; color: var(--ash); }
+.rungs .above h2 { color: var(--lilac); }
+/* The higher the rank, the fainter the name. The faintest is --line, which stays readable. */
+.rungs li:nth-last-child(2) h2 { color: color-mix(in srgb, var(--line) 15%, var(--bone)); }
+.rungs li:nth-last-child(3) h2 { color: color-mix(in srgb, var(--line) 30%, var(--bone)); }
+.rungs li:nth-last-child(4) h2 { color: color-mix(in srgb, var(--line) 48%, var(--bone)); }
+.rungs li:nth-last-child(5) h2 { color: color-mix(in srgb, var(--line) 65%, var(--bone)); }
+.rungs li:nth-last-child(6) h2 { color: color-mix(in srgb, var(--line) 82%, var(--bone)); }
+.rungs li:not(.above):nth-last-child(n + 7) h2 { color: var(--line); }
+
 /* Knox */
 .room.side { grid-template-columns: minmax(0, 1fr); }
 .wall { font-size: 18px; line-height: 1.9; }
@@ -243,6 +265,7 @@ footer p { max-width: 88ch; }
   .held li { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
   .held img { width: 112px; }
   .squad { display: block; }
+  .rungs li { grid-template-columns: minmax(0, 1fr); }
   .ledger { padding-block: 40px; }
   .ledger li { grid-template-columns: 72px minmax(0, 1fr); gap: 6px 16px; }
   .standing { grid-column: 2; text-align: left; }

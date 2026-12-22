@@ -1,4 +1,4 @@
-import { hitSquad, job, knox, koffers, joinText, motto, roles, tome, whispers, type Role } from '../data/krypt';
+import { hitSquad, job, knox, koffers, joinText, ladder, motto, ranks, roles, tome, whispers, type Role } from '../data/krypt';
 
 const form = document.querySelector<HTMLFormElement>('#terminal')!;
 const input = document.querySelector<HTMLInputElement>('#command')!;
@@ -19,7 +19,9 @@ const commands: Record<string, () => Line[]> = {
     { name: 'koffers', text: 'what we move' },
     { name: 'job', text: 'how a job runs' },
     { name: 'roles', text: 'who we are. Type a role to read about it' },
+    { name: 'ranks', text: 'how far you can climb' },
     { name: 'tome', text: 'the rules' },
+    { name: 'lore', text: 'the stories we tell' },
     { name: 'join', text: 'membership' },
     { name: 'enlist', text: 'sign in' },
     { name: 'clear', text: 'empty this screen' },
@@ -29,6 +31,7 @@ const commands: Record<string, () => Line[]> = {
   koffers: () => koffers.map(({ name, text }) => ({ name, text })),
   job: () => job.map(({ who, step }) => ({ name: who, text: step })),
   roles: () => [...roles, hitSquad].map((r) => ({ name: r.name, text: r.does })),
+  ranks: () => [ladder.text, ...ranks.map(({ name, line }) => ({ name, text: line }))],
   tome: () => tome.map(({ name, text }) => ({ name, text })),
   join: () => [joinText, 'Type enlist to go and sign in.'],
   seek: () => ['And ye shall find. There was a light before the doors opened. Did you read it?'],
@@ -36,10 +39,11 @@ const commands: Record<string, () => Line[]> = {
 };
 
 for (const [word, lines] of Object.entries(whispers)) commands[word] = () => lines;
+for (const { id, name, line } of ranks) commands[id] = () => [{ name, text: line }];
 for (const role of [...roles, hitSquad]) commands[role.id] = () => describe(role);
 
 const aliases: Record<string, string> = {
-  '?': 'help', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join', login: 'enlist', 'sign in': 'enlist',
+  '?': 'help', rank: 'ranks', ladder: 'ranks', stories: 'lore', story: 'lore', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join', login: 'enlist', 'sign in': 'enlist',
   runners: 'runner', courier: 'runner', brokers: 'broker', seekers: 'seeker', client: 'seeker',
   harvesters: 'harvester', hackers: 'harvester', explorers: 'harvester', agents: 'harvester',
   ambassadors: 'ambassador', recruiter: 'ambassador', hitsquad: 'hit-squad', 'hit squad': 'hit-squad',
@@ -78,6 +82,7 @@ function run(raw: string): void {
   if (name === 'clear') output.replaceChildren();
   else if (name === 'seal') document.dispatchEvent(new Event('krypt:seal'));
   else if (name === 'enlist') location.assign('/enlist/');
+  else if (name === 'lore') location.assign('/lore/');
   else if (name === 'descend') location.assign('/knox/');
   else if (Object.hasOwn(commands, name)) print(typed, commands[name]!());
   else print(typed, [`${motto} But that is not one we answer. Try help.`]);

@@ -1,7 +1,9 @@
 import { getSecret } from 'astro:env/server';
-import { architekt, roles } from '../data/krypt';
+import { architekt, ranks, roles } from '../data/krypt';
 
-const known = new Set([architekt.id, ...roles.map((role) => role.id)]);
+// A rank without a number of jobs is given in Discord, like a role.
+const byHand = ranks.filter((rank) => rank.jobs === undefined);
+const known = new Set([architekt.id, ...[...roles, ...byHand].map(({ id }) => id)]);
 
 export interface Config {
   siteUrl: string;

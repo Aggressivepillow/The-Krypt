@@ -4,14 +4,15 @@
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
 - **Trail to the Discord invite:** merged, at `/knox/`. On 2026-12-22 its deploy waited on the daily limit. `TRAIL` is set in Vercel. The real trail was solved from start to end on a local server.
-- **Request board:** merged. The owner connected a free Neon database on 2026-12-22 (`neon-champagne-lens`, Washington, Production only). The board opens with the first deploy after that.
-- **Validation:** type check clean; 92 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Request board:** merged. The owner connected a free Neon database on 2026-12-22 (`neon-champagne-lens`, Washington, Production only). The board has been live since 2026-12-22. A whole job has not been tried there yet.
+- **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier, built on `claude/project-thread-6h30dm`. The owner has not confirmed the names, order, job counts or stories. All of them are in `src/data/krypt.ts`.
+- **Validation:** type check clean; 106 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
 - The owner chose Discord for sign-in. No passwords: a signed cookie holds the Discord ID, display name and Krypt roles for one day. Cookies from before the board have no ID, so their owners sign in once more.
 - Discord's access token is revoked as soon as the name and roles are read.
-- The owner's title is The Architekt, with the tagline "Omniscient". It comes from a Discord role, `architekt` in `DISCORD_ROLES`, and shows on their dossier only.
+- The owner's title is The Architekt, with the tagline "Omniscient". It comes from a Discord role, `architekt` in `DISCORD_ROLES`, and shows on their dossier and at the top of `/ranks/`.
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
@@ -22,10 +23,13 @@
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
 - The owner wants visitors to earn the Discord invite by solving secrets on the site. The repository is public, so puzzles, answers and invite are Vercel settings. Progress is a signed cookie for 90 days; there is no limit on guesses, so answers are phrases rather than single common words.
 - Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
+- Ranks, chosen while building and not yet confirmed by the owner: a rank is counted from finished jobs each time the dossier opens, so nothing extra is stored, and striking a finished job from the board takes it off the count. Voidwalker is given by hand through a Discord role, `voidwalker` in `DISCORD_ROLES`.
+- The stories name nothing from the game, because its terms ask for written permission for that. The owner wants everything to make sense in Star Citizen's world, so write stations, airlocks and data, not candles, paper and stone.
 - The board creates its own table on first use, so there is no separate setup step.
 
 ## Outstanding
 
+- Ambassadors and the hit squad cannot climb yet: the board does not record recruits or callouts. Taking a rank away and keeping jobs for a rank are not built either.
 - The trail needs `DISCORD_INVITE` in Vercel for Production, followed by a redeploy. The invite does not exist yet, so solvers are told to come back.
 - Neon's own sign-in service is on for that database, and the site does not use it. Row-level security keeps the board's table closed to it; keep that on.
 - The Discord server and all five roles (architekt, ambassador, broker, harvester, runner) are connected in Vercel. Only a member with each role signing in can confirm them.
@@ -34,4 +38,4 @@
 
 ## Next
 
-Try the roles and the board on the live site, then ranks. See `ROADMAP.md`.
+Try the roles and the board on the live site, then get the owner's word on the ranks and stories. See `ROADMAP.md`.

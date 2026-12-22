@@ -96,6 +96,102 @@ export const architekt = {
   tagline: 'Omniscient',
 };
 
+/**
+ * The rank ladder, lowest first. This list is the only place that sets the names, their order
+ * and how many finished jobs each one takes. Not yet confirmed by the owner.
+ * A rank without a number is given by hand: connect its id to a Discord role in DISCORD_ROLES.
+ */
+export interface Rank {
+  id: string;
+  name: string;
+  jobs?: number;
+  line: string;
+}
+
+export const ranks: Rank[] = [
+  { id: 'shade', name: 'Shade', jobs: 0, line: 'Something stood here. It left a mark on the wall.' },
+  { id: 'apparition', name: 'Apparition', jobs: 3, line: 'Someone saw you once. They are less sure every day.' },
+  { id: 'poltergeist', name: 'Poltergeist', jobs: 10, line: 'Nobody saw you. The koffer moved anyway.' },
+  { id: 'phantom', name: 'Phantom', jobs: 25, line: 'Four witnesses, four different faces.' },
+  { id: 'wraith', name: 'Wraith', jobs: 50, line: 'Comms go quiet when you dock, and nobody can say why.' },
+  { id: 'revenant', name: 'Revenant', jobs: 100, line: 'They have killed you twice. You were early to both funerals.' },
+  { id: 'voidwalker', name: 'Voidwalker', line: 'There is no record of you. We checked.' },
+];
+
+export const ladder = {
+  title: 'The ranks',
+  text: 'The higher you climb, the less anyone can say about you.',
+  first: 'With your first role',
+  byHand: 'Named by the Architekt',
+  how: 'How you climb',
+  rules: [
+    'A job counts once the koffer is received. The broker, the harvester and the runner on it each get one.',
+    'Seekers are clients, so they have no rank. The first one comes with your first role.',
+    'Your rank is shown on your dossier.',
+  ],
+  cost: {
+    title: 'What a rank costs',
+    text: [
+      'You come to us with a name, a face and a history. Every job takes a little of each.',
+      'First people forget where they met you. Then they argue about your height. One day you walk through a bar full of old crewmates and hear them telling a story about you, and they have the ending wrong. You will want to correct them. The ones who climb do not.',
+    ],
+  },
+  link: 'See the ranks',
+  unknown: 'The ledger does not answer, so your rank is not shown. Try again in a minute.',
+};
+
+/**
+ * The open lore. It is the Krypt's own: it names no place, company, ship or person from the
+ * game, because Star Citizen's terms ask for written permission for that. It must still make
+ * sense there: stations, airlocks, credits and data, not candles, paper and stone.
+ */
+export const lore = {
+  title: 'What is told',
+  text: 'Four stories that go around the Krypt. Nobody will tell you which of them are true.',
+  link: 'Read the stories',
+  stories: [
+    {
+      id: 'first-koffer',
+      title: 'The first koffer',
+      text: [
+        'There was a room under a freight yard, on a moon that has since changed its name. It had one airlock, one strip light and a shelf. People left things on the shelf, and other people took them away. Nobody paid rent. The station plans did not show it.',
+        'One night a woman left a case there with three words on its display: for whoever asks.',
+        'Eleven days later a man came in to wait out a storm. He had not asked for anything. He opened the case and found the registration of the ship that had killed his brother. Under it was a price.',
+        'He loaded the credits onto a chip, put the chip in the case and shut the lid. By morning the case was gone, and someone had replaced the light.',
+        'The man became our first broker. We never learned who the woman was. We have asked everyone except the one person who would know.',
+      ],
+    },
+    {
+      id: 'the-architekt',
+      title: 'The Architekt',
+      text: [
+        'The Krypt has never been finished. Someone keeps docking new modules to it, always just before they are needed.',
+        'A runner once counted the doors on the lower deck and got forty. After the next shift there were forty-one. The new module was empty except for a koffer with the runner\'s name on it. Inside was a data slate with a plan of the deck, saved the day before. It showed forty-one doors, and a small figure in the corridor, counting them.',
+        'Nobody has met the Architekt. Several people have met someone who said they were not the Architekt, without being asked.',
+      ],
+    },
+    {
+      id: 'the-shut-koffer',
+      title: 'Why the koffer stays shut',
+      text: [
+        'Koffer is an old word for suitcase. New runners tend to hear a different word. Nobody corrects them.',
+        'A Shade on a first job once opened one. It was a long flight and a cheap lock. Inside was a small screen with the Shade\'s own name on it, and a time. The time was right to the minute.',
+        'The Shade shut the lid, finished the run and confessed to the broker, who did not look up.',
+        '"Then it was delivered," the broker said. "Same time tomorrow?"',
+      ],
+    },
+    {
+      id: 'the-knock',
+      title: 'The knock',
+      text: [
+        'When a deal is broken, four people come to your airlock. They could cut through it. They knock.',
+        'They are polite. They ask how the flight was. One of them checks your pulse and seems pleased with it. They have come to carry something out, and you still have a few minutes to decide what.',
+        'Dying does not help. You will wake up in a clinic bed, as people do, and there will be four chairs next to it.',
+      ],
+    },
+  ],
+};
+
 export const job = [
   { who: 'Seeker', step: 'asks for something' },
   { who: 'Broker', step: 'names a price' },
@@ -130,7 +226,7 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
+  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
