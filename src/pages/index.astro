@@ -1,0 +1,147 @@
+---
+import '@fontsource/pirata-one/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/krypt.css';
+import type { ImageMetadata } from 'astro';
+import Door from '../components/Door.astro';
+import Gate from '../components/Gate.astro';
+import { hitSquad, job, koffers, membership, motto, roles, tagline, tome, type ArtKey } from '../data/krypt';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/art/*.webp', { eager: true });
+const art = (key: ArtKey): ImageMetadata => {
+  const file = files[`../assets/art/${key}.webp`];
+  if (!file) throw new Error(`Missing artwork: src/assets/art/${key}.webp`);
+  return file.default;
+};
+const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>The Krypt</title>
+    <meta name="description" content="A Star Citizen organization that trades in information, dead drops and deliveries. No questions asked." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="threshold">
+      <Door side="left" />
+      <Door side="right" />
+      <div class="dark">
+        <canvas id="smoke" aria-hidden="true"></canvas>
+        <p class="still-title" aria-hidden="true">The Krypt</p>
+        <span id="light" aria-hidden="true"></span>
+        <a id="enter" href="#main" aria-label="Enter The Krypt">Enter</a>
+      </div>
+    </div>
+
+    <div id="inside">
+      <header>
+        <a class="mark" href="#main">The Krypt</a>
+        <nav aria-label="Sections">
+          <a href="#koffers">Koffers</a>
+          <a href="#roles">Roles</a>
+          <a href="#tome">Tome</a>
+          <a href="#join">Join</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="hero">
+          <Gate />
+          <div class="pitch">
+            <h1 id="top-title" tabindex="-1">{tagline}</h1>
+            <p>{motto}</p>
+            <form id="terminal" autocomplete="off">
+              <div id="output" role="log" aria-label="Terminal output" tabindex="0">
+                <div><p>Seek and ye shall find. Type a command, or pick one.</p></div>
+              </div>
+              <div class="line">
+                <label for="command">krypt&gt;</label>
+                <input id="command" type="text" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Command" placeholder="help" />
+                <button type="submit">Run</button>
+              </div>
+              <div class="quick">
+                {quick.map((c) => <button type="button" data-run={c}>{c}</button>)}
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="koffers" class="koffers">
+          <h2>Everything moves in a koffer</h2>
+          <ul>
+            {koffers.map((k) => (
+              <li>
+                <img src={art(k.art).src} width="88" height="88" alt="" />
+                <h3>{k.name}</h3>
+                <p>{k.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="job">
+          <h2>How a job runs</h2>
+          <ol>
+            {job.map((j) => <li><b>{j.who}</b> {j.step}</li>)}
+          </ol>
+        </section>
+
+        <section id="roles" class="roles">
+          <h2>Who keeps it moving</h2>
+          <ul>
+            {roles.map((r) => (
+              <li class={r.art.length > 1 ? 'many' : undefined}>
+                <div class="faces">
+                  {r.art.map((a) => <img src={art(a).src} width="210" height="210" alt="" loading="lazy" />)}
+                </div>
+                <div>
+                  <h3>{r.name}</h3>
+                  <p class="does">{r.does}</p>
+                  <p>{r.detail}</p>
+                  {r.positions && <p class="positions">{r.positions.join(', ')}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="squad">
+          <img src={art('hit-squad').src} width="138" height="138" alt="" loading="lazy" />
+          <div>
+            <h2>{hitSquad.name}</h2>
+            <p class="does">{hitSquad.does}</p>
+            <p>{hitSquad.detail}</p>
+            <p class="positions">{hitSquad.positions!.join(', ')}</p>
+          </div>
+        </section>
+
+        <section id="tome" class="tome">
+          <h2>The Kryptwalker's Tome</h2>
+          <dl>
+            {tome.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}
+          </dl>
+        </section>
+
+        <section id="join" class="join">
+          <h2>Membership</h2>
+          <p>{membership}</p>
+        </section>
+      </main>
+
+      <footer>
+        <p class="binary" aria-hidden="true">01010011 01000101 01000101 01001011</p>
+        <p>This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users is property of its respective owners.</p>
+      </footer>
+    </div>
+
+    <script>
+      import '../scripts/terminal';
+      import '../scripts/threshold';
+    </script>
+  </body>
+</html>

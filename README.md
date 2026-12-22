@@ -1,0 +1,24 @@
+# The Krypt
+
+The website of The Krypt, a Star Citizen organization that trades in information, dead drops and deliveries. Unofficial fansite, not affiliated with the Cloud Imperium group of companies.
+
+## Run it
+
+Needs [Node.js](https://nodejs.org) 22.23.4 or newer. In PowerShell 7, from this folder:
+
+```powershell
+npm install
+npm run dev
+```
+
+Then open http://localhost:4321.
+
+| Command | Does |
+| --- | --- |
+| `npm run build` | Writes the finished site to `dist/` |
+| `npm run check` | Type checks |
+| `npm test` | Builds the site and tests it in Chromium, desktop and phone. Run `npx playwright install chromium` once first |
+
+## Change the wording
+
+Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.

@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const enter = async (page: Page) => {
+  await page.goto('/');
+  await page.locator('#threshold').click({ position: { x: 40, y: 40 } });
+  await expect(page.locator('#threshold')).toBeHidden({ timeout: 8000 });
+};
+const run = async (page: Page, command: string) => {
+  await page.locator('#command').fill(command);
+  await page.locator('#command').press('Enter');
+};
+const last = (page: Page) => page.locator('#output > div').last();
+
+test('a click anywhere on the black page opens the doors', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  await page.goto('/');
+  await expect(page.locator('#inside')).toHaveJSProperty('inert', true);
+  await page.locator('#threshold').click({ position: { x: 40, y: 40 } });
+  await expect(page.locator('#threshold')).toBeHidden({ timeout: 8000 });
+  await expect(page.locator('#inside')).toHaveJSProperty('inert', false);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('the keyboard opens the doors', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#inside')).toHaveJSProperty('inert', true);
+  // Nothing but the title is on the page at first.
+  await expect(page.locator('#enter')).toHaveCSS('opacity', '0');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#threshold')).toBeHidden({ timeout: 8000 });
+});
+
+test('the word Enter appears once the smoke has gone', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#threshold')).toHaveClass(/waiting/, { timeout: 15000 });
+});
+
+test('a section link skips the entrance', async ({ page }) => {
+  await page.goto('/#roles');
+  await expect(page.locator('#threshold')).toBeHidden();
+});
+
+test('a reload in the same visit skips the entrance', async ({ page }) => {
+  await enter(page);
+  await page.reload();
+  await expect(page.locator('#threshold')).toBeHidden();
+});
+
+test('reduced motion shows a still title and opens quickly', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.still-title')).toBeVisible();
+  await page.locator('#enter').click();
+  await expect(page.locator('#threshold')).toBeHidden({ timeout: 1500 });
+});
+
+test('the site is readable without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('#threshold')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Broker' })).toBeVisible();
+  await context.close();
+});
+
+test('terminal answers, recalls and rejects commands', async ({ page }) => {
+  await enter(page);
+  await run(page, 'Runners');
+  await expect(last(page)).toContainText('Carries koffers');
+  await run(page, 'knox');
+  await expect(last(page)).toContainText('You read the light');
+  // Names every JavaScript object has must not be treated as commands.
+  for (const word of ['constructor', '__proto__', 'nonsense']) {
+    await run(page, word);
+    await expect(last(page)).toContainText('Try help');
+  }
+  await page.locator('#command').press('ArrowUp');
+  await expect(page.locator('#command')).toHaveValue('nonsense');
+  await page.locator('[data-run=koffers]').click();
+  await expect(last(page)).toContainText('Dead drops');
+  await run(page, 'clear');
+  await expect(page.locator('#output > div')).toHaveCount(0);
+});
+
+test('typed markup is shown as text', async ({ page }) => {
+  await enter(page);
+  await run(page, '<img src=x onerror=alert(1)>');
+  await expect(last(page)).toContainText('<img src=x');
+  await expect(page.locator('#output img')).toHaveCount(0);
+});
+
+test('seal closes the doors again', async ({ page }) => {
+  // Arriving by a section link must not stop the doors from closing.
+  await page.goto('/#roles');
+  await run(page, 'seal');
+  await expect(page.locator('#threshold')).toBeVisible();
+  await page.locator('#threshold').click({ position: { x: 40, y: 40 } });
+  await expect(page.locator('#threshold')).toBeHidden({ timeout: 8000 });
+});
+
+for (const width of [360, 768, 1280]) {
+  test(`nothing overflows sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#main');
+    const over = await page.evaluate(() =>
+      [...document.querySelectorAll('#inside *')]
+        .filter((e) => !e.closest('svg') && e.getBoundingClientRect().right > innerWidth + 1)
+        .map((e) => e.outerHTML.slice(0, 80)));
+    expect(over).toEqual([]);
+  });
+}
+
+test('the fansite notice is on the page', async ({ page }) => {
+  await page.goto('/#main');
+  await expect(page.locator('footer')).toContainText('unofficial Star Citizen fansite');
+});
