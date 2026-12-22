@@ -36,6 +36,14 @@ For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/cal
 
 Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 
+## Turn on the request board
+
+The board needs sign-in and a Postgres database. It stays closed without them.
+
+To try it on your own computer, run `npm run db` in a second window and set `DATABASE_URL=postgres://postgres@localhost:4331/postgres` in `.env`. That database is kept in memory, so it is empty each time it starts.
+
+For the live site, `DATABASE_URL` must be in the Vercel project for Production, followed by a redeploy. The board creates its table by itself.
+
 ## Change the wording
 
 Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.

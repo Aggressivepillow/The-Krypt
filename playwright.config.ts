@@ -9,6 +9,7 @@ const signIn = {
   DISCORD_SERVER_ID: '50005',
   DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003',
   DISCORD_URL: 'http://localhost:4330',
+  DATABASE_URL: process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres',
 };
 const site = (port: number, env: Record<string, string>) => ({
   command: 'node dist/server/entry.mjs',
@@ -24,7 +25,11 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4321' },
   webServer: [
     { command: 'node tests/fake-discord.ts', url: 'http://localhost:4330/ready', reuseExistingServer: false },
+    { command: 'node tests/local-db.ts', port: 4331, reuseExistingServer: false },
     site(4321, signIn),
+    // Sign-in without a database, and with one that does not answer.
+    site(4323, { ...signIn, DATABASE_URL: '' }),
+    site(4324, { ...signIn, DATABASE_URL: 'postgres://postgres@localhost:1/postgres' }),
     // Every value emptied, so that a developer's own settings cannot open it.
     site(4322, Object.fromEntries(Object.keys(signIn).map((key) => [key, '']))),
   ],

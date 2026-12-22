@@ -1,0 +1,54 @@
+---
+import RequestRow from '../../components/RequestRow.astro';
+import { board } from '../../data/krypt';
+import Page from '../../layouts/Page.astro';
+import { holds, isArchitekt, readBoard } from '../../server/board';
+import { readConfig } from '../../server/config';
+import { boardIsOpen, logFault } from '../../server/db';
+import { readSession } from '../../server/session';
+
+export const prerender = false;
+
+const visitor = await readSession(readConfig(), Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/');
+
+const open = boardIsOpen();
+const lists = open ? await readBoard(visitor).catch(logFault) : undefined;
+if (!lists) Astro.response.status = 503;
+
+const others = lists?.others ?? [];
+const waiting = [
+  { role: 'broker' as const, status: 'posted' as const },
+  { role: 'harvester' as const, status: 'agreed' as const },
+  { role: 'runner' as const, status: 'found' as const },
+].filter(({ role }) => holds(visitor, role))
+  .map(({ status }) => ({ title: board.sections[status], requests: others.filter((r) => r.status === status) }));
+const moving = others.filter((r) => !['posted', 'agreed', 'found'].includes(r.status));
+if (isArchitekt(visitor)) waiting.push({ title: board.sections.moving, requests: moving });
+const busy = waiting.filter(({ requests }) => requests.length);
+---
+<Page title="The board | The Krypt" description="Requests brought to The Krypt.">
+  <section class="ledger">
+    <h1>{board.title}</h1>
+    {lists ? (
+      <>
+        <p>{board.text}</p>
+        <a class="button" href="/board/new/">{board.form.title}</a>
+
+        <h2>{board.sections.mine}</h2>
+        {lists.mine.length
+          ? <ul>{lists.mine.map((request) => <RequestRow request={request} />)}</ul>
+          : <p>{board.sections.nothingMine}</p>}
+
+        {busy.map(({ title, requests }) => (
+          <>
+            <h2>{title}</h2>
+            <ul>{requests.map((request) => <RequestRow request={request} />)}</ul>
+          </>
+        ))}
+        {waiting.length > 0 && !busy.length && <p class="gap">{board.sections.nothingWaiting}</p>}
+        <p class="gap">{board.payment}</p>
+      </>
+    ) : <p role="alert">{open ? board.broken : board.closed}</p>}
+  </section>
+</Page>

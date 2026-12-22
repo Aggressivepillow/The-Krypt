@@ -12,9 +12,12 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames and the Architekt title. Left to do: roles for runner, broker, harvester and ambassador.
 
+## Built, not live: 4. Requests
+
+A seeker posts a request, a broker prices it in aUEC, a harvester and a runner take it. Each side sees only its own part. Payment happens in the game only. Waits for a hosted database.
+
 ## Later
 
-4. **Requests.** A seeker posts a request, a broker prices it in in-game currency, a harvester and a runner take it. Needs a database. Payment happens in the game only.
 5. **Ranks.** Earned through finished jobs. Order still to be chosen.
 6. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
 7. **Lore.** Written pages, drawing on the Star Citizen wikis.

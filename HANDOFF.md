@@ -3,11 +3,12 @@
 - **Objective:** go live. The site is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
-- **Validation:** type check clean; 52 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Request board:** built on `claude/project-thread-agmia2`, not live. It stays closed, and unlinked, until `DATABASE_URL` is set.
+- **Validation:** type check clean; 72 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
-- The owner chose Discord for sign-in. No passwords and no database: a signed cookie holds the display name and Krypt roles for one day.
+- The owner chose Discord for sign-in. No passwords: a signed cookie holds the Discord ID, display name and Krypt roles for one day. Cookies from before the board have no ID, so their owners sign in once more.
 - Discord's access token is revoked as soon as the name and roles are read.
 - The owner's title is The Architekt, with the tagline "Omniscient". It comes from a Discord role, `architekt` in `DISCORD_ROLES`, and shows on their dossier only.
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
@@ -18,7 +19,12 @@
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
 
+- Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
+- The board creates its own table on first use, so there is no separate setup step.
+
 ## Outstanding
+
+- The board needs a hosted Postgres. Suggested: Neon's free plan, added to the Vercel project, which sets `DATABASE_URL`. Ask the owner first.
 
 - The Discord server and the `architekt` role are connected in Vercel. Role IDs for runner, broker, harvester and ambassador are still to be added to `DISCORD_ROLES`.
 - `npm audit` reports moderate advisories in `css-what`, a build-time dependency of Astro. It is not shipped to visitors. Update when Astro does.
@@ -26,4 +32,4 @@
 
 ## Next
 
-Connect the remaining Discord roles, then requests. See `ROADMAP.md`.
+Connect the remaining Discord roles, then the board's database, then ranks. See `ROADMAP.md`.

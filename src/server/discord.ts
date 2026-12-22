@@ -38,7 +38,7 @@ async function readJson(response: Response, what: string): Promise<Record<string
   return (await response.json()) as Record<string, unknown>;
 }
 
-export interface Visitor { name: string; roles: string[] }
+export interface Visitor { id: string; name: string; roles: string[] }
 
 export async function identify(config: Config, code: string, verifier: string): Promise<Visitor> {
   const token = (await readJson(
@@ -71,7 +71,8 @@ export async function identify(config: Config, code: string, verifier: string): 
       }
     }
     if (typeof name !== 'string') throw new Error('Discord sent no user name');
-    return { name: name.slice(0, 64), roles };
+    if (typeof user.id !== 'string') throw new Error('Discord sent no user ID');
+    return { id: user.id, name: name.slice(0, 64), roles };
   } finally {
     // The token has done its job. Sign-in still counts if Discord fails to revoke it.
     await post(config, '/api/oauth2/token/revoke', { token, token_type_hint: 'access_token' })

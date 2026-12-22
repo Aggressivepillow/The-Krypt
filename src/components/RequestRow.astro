@@ -1,0 +1,22 @@
+---
+import { art } from '../data/art';
+import { board } from '../data/krypt';
+import type { Shown } from '../server/board';
+import { amount } from '../server/format';
+
+interface Props { request: Shown }
+const { request } = Astro.props;
+// Each side sees its own figure. A broker sees the price.
+const figure = request.price ?? request.harvesterPay ?? request.runnerPay;
+---
+<li>
+  <img src={art(request.koffer.art).src} width="72" height="72" alt="" loading="lazy" />
+  <div>
+    <h3><a href={`/board/${request.id}/`}>{request.title ?? `${board.sealed} ${request.id}`}</a></h3>
+    <p>{request.koffer.name}{request.destination && `, to ${request.destination}`}</p>
+  </div>
+  <p class="standing">
+    <span>{board.statuses[request.status]}</span>
+    {figure !== undefined && <b>{amount(figure)}</b>}
+  </p>
+</li>
