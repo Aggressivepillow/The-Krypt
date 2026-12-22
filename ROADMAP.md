@@ -12,24 +12,25 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames, the Architekt title and the runner, broker, harvester and ambassador roles.
 
-## Built, not live: 4. Requests
+## Done: 4. Requests
 
-A seeker posts a request, a broker prices it in aUEC, a harvester and a runner take it. Each side sees only its own part. Payment happens in the game only. Waits for a hosted database.
+A seeker posts a request, a broker prices it in aUEC, a harvester and a runner take it. Each side sees only its own part. Payment happens in the game only.
+
+## Done: 5. Ranks and 7. Lore
+
+Seven ranks counted from finished jobs, and four stories of the Krypt's own. The whiteboard points to the Star Citizen wikis for lore, but the terms ask for written permission for that. Not built: ranks for ambassadors and the hit squad, losing a rank, jobs kept for a rank.
 
 ## Later
 
-5. **Ranks.** Earned through finished jobs. Order still to be chosen.
 6. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
-7. **Lore.** Written pages, drawing on the Star Citizen wikis.
 8. **YouTube intro.** Unsettling, open to interpretation: Morse and binary messages, warped voices, role names flashing past. Commercial songs named on the whiteboard need a license.
 
 ## Open questions from the whiteboard
 
-- Do dead drops get coordinates? Built as an optional field, waiting for the owner's word.
 - What is Knox? Currently a hidden vault, reached by reading the Morse light on the entrance page and typing the word. The trail of puzzles to the Discord invite lies in it.
 - What does information cost, and how is it paid for in the game?
 - Rank names to choose from: wraith, spectre, phantom, apparition, lemure, shade, geist, phantasm, spirit, banshee, demon, goryo, hantu, jinn, mare, myling, obake, oni, onryo, poltergeist, raiju, revenant, yurei, yokai, dybbuk, warlock, magus, witch, sorcerer, ashbringer, mistspeaker, voidwalker, tracker, houndmaster.
-- Logo: the whiteboard asks for shadow, negative space and a cryptic symbol. The keyhole on the doors is a candidate.
+- Logo: decided 2026-12-22, The Keeper. A hooded figure whose face and open robe are the keyhole on the doors. Drawn in `src/components/Keeper.astro` and `public/favicon.svg`.
 
 ## Limits set by Star Citizen's terms
 

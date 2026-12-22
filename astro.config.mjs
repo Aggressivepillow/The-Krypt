@@ -3,6 +3,8 @@ import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  // Link previews need a full address.
+  site: 'https://enter-the-krypt.vercel.app',
   // The front page is built once. Pages under auth, enlist and dossier run on the server.
   output: 'static',
   // Vercel sets VERCEL while it builds. Everywhere else, and in the tests, the site is a Node server.

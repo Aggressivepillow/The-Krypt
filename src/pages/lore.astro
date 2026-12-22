@@ -1,0 +1,17 @@
+---
+import { ladder, lore } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+---
+<Page title="Stories | The Krypt" description={lore.text}>
+  <section class="scroll">
+    <h1>{lore.title}</h1>
+    <p>{lore.text}</p>
+    {lore.stories.map((story) => (
+      <article id={story.id}>
+        <h2>{story.title}</h2>
+        {story.text.map((text) => <p>{text}</p>)}
+      </article>
+    ))}
+    <a class="onward" href="/ranks/">{ladder.link}</a>
+  </section>
+</Page>

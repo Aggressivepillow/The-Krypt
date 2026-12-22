@@ -1,5 +1,5 @@
 ---
-import Gate from '../components/Gate.astro';
+import Art from '../components/Art.astro';
 import { lost } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 ---
@@ -10,6 +10,6 @@ import Page from '../layouts/Page.astro';
       <p>{lost.text}</p>
       <a class="button" href="/#main">{lost.back}</a>
     </div>
-    <div class="arch"><Gate /></div>
+    <Art class="scene" name="empty-grave" now />
   </section>
 </Page>

@@ -1,10 +1,10 @@
 ---
-import Gate from '../components/Gate.astro';
-import { art } from '../data/art';
-import { architekt, dossier, roles } from '../data/krypt';
+import Art from '../components/Art.astro';
+import { architekt, dossier, ladder, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
 import { boardIsOpen } from '../server/db';
+import { readStanding } from '../server/rank';
 import { readSession } from '../server/session';
 
 export const prerender = false;
@@ -16,6 +16,7 @@ const given = roles.filter((role) => visitor.roles.includes(role.id));
 const isArchitekt = visitor.roles.includes(architekt.id);
 const isNew = !given.length && !isArchitekt;
 const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
+const standing = await readStanding(visitor);
 ---
 <Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
   <section class="room">
@@ -28,15 +29,29 @@ const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
           <p>{architekt.tagline}</p>
         </div>
       )}
+      {standing === 'unknown' && <p role="alert">{ladder.unknown}</p>}
+      {standing && standing !== 'unknown' && (
+        <div class="title">
+          <h2>{standing.rank.name}</h2>
+          <p>{standing.rank.line}</p>
+          {standing.jobs !== undefined && (
+            <p>
+              {standing.jobs === 1 ? '1 job finished.' : `${standing.jobs} jobs finished.`}
+              {standing.next && ` ${standing.next.left} more to ${standing.next.name}.`}
+            </p>
+          )}
+          <a href="/ranks/">{ladder.link}</a>
+        </div>
+      )}
       {isNew && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
     </div>
-    {!held.length && <div class="arch"><Gate /></div>}
+    {!held.length && <div class="arch"><Art name="architekt" now /></div>}
     {held.length > 0 && <ul class="held">
       {held.map((role) => (
         <li>
-          <img src={art(role.art[0]!).src} width="210" height="210" alt="" />
+          <Art name={role.art[0]!} />
           <div>
             <h2>{role.name}</h2>
             <p class="does">{role.does}</p>
