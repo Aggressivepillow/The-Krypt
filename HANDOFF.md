@@ -20,11 +20,10 @@
 
 ## Outstanding
 
-- The live site is commit `4537932`. Later commits wait for the daily deploy limit.
-- `DISCORD_SERVER_ID` is not set yet. Until it is, the site shows Discord names, not server nicknames.
+- The Discord server and the `architekt` role are connected in Vercel. Role IDs for runner, broker, harvester and ambassador are still to be added to `DISCORD_ROLES`.
 - `npm audit` reports moderate advisories in `css-what`, a build-time dependency of Astro. It is not shipped to visitors. Update when Astro does.
 - The free plan has a daily deploy limit, shared with the other projects in the same Vercel team. A push over the limit is not deployed later by itself: redeploy it by hand.
 
 ## Next
 
-Connect the Discord server, then requests. See `ROADMAP.md`.
+Connect the remaining Discord roles, then requests. See `ROADMAP.md`.

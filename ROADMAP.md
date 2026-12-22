@@ -10,7 +10,7 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 ## Now: 3. Live
 
-On Vercel, with Discord sign-in on. Left to do: connect the owner's Discord server for nicknames and roles.
+On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames and the Architekt title. Left to do: roles for runner, broker, harvester and ambassador.
 
 ## Later
 
