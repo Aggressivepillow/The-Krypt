@@ -36,6 +36,15 @@ For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/cal
 
 Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 
+## Turn on the trail to the Discord invite
+
+The page `/knox/` holds a chain of puzzles that ends in the Discord invite. It needs sign-in to be set up, and stays closed without a trail.
+
+- `TRAIL` holds the puzzles and answers, as JSON in base64. The shape is in `src/server/trail.ts`, and `tests/sample-trail.ts` has a made-up example.
+- `DISCORD_INVITE` is the link that solvers get. To replace a leaked one, make a new invite in Discord, change this value and redeploy.
+
+For the live site, both go in the Vercel project for Production, followed by a redeploy. This repository is public, so never commit either.
+
 ## Turn on the request board
 
 The board needs sign-in and a Postgres database. It stays closed without them.

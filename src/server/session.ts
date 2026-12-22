@@ -12,8 +12,8 @@ const SESSION_SECONDS = 24 * 60 * 60;
 const ISSUER = 'the-krypt';
 
 // Browsers accept the __Host- prefix only on a secure cookie for exactly this site.
-const cookieName = (config: Config, name: string) => (config.secure ? `__Host-${name}` : name);
-const options = (config: Config, maxAge: number) =>
+export const cookieName = (config: Config, name: string) => (config.secure ? `__Host-${name}` : name);
+export const cookieOptions = (config: Config, maxAge: number) =>
   ({ httpOnly: true, secure: config.secure, sameSite: 'lax', path: '/', maxAge }) as const;
 
 export async function startSession(config: Config, cookies: AstroCookies, visitor: Visitor): Promise<void> {
@@ -24,7 +24,7 @@ export async function startSession(config: Config, cookies: AstroCookies, visito
     .setIssuedAt()
     .setExpirationTime(`${SESSION_SECONDS}s`)
     .sign(config.sessionSecret);
-  cookies.set(cookieName(config, 'krypt'), token, options(config, SESSION_SECONDS));
+  cookies.set(cookieName(config, 'krypt'), token, cookieOptions(config, SESSION_SECONDS));
 }
 
 export async function readSession(config: Config | null, cookies: AstroCookies): Promise<Visitor | null> {
@@ -43,18 +43,18 @@ export async function readSession(config: Config | null, cookies: AstroCookies):
 }
 
 export function endSession(config: Config, cookies: AstroCookies): void {
-  cookies.delete(cookieName(config, 'krypt'), options(config, 0));
+  cookies.delete(cookieName(config, 'krypt'), cookieOptions(config, 0));
 }
 
 /** Ties the answer from Discord to the browser that asked, for ten minutes. */
 export function saveAttempt(config: Config, cookies: AstroCookies, state: string, verifier: string): void {
-  cookies.set(cookieName(config, 'krypt-attempt'), `${state}.${verifier}`, options(config, 600));
+  cookies.set(cookieName(config, 'krypt-attempt'), `${state}.${verifier}`, cookieOptions(config, 600));
 }
 
 /** An attempt can be used once. */
 export function takeAttempt(config: Config, cookies: AstroCookies): { state: string; verifier: string } | null {
   const name = cookieName(config, 'krypt-attempt');
   const [state, verifier] = (cookies.get(name)?.value ?? '').split('.');
-  cookies.delete(name, options(config, 0));
+  cookies.delete(name, cookieOptions(config, 0));
   return state && verifier ? { state, verifier } : null;
 }

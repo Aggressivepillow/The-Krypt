@@ -1,4 +1,4 @@
-import { hitSquad, job, knox, koffers, joinText, motto, roles, tome, type Role } from '../data/krypt';
+import { hitSquad, job, knox, koffers, joinText, motto, roles, tome, whispers, type Role } from '../data/krypt';
 
 const form = document.querySelector<HTMLFormElement>('#terminal')!;
 const input = document.querySelector<HTMLInputElement>('#command')!;
@@ -35,6 +35,7 @@ const commands: Record<string, () => Line[]> = {
   knox: () => knox,
 };
 
+for (const [word, lines] of Object.entries(whispers)) commands[word] = () => lines;
 for (const role of [...roles, hitSquad]) commands[role.id] = () => describe(role);
 
 const aliases: Record<string, string> = {
@@ -77,6 +78,7 @@ function run(raw: string): void {
   if (name === 'clear') output.replaceChildren();
   else if (name === 'seal') document.dispatchEvent(new Event('krypt:seal'));
   else if (name === 'enlist') location.assign('/enlist/');
+  else if (name === 'descend') location.assign('/knox/');
   else if (Object.hasOwn(commands, name)) print(typed, commands[name]!());
   else print(typed, [`${motto} But that is not one we answer. Try help.`]);
 }

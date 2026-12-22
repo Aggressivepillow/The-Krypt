@@ -3,8 +3,9 @@
 - **Objective:** go live. The site is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
-- **Request board:** built on `claude/project-thread-agmia2`, not live. It stays closed, and unlinked, until `DATABASE_URL` is set.
-- **Validation:** type check clean; 72 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Trail to the Discord invite:** merged, at `/knox/`. On 2026-12-22 its deploy waited on the daily limit. `TRAIL` is set in Vercel. The real trail was solved from start to end on a local server.
+- **Request board:** merged. It stays closed, and unlinked, until `DATABASE_URL` is set.
+- **Validation:** type check clean; 90 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16, never against a hosted database. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
@@ -18,14 +19,14 @@
 - The original artwork is lost, so the pictures cut from the whiteboard stay. They are 70 to 210 pixels wide; do not show them larger.
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
-
+- The owner wants visitors to earn the Discord invite by solving secrets on the site. The repository is public, so puzzles, answers and invite are Vercel settings. Progress is a signed cookie for 90 days; there is no limit on guesses, so answers are phrases rather than single common words.
 - Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
 - The board creates its own table on first use, so there is no separate setup step.
 
 ## Outstanding
 
+- The trail needs `DISCORD_INVITE` in Vercel for Production, followed by a redeploy. The invite does not exist yet, so solvers are told to come back.
 - The board needs a hosted Postgres. Suggested: Neon's free plan, added to the Vercel project, which sets `DATABASE_URL`. Ask the owner first.
-
 - The Discord server and the `architekt` role are connected in Vercel. Role IDs for runner, broker, harvester and ambassador are still to be added to `DISCORD_ROLES`.
 - `npm audit` reports moderate advisories in `css-what`, a build-time dependency of Astro. It is not shipped to visitors. Update when Astro does.
 - The free plan has a daily deploy limit, shared with the other projects in the same Vercel team. A push over the limit is not deployed later by itself: redeploy it by hand.

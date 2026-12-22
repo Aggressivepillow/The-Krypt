@@ -12,6 +12,7 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 - `src/pages/index.astro`: the page. `src/components/`: the stone doors and the gate drawing.
 - `src/scripts/threshold.ts`: entrance, doors, Morse light. `smoke.ts`: smoke title. `sound.ts`: generated door sound. `terminal.ts`: commands.
 - `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
+- `src/pages/knox/`: the trail of puzzles that ends in the Discord invite. `src/server/trail.ts`: its settings, answer check and progress cookie.
 - `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table.
 - `src/styles/krypt.css`: all styles. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
 
@@ -27,6 +28,10 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 - Log no tokens, codes, response bodies or database error messages.
 - The site must stay readable without JavaScript and respect reduced motion.
 - Anything in the browser code can be read by visitors. Hidden commands are puzzles, not protection.
+
+- The real puzzles, answers and invite live only in the private settings `TRAIL` and `DISCORD_INVITE`. Never write them, or a hint about them, in code, tests, documents, commits or pull requests here. Tests use a made-up trail.
+- The owner's private trail guide lists wording on this site that the puzzles depend on. Check it before changing text in `krypt.ts`.
+- Puzzles are solved by looking and decoding on this site only. Add no real weakness, and send nobody to attack a system or look up a person.
 
 ## Checks before finishing
 

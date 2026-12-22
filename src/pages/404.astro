@@ -1,0 +1,15 @@
+---
+import Gate from '../components/Gate.astro';
+import { lost } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+---
+<Page title="Nothing here | The Krypt" description="There is nothing at this address.">
+  <section class="room">
+    <div>
+      <h1>{lost.title}</h1>
+      <p>{lost.text}</p>
+      <a class="button" href="/#main">{lost.back}</a>
+    </div>
+    <div class="arch"><Gate /></div>
+  </section>
+</Page>

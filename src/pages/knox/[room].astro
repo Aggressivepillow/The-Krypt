@@ -1,0 +1,21 @@
+---
+import Page from '../../layouts/Page.astro';
+import { readConfig } from '../../server/config';
+import { readTrail } from '../../server/trail';
+
+export const prerender = false;
+
+const rooms = (readConfig() && readTrail()?.rooms) ?? {};
+const name = Astro.params.room!;
+if (!Object.hasOwn(rooms, name)) return new Response(null, { status: 404 });
+const room = rooms[name]!;
+---
+<Page title={`${room.title} | The Krypt`} description="A room that is not on any map.">
+  <section class="room side">
+    <div>
+      <h1>{room.title}</h1>
+      {room.comment && <Fragment set:html={`<!-- ${room.comment} -->`} />}
+      <p class="wall">{room.say.map((line) => <span>{line}</span>)}</p>
+    </div>
+  </section>
+</Page>

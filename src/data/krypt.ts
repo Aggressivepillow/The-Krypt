@@ -213,5 +213,53 @@ export const board = {
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */
 export const knox = [
   'You read the light.',
-  'Knox is the vault beneath the vault. It is not open, but now you know that it is there.',
+  'Knox is the vault beneath the vault. Type descend if you mean to go down.',
 ];
+
+/** Said next to the membership text on the front page. */
+export const trailText =
+  'The way into our Discord is not posted anywhere. It is hidden on this site, for whoever looks where others do not.';
+
+/** The frame around the puzzles. The puzzles themselves are a private setting: see src/server/trail.ts. */
+export const vault = {
+  title: 'Knox',
+  closed: 'The stair is there, but it ends at a wall. Come back later.',
+  label: 'What is the word?',
+  submit: 'Say it',
+  wrong: 'Nothing moves. That is not the word.',
+  hint: 'Whisper me something',
+  imageAlt: 'A plate that looks entirely black.',
+  behind: 'Doors behind you',
+  join: 'Enter the Discord',
+  notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
+  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site. You never have to break in, guess at an account or look up a real person.',
+};
+
+/** The page for an address that does not exist. */
+export const lost = {
+  title: 'This grave is empty',
+  text: 'Nobody was ever buried here. You are digging, though, and we like that. Dig somewhere else.',
+  back: 'Back to the hall',
+};
+
+/** Left in places that most visitors never look at. None of these is needed to get in. */
+export const asides = {
+  source: 'You looked behind the wall. Most never do. Now watch the dark before the doors open: it blinks.',
+  console: 'You brought tools. Good. The Krypt keeps nothing in here, but it likes the company.',
+  away: 'We can still see you',
+  print: 'Paper burns. Light does not. You will not get out with this.',
+};
+
+/** Terminal commands that help does not list. */
+export const whispers: Record<string, string[]> = {
+  ls: ['koffers  dead-drops  ledger.sealed  .knox'],
+  'cat ledger.sealed': ['Sealed means sealed.'],
+  sudo: ['There is one Architekt. It is not you.'],
+  whoami: ['A seeker, so far.'],
+  hack: ['Nobody who does it says it.'],
+  exit: ['You can leave. People have. Try seal, and close the doors yourself.'],
+  'rm -rf /': ['The dust settles. Nothing is gone. It never is.'],
+  architekt: ['Omniscient. So the question was heard before you typed it.'],
+  hello: ['We do not do names here.'],
+  '42': ['Wrong vault.'],
+};
