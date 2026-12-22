@@ -9,7 +9,7 @@
 
 - The owner chose Discord for sign-in. No passwords and no database: a signed cookie holds the display name and Krypt roles for one day.
 - Discord's access token is revoked as soon as the name and roles are read.
-- The owner's title is The Architekt, with the tagline "Omniscient" It comes from a Discord role, `architekt` in `DISCORD_ROLES`, and shows on their dossier only.
+- The owner's title is The Architekt, with the tagline "Omniscient". It comes from a Discord role, `architekt` in `DISCORD_ROLES`, and shows on their dossier only.
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
