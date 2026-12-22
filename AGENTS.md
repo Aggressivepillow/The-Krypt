@@ -9,12 +9,12 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 ## Layout
 
 - `src/data/krypt.ts`: all wording. Change text here, never in the page or the terminal.
-- `src/pages/index.astro`: the page. `src/components/`: the stone doors and the gate drawing.
+- `src/pages/index.astro`: the page. `src/components/`: the stone doors, the gate drawing, the logo and `Art`, which shows a picture. `src/data/art.ts`: black and white or lilac pictures.
 - `src/scripts/threshold.ts`: entrance, doors, Morse light. `smoke.ts`: smoke title. `sound.ts`: generated door sound. `terminal.ts`: commands.
 - `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
 - `src/pages/knox/`: the trail of puzzles that ends in the Discord invite. `src/server/trail.ts`: its settings, answer check and progress cookie.
 - `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table.
-- `src/styles/krypt.css`: all styles. Every color is a variable at the top, the drawings and the picture tint included; only `public/favicon.svg` has its own. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
+- `src/styles/krypt.css`: all styles. Every color is a variable at the top, the drawings and the lilac picture tint included; only `public/favicon.svg` has its own. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
 
 ## Rules
 

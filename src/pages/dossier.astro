@@ -1,6 +1,5 @@
 ---
-import Gate from '../components/Gate.astro';
-import { art } from '../data/art';
+import Art from '../components/Art.astro';
 import { architekt, dossier, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
@@ -32,11 +31,11 @@ const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
     </div>
-    {!held.length && <div class="arch"><Gate /></div>}
+    {!held.length && <div class="arch"><Art name="architekt" now /></div>}
     {held.length > 0 && <ul class="held">
       {held.map((role) => (
         <li>
-          <img src={art(role.art[0]!).src} width="210" height="210" alt="" />
+          <Art name={role.art[0]!} />
           <div>
             <h2>{role.name}</h2>
             <p class="does">{role.does}</p>

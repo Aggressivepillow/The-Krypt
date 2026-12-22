@@ -1,4 +1,5 @@
 ---
+import Art from '../../components/Art.astro';
 import Gate from '../../components/Gate.astro';
 import { vault } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
@@ -37,6 +38,7 @@ const behind = trail?.doors.slice(0, opened) ?? [];
 ---
 <Page title="Knox | The Krypt" description="The vault beneath the vault.">
   <section class="room knox">
+    <Art class="backdrop" name="knox-background" now />
     <div>
       {!trail && <><h1>{vault.title}</h1><p>{vault.closed}</p></>}
       {trail && door && (

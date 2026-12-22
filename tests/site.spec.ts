@@ -125,3 +125,14 @@ test('the fansite notice is on the page', async ({ page }) => {
   await page.goto('/#main');
   await expect(page.locator('footer')).toContainText('unofficial Star Citizen fansite');
 });
+
+test('every picture loads, and a shared link has a preview', async ({ page, request }) => {
+  await page.goto('/#main');
+  for (const picture of await page.locator('main img').all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  const preview = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+  expect(preview.protocol).toBe('https:');
+  expect((await request.get(preview.pathname)).headers()['content-type']).toBe('image/jpeg');
+});

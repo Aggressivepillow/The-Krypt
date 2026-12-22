@@ -1,4 +1,5 @@
 ---
+import Art from '../../components/Art.astro';
 import Page from '../../layouts/Page.astro';
 import { readConfig } from '../../server/config';
 import { readTrail } from '../../server/trail';
@@ -12,6 +13,7 @@ const room = rooms[name]!;
 ---
 <Page title={`${room.title} | The Krypt`} description="A room that is not on any map.">
   <section class="room side">
+    <Art class="backdrop" name="knox-background" now />
     <div>
       <h1>{room.title}</h1>
       {room.comment && <Fragment set:html={`<!-- ${room.comment} -->`} />}

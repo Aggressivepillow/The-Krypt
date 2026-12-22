@@ -1,0 +1,10 @@
+---
+/** One picture from src/assets/art. Its size on the page comes from the stylesheet. */
+import { art } from '../data/art';
+import type { ArtKey } from '../data/krypt';
+
+interface Props { name: ArtKey; class?: string; now?: boolean }
+const { name, class: className, now } = Astro.props;
+const { src, width, height } = art(name);
+---
+<img class={className} src={src} width={width} height={height} alt="" loading={now ? undefined : 'lazy'} />
