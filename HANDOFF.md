@@ -27,10 +27,10 @@
 
 - The trail needs `DISCORD_INVITE` in Vercel for Production, followed by a redeploy. The invite does not exist yet, so solvers are told to come back.
 - Neon's own sign-in service is on for that database, and the site does not use it. Row-level security keeps the board's table closed to it; keep that on.
-- The Discord server and the `architekt` role are connected in Vercel. Role IDs for runner, broker, harvester and ambassador are still to be added to `DISCORD_ROLES`.
+- The Discord server and all five roles (architekt, ambassador, broker, harvester, runner) are connected in Vercel. Only a member with each role signing in can confirm them.
 - `npm audit` reports moderate advisories in `css-what`, a build-time dependency of Astro. It is not shipped to visitors. Update when Astro does.
 - The free plan has a daily deploy limit, shared with the other projects in the same Vercel team. A push over the limit is not deployed later by itself: redeploy it by hand.
 
 ## Next
 
-Connect the remaining Discord roles, then try the board on the live site, then ranks. See `ROADMAP.md`.
+Try the roles and the board on the live site, then ranks. See `ROADMAP.md`.

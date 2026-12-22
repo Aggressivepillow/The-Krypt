@@ -10,7 +10,7 @@ Built and tested against a stand-in for Discord. Everyone starts as a seeker; ot
 
 ## Now: 3. Live
 
-On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames and the Architekt title. Left to do: roles for runner, broker, harvester and ambassador.
+On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames, the Architekt title and the runner, broker, harvester and ambassador roles.
 
 ## Built, not live: 4. Requests
 
