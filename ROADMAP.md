@@ -22,7 +22,7 @@ On Vercel, with Discord sign-in on. The owner's Discord server gives nicknames a
 
 ## Open questions from the whiteboard
 
-- What is Knox? Currently a hidden vault, reached by reading the Morse light on the entrance page and typing the word.
+- What is Knox? Currently a hidden vault, reached by reading the Morse light on the entrance page and typing the word. The trail of puzzles to the Discord invite lies in it.
 - What does information cost, and how is it paid for in the game?
 - Rank names to choose from: wraith, spectre, phantom, apparition, lemure, shade, geist, phantasm, spirit, banshee, demon, goryo, hantu, jinn, mare, myling, obake, oni, onryo, poltergeist, raiju, revenant, yurei, yokai, dybbuk, warlock, magus, witch, sorcerer, ashbringer, mistspeaker, voidwalker, tracker, houndmaster.
 - Logo: the whiteboard asks for shadow, negative space and a cryptic symbol. The keyhole on the doors is a candidate.

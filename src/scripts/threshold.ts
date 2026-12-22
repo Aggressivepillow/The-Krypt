@@ -1,3 +1,4 @@
+import { asides } from '../data/krypt';
 import { playDoors } from './sound';
 import { smokeText } from './smoke';
 
@@ -108,3 +109,10 @@ document.addEventListener('krypt:seal', () => {
 // A link to a section, or a reload in the same visit, skips the entrance.
 if (location.hash || remembered()) clearThreshold();
 else void seal();
+
+console.log(asides.console);
+
+const title = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? asides.away : title;
+});

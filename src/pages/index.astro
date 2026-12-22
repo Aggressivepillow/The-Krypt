@@ -2,12 +2,13 @@
 import Door from '../components/Door.astro';
 import Gate from '../components/Gate.astro';
 import { art } from '../data/art';
-import { hitSquad, job, koffers, joinText, motto, roles, tagline, tome } from '../data/krypt';
+import { asides, hitSquad, job, koffers, joinText, motto, roles, tagline, tome, trailText } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 
 const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
 ---
 <Page title="The Krypt" description="A Star Citizen organization that trades in information, dead drops and deliveries. No questions asked.">
+  <Fragment slot="before" set:html={`<!-- ${asides.source} -->`} />
   <div id="threshold" slot="before">
     <Door side="left" />
     <Door side="right" />
@@ -99,8 +100,11 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
   <section id="join" class="join">
     <h2>Membership</h2>
     <p>{joinText}</p>
+    <p>{trailText}</p>
     <a class="button" href="/enlist/">Enlist</a>
   </section>
+
+  <p class="on-paper">{asides.print}</p>
 
   <script>
     import '../scripts/terminal';
