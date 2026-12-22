@@ -4,7 +4,7 @@ Read `HANDOFF.md` for the current state and `ROADMAP.md` for what comes next.
 
 ## What this is
 
-An Astro site in TypeScript, no UI framework, no database. The front page is built once; sign-in pages run on the server through the Node adapter. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
+An Astro site in TypeScript, no UI framework, no database. The front page is built once; sign-in pages run on the server. Hosted on Vercel; the Vercel adapter is used when `VERCEL` is set, and the Node adapter everywhere else, tests included. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
 
 ## Layout
 

@@ -9,7 +9,8 @@
 - The owner chose Discord for sign-in. No passwords and no database: a signed cookie holds the display name and Krypt roles for one day.
 - Discord's access token is revoked as soon as the name and roles are read.
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
-- Node adapter, so the site can run on most hosts. The Vercel adapter was tried and left out: it brought in build packages with high-severity advisories.
+- The owner chose Vercel's free plan. It is for non-commercial sites only.
+- `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
 - The door sound is generated in the browser, so there is no audio file to license.
 - The original artwork is lost, so the pictures cut from the whiteboard stay. They are 70 to 210 pixels wide; do not show them larger.
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
