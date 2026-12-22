@@ -12,6 +12,7 @@ const session = async (page: Page) => (await page.context().cookies()).find((c) 
 test('a server member gets their name and roles', async ({ page }) => {
   await signIn(page, 'member');
   await expect(page).toHaveURL(/\/dossier\/$/);
+  await expect(page.getByText('Your name is in the ledger.')).toBeVisible();
   // The name is shown as typed, never as markup.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vex <b>Marrow</b>');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Broker', 'Runner']);

@@ -139,7 +139,7 @@ export const enlist = {
 };
 
 export const dossier = {
-  greeting: 'You are in the book as',
+  greeting: 'Your name is in the ledger.',
   seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
 };
 
