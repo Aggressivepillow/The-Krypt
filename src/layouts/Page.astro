@@ -3,6 +3,7 @@ import '@fontsource/pirata-one/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/krypt.css';
+import Keeper from '../components/Keeper.astro';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -22,7 +23,7 @@ const { title, description } = Astro.props;
 
     <div id="inside">
       <header>
-        <a class="mark" href="/#main">The Krypt</a>
+        <a class="mark" href="/#main"><Keeper />The Krypt</a>
         <nav aria-label="Sections">
           <a href="/#koffers">Koffers</a>
           <a href="/#roles">Roles</a>
