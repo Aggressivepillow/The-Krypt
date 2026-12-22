@@ -16,10 +16,14 @@ function puffSprite(): HTMLCanvasElement {
   sprite.width = sprite.height = 64;
   const g = sprite.getContext('2d')!;
   const fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  fade.addColorStop(0, 'rgba(222,214,238,1)');
-  fade.addColorStop(0.35, 'rgba(200,188,226,.42)');
-  fade.addColorStop(1, 'rgba(180,165,215,0)');
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(0.35, 'rgba(0,0,0,.42)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = fade;
+  g.fillRect(0, 0, 64, 64);
+  // Color the shape with the stylesheet's accent.
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--lilac').trim();
   g.fillRect(0, 0, 64, 64);
   return sprite;
 }

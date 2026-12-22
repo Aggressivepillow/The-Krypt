@@ -15,6 +15,7 @@
 - Everyone starts as a seeker. Ambassadors give other roles in the Discord server.
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
+- The owner wants the site black and lilac "for now" (2026-12-22). The pictures keep their own colors on disk and are tinted by `--tint` in `krypt.css`.
 - The door sound is generated in the browser, so there is no audio file to license.
 - The original artwork is lost, so the pictures cut from the whiteboard stay. They are 70 to 210 pixels wide; do not show them larger.
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".

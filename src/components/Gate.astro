@@ -6,44 +6,44 @@ const bars = [285, 325, 365, 435, 475, 515];
 <svg class="gate" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="g-sky" x2="0" y2="1">
-      <stop offset="0" stop-color="#121016"></stop><stop offset="1" stop-color="#3d374d"></stop>
+      <stop offset="0" stop-color="var(--night)"></stop><stop offset="1" stop-color="var(--rock-4)"></stop>
     </linearGradient>
     <radialGradient id="g-glow" cy=".8">
-      <stop offset="0" stop-color="#efe6ff"></stop><stop offset=".45" stop-color="#a98ee0"></stop><stop offset="1" stop-color="#3c2f5c"></stop>
+      <stop offset="0" stop-color="var(--glow)"></stop><stop offset=".45" stop-color="var(--lilac)"></stop><stop offset="1" stop-color="var(--rock-4)"></stop>
     </radialGradient>
     <linearGradient id="g-floor" x2="0" y2="1">
-      <stop offset="0" stop-color="#b79fe8" stop-opacity=".7"></stop><stop offset="1" stop-color="#b79fe8" stop-opacity="0"></stop>
+      <stop offset="0" stop-color="var(--lilac)" stop-opacity=".7"></stop><stop offset="1" stop-color="var(--lilac)" stop-opacity="0"></stop>
     </linearGradient>
     <linearGradient id="g-edge" x2="1" y2="0">
-      <stop offset="0" stop-color="#121016"></stop><stop offset="1" stop-color="#121016" stop-opacity="0"></stop>
+      <stop offset="0" stop-color="var(--night)"></stop><stop offset="1" stop-color="var(--night)" stop-opacity="0"></stop>
     </linearGradient>
   </defs>
   <rect width="800" height="700" fill="url(#g-sky)"></rect>
-  <circle cx="622" cy="130" r="52" fill="#d9d2e6"></circle>
-  <circle cx="604" cy="118" r="50" fill="#1d1a24"></circle>
-  <path d="M430 178q60-34 120-10 50-26 110 4 70-14 140 14v22q-90-20-170-6-100-16-200-24z" fill="#2b2735"></path>
-  <path d="M0 470q90-60 180-34 80-70 190-30 140-60 240 10 110-40 190 20v264H0z" fill="#2a2634"></path>
-  <g fill="#17151c">
+  <circle cx="622" cy="130" r="52" fill="var(--bone)"></circle>
+  <circle cx="604" cy="118" r="50" fill="var(--rock-2)"></circle>
+  <path d="M430 178q60-34 120-10 50-26 110 4 70-14 140 14v22q-90-20-170-6-100-16-200-24z" fill="var(--rock-3)"></path>
+  <path d="M0 470q90-60 180-34 80-70 190-30 140-60 240 10 110-40 190 20v264H0z" fill="var(--rock-3)"></path>
+  <g fill="var(--rock-1)">
     <path d={spire(176)}></path><path d={spire(560)}></path>
     <path d="M400 92l12 40h26v10h-26l4 40 130 128v390H254V310l130-128 4-40h-26v-10h26z"></path>
     <path d="M0 560h176v140H0zM624 560h176v140H624z"></path>
     {[20, 62, 104, 146, 640, 682, 724, 766].map((x) => <path d={`M${x} 580V500l7-18 7 18v80z`}></path>)}
   </g>
-  <g fill="none" stroke="#6b6380" stroke-width="3">
+  <g fill="none" stroke="var(--rock-5)" stroke-width="3">
     <path d="M240 300V700M624 300V700M208 214l32 86M592 214l32 86"></path>
     <path d="M412 142l4 40 130 128"></path>
   </g>
-  <g fill="#c4aef0"><path d="M200 380v-22a8 8 0 0 1 16 0v22zM584 380v-22a8 8 0 0 1 16 0v22z"></path><circle cx="400" cy="258" r="22"></circle></g>
-  <path d="M400 236v44M378 258h44" stroke="#17151c" stroke-width="5"></path>
-  <path d="M262 700V452a138 138 0 0 1 276 0v248z" fill="#2c2836"></path>
+  <g fill="var(--lilac)"><path d="M200 380v-22a8 8 0 0 1 16 0v22zM584 380v-22a8 8 0 0 1 16 0v22z"></path><circle cx="400" cy="258" r="22"></circle></g>
+  <path d="M400 236v44M378 258h44" stroke="var(--rock-1)" stroke-width="5"></path>
+  <path d="M262 700V452a138 138 0 0 1 276 0v248z" fill="var(--rock-3)"></path>
   <path d="M280 700V452a120 120 0 0 1 240 0v248z" fill="url(#g-glow)"></path>
-  <path d="M352 700v-96q0-30 22-40-4-34 26-36 30 2 26 36 22 10 22 40v96z" fill="#1a171f"></path>
-  <g stroke="#17151c" stroke-width="6">
+  <path d="M352 700v-96q0-30 22-40-4-34 26-36 30 2 26 36 22 10 22 40v96z" fill="var(--rock-1)"></path>
+  <g stroke="var(--rock-1)" stroke-width="6">
     {bars.map((x) => <path d={`M${x} ${452 - Math.sqrt(120 ** 2 - (x - 400) ** 2)}V${Math.abs(x - 400) < 40 ? 500 : 700}`}></path>)}
     <path d="M280 500h240" stroke-width="8"></path>
   </g>
   <path d="M352 640h96l130 60H222z" fill="url(#g-floor)"></path>
-  <g fill="#8d84a3">
+  <g fill="var(--line)">
     <path d="M0 652q140-40 280-12t260-8 260 6v62H0z" opacity=".28"></path>
     <path d="M0 676q160-26 330-6t470-10v40H0z" opacity=".38"></path>
   </g>
