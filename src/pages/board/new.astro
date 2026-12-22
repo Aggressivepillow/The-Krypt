@@ -1,4 +1,5 @@
 ---
+import SpotFields from '../../components/SpotFields.astro';
 import { board, koffers } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { limits, post, type Problem } from '../../server/board';
@@ -60,6 +61,7 @@ const words = board.form;
         <input id="destination" name="destination" value={typed('destination')} maxlength={limits.destination} required autocomplete="off" aria-describedby="destination-hint" />
         <p id="destination-hint">{words.destinationHint}</p>
       </div>
+      <SpotFields typed={typed} />
       <button class="button" type="submit">{words.submit}</button>
       <p>{board.payment}</p>
     </form>

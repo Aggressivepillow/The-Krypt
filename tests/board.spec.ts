@@ -96,6 +96,93 @@ test('a job goes from hand to hand, and each side learns only its own part', asy
   for (const gone of ['Secret detail', 'Grim HEX', 'third crate']) expect(kept).not.toContain(gone);
 });
 
+test('an exact spot is told only to those on the job, and erased with it', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const [broker, otherBroker] = [await member(browser, 'Bo', ['broker']), await member(browser, 'Bea', ['broker'])];
+  const harvester = await member(browser, 'Hal', ['harvester']);
+  const [runner, otherRunner] = [await member(browser, 'Ru', ['runner']), await member(browser, 'Ro', ['runner'])];
+  const text = async (page: Page) => { await page.goto(url); return page.locator('main').innerText(); };
+
+  await seeker.goto('/board/new/');
+  await seeker.getByLabel('What do you want?').fill('Exact spot');
+  await seeker.getByLabel('Where should the koffer go?').fill('A wreck');
+  await seeker.getByText('Add coordinates').click();
+  await seeker.getByLabel('Star system').selectOption('Stanton');
+  await seeker.getByLabel('Planet or moon').fill('Daymar');
+  await seeker.getByLabel('Latitude').fill('-12.3456');
+  await seeker.getByLabel('Longitude').fill('190');
+  await press(seeker, 'Post it');
+  // A mistake keeps what was typed, and leaves the fields open.
+  await expect(seeker.getByRole('alert')).toContainText('cannot be read');
+  await expect(seeker.getByLabel('Latitude')).toHaveValue('-12.3456');
+  await expect(seeker.getByLabel('Star system')).toHaveValue('Stanton');
+  await seeker.getByLabel('Longitude').fill('45,5 w');
+  await press(seeker, 'Post it');
+  await expect(seeker).toHaveURL(/\/board\/\d+\/$/);
+  const url = seeker.url();
+  const goal = 'Stanton, Daymar, 12.3456° S, 45.5° W';
+  await expect(seeker.locator('dl')).toContainText(goal);
+
+  for (const page of [broker, otherBroker]) {
+    const offered = await text(page);
+    expect(offered).toContain('Sealed until you take the job');
+    expect(offered).not.toContain('Daymar');
+  }
+  await price(broker, url, ['100', '50', '20']);
+  await expect(broker.locator('dl')).toContainText(goal);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await expect(standing(seeker)).toContainText('Agreed');
+
+  // The harvester is not told where the koffer goes, only that they must leave it somewhere.
+  const hunt = await text(harvester);
+  for (const hidden of ['Daymar', 'Sealed until']) expect(hunt).not.toContain(hidden);
+  await press(harvester, 'Take the hunt');
+  await harvester.getByLabel('Where does it lie?').fill('Adrift');
+  await harvester.getByText('Add coordinates').click();
+  await harvester.getByLabel('Star system').selectOption('Pyro');
+  await harvester.getByLabel('Your /showlocation line').fill('Coordinates: x:-43498588585.727356 y:-18397314648.922775 z:33676.674324');
+  await press(harvester, 'I found it');
+  const lies = 'Pyro, x:-43498588586 y:-18397314649 z:33677';
+  await expect(harvester.locator('dl')).toContainText(lies);
+  expect(await text(seeker)).not.toContain('Pyro');
+
+  expect(await text(runner)).toContain('Sealed until you take the job');
+  await press(runner, 'Take the koffer');
+  await expect(runner.locator('dl')).toContainText(lies);
+  await expect(runner.locator('dl')).toContainText(goal);
+  expect(await text(otherRunner)).not.toContain('Pyro');
+
+  // A runner who puts it down is no longer on the job, and a new place replaces the old spot.
+  await runner.locator('summary', { hasText: 'Put the koffer down' }).click();
+  await runner.getByLabel('Where do you leave it?').fill('Elsewhere');
+  await press(runner, 'Yes, do it');
+  await expect(standing(runner)).toContainText('waiting for a runner');
+  expect(await runner.content()).not.toContain('Daymar');
+  expect(await text(broker)).not.toContain('Pyro');
+  await confirm(broker, 'Call the deal off');
+  await expect(standing(broker)).toHaveText('Called off');
+  await expect(broker.locator('main')).not.toContainText('Daymar');
+});
+
+test('coordinates are checked on the server', async ({ browser }) => {
+  const good = { koffer: 'goods', title: 'x', details: '', destination: 'y' };
+  const ground = { system: 'Nyx', body: 'Delamar', latitude: '0', longitude: '-0' };
+  const space = { system: 'Nyx', showlocation: 'x:1 y:-2.5 z:0' };
+  const send = async (form: Record<string, string>) => {
+    const page = await member(browser, 'Sal');
+    const answer = await page.request.post('/board/new/', { form: { ...good, ...form }, headers: { origin: SITE }, maxRedirects: 0 });
+    await page.context().close();
+    return answer.status();
+  };
+  for (const form of [ground, space, { ...ground, latitude: '90', longitude: '180° E' }]) expect(await send(form)).toBe(303);
+  for (const form of [
+    { system: 'Nyx' }, { ...ground, system: '' }, { ...ground, system: 'Earth' }, { ...ground, body: '' }, { ...ground, body: 'x'.repeat(41) },
+    { ...ground, latitude: '90.1' }, { ...ground, latitude: '-1 S' }, { ...ground, latitude: '1 E' }, { ...ground, longitude: '' },
+    { ...ground, ...space }, { ...space, showlocation: 'x:1 y:2' }, { ...space, showlocation: 'x:1e9 y:2 z:3' }, { ...space, showlocation: '<b>x:1 y:2 z:3</b>' },
+  ]) expect(await send(form as Record<string, string>), JSON.stringify(form)).toBe(400);
+});
+
 test('a role is checked on the server, whatever the browser sends', async ({ browser }) => {
   const seeker = await member(browser, 'Sal', ['broker', 'harvester', 'runner']);
   const plain = await member(browser, 'Plain');
@@ -266,6 +353,9 @@ test('the board works without JavaScript and fits a narrow screen', async ({ bro
   seeker.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
   await seeker.setViewportSize({ width: 360, height: 700 });
   const url = await ask(seeker, 'W'.repeat(80));
+  await seeker.goto('/board/new/');
+  await seeker.getByText('Add coordinates').click();
+  expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   for (const path of ['/board/', '/board/new/', url]) {
     await seeker.goto(path);
     expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

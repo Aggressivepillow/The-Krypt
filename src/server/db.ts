@@ -31,6 +31,10 @@ const SCHEMA = `
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
   );
+  -- Added after the board went live.
+  ALTER TABLE requests
+    ADD COLUMN IF NOT EXISTS destination_spot text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.

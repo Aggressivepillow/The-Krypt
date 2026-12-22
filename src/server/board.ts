@@ -1,6 +1,7 @@
 import { architekt, board, koffers } from '../data/krypt';
 import { query } from './db';
 import type { Visitor } from './discord';
+import { readSpot } from './spot';
 
 /**
  * The request board. Two rules hold everywhere in this file:
@@ -20,6 +21,8 @@ interface Row {
   details: string;
   destination: string;
   pickup: string;
+  destination_spot: string;
+  pickup_spot: string;
   price: number | null;
   harvester_pay: number | null;
   runner_pay: number | null;
@@ -45,6 +48,10 @@ export interface Shown {
   details?: string;
   destination?: string;
   pickup?: string;
+  destinationSpot?: string;
+  pickupSpot?: string;
+  /** The seeker gave an exact spot, but this member learns it only by taking the job. */
+  spotSealed: boolean;
   price?: number;
   harvesterPay?: number;
   runnerPay?: number;
@@ -78,6 +85,7 @@ function show(row: Row, visitor: Visitor): Shown | null {
   if (!(all || seeker || broker || harvester || runner || mayPrice || mayHunt || mayCarry)) return null;
 
   const dealer = all || broker || mayPrice;
+  const insider = all || seeker || broker || runner;
   const names: Shown['names'] = [];
   const add = (part: Part, name: string | null, allowed: boolean) => { if (name && allowed) names.push({ part, name }); };
   add('seeker', row.seeker_name, dealer || seeker);
@@ -114,6 +122,10 @@ function show(row: Row, visitor: Visitor): Shown | null {
     destination: text(row.destination, dealer || seeker || runner || mayCarry),
     // Only the runner who took the koffer learns where it lies.
     pickup: text(row.pickup, dealer || harvester || runner),
+    pickupSpot: text(row.pickup_spot, dealer || harvester || runner),
+    // Looking for work is not enough to learn an exact spot. It takes being on the job.
+    destinationSpot: text(row.destination_spot, insider),
+    spotSealed: Boolean(row.destination_spot) && !insider && (mayPrice || mayCarry),
     price: pay(row.price, dealer || seeker),
     harvesterPay: pay(row.harvester_pay, dealer || harvester || mayHunt),
     runnerPay: pay(row.runner_pay, dealer || runner || mayCarry),
@@ -185,18 +197,20 @@ export async function post(visitor: Visitor, form: FormData): Promise<{ id: numb
   if (title.length > limits.title || details.length > limits.details || destination.length > limits.destination) {
     return { problem: 'long' };
   }
+  const spot = readSpot((name) => readLine(form, name));
+  if (spot === null) return { problem: 'spot' };
   const [row] = await query<{ id: number }>(
-    `INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name)
-     SELECT $1, $2, $3, $4, $5, $6
+    `INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name, destination_spot)
+     SELECT $1, $2, $3, $4, $5, $6, $8
      WHERE (SELECT count(*) FROM requests WHERE seeker_id = $5 AND status IN ${LIVE}) < $7
      RETURNING id`,
-    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN],
+    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN, spot],
   );
   return row ?? { problem: 'many' };
 }
 
 const isAction = (value: string): value is Action => Object.hasOwn(board.actions, value);
-const ERASE = "details = '', destination = '', pickup = ''";
+const ERASE = "details = '', destination = '', pickup = '', destination_spot = '', pickup_spot = ''";
 
 /** Makes one change to a request. Returns what went wrong, or null. */
 export async function act(visitor: Visitor, idText: string | undefined, form: FormData): Promise<Problem | null> {
@@ -244,9 +258,11 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
       const pickup = readLine(form, 'pickup');
       if (!pickup) return 'missing';
       if (pickup.length > limits.pickup) return 'long';
+      const spot = readSpot((name) => readLine(form, name));
+      if (spot === null) return 'spot';
       return action === 'found'
-        ? change("status = 'found', pickup = $3", "harvester_id = $2 AND status = 'hunting'", [pickup])
-        : change("status = 'found', pickup = $3, runner_id = NULL, runner_name = NULL", "runner_id = $2 AND status = 'carrying'", [pickup]);
+        ? change("status = 'found', pickup = $3, pickup_spot = $4", "harvester_id = $2 AND status = 'hunting'", [pickup, spot])
+        : change("status = 'found', pickup = $3, pickup_spot = $4, runner_id = NULL, runner_name = NULL", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
     }
     case 'drop-hunt':
       return change("status = 'agreed', harvester_id = NULL, harvester_name = NULL", "harvester_id = $2 AND status = 'hunting'");

@@ -5,9 +5,9 @@
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
 - **Trail to the Discord invite:** live at `/knox/`, and solved from start to end on the live site on 2026-12-22. `TRAIL` is set in Vercel.
-- **Request board:** live since 2026-12-22, on a free Neon database (`neon-champagne-lens`, Washington, Production only). The owner posted a test request there. A whole job has not been tried live.
+- **Request board:** live since 2026-12-22, on a free Neon database (`neon-champagne-lens`, Washington, Production only). The owner posted a test request there. A whole job has not been tried live. The owner approved optional coordinates on 2026-12-22; the first use after that deploy adds two columns to the live table.
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
-- **Validation:** type check clean; 108 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Validation:** type check clean; 112 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
