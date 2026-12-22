@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
+import pg from 'pg';
 
 const SITE = 'http://localhost:4321';
 let count = 0;
@@ -215,6 +216,23 @@ test('a request that skips the form is still checked', async ({ browser }) => {
   expect(await send({ ...good, title: 'null\u0000byte' })).toBe(303);
   for (const id of ['0', '-1', '1e3', '99999999999999', 'x']) {
     expect((await seeker.request.get(`/board/${id}/`)).status()).toBe(404);
+  }
+});
+
+test('another database user cannot read the requests, even when allowed to', async ({ browser }) => {
+  await ask(await member(browser, 'Sal'), 'Not for the web API');
+  const database = new pg.Client(process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres');
+  await database.connect();
+  try {
+    const role = `visitor_${process.pid}_${Date.now()}`;
+    // Rolled back at the end, so that nothing of it stays.
+    await database.query(`BEGIN; CREATE ROLE ${role}; GRANT SELECT ON requests TO ${role}`);
+    expect((await database.query('SELECT id FROM requests')).rows.length).toBeGreaterThan(0);
+    await database.query(`SET LOCAL ROLE ${role}`);
+    expect((await database.query('SELECT id FROM requests')).rows).toEqual([]);
+  } finally {
+    await database.query('ROLLBACK');
+    await database.end();
   }
 });
 
