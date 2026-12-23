@@ -1,6 +1,6 @@
 ---
+import Airlock from '../components/Airlock.astro';
 import Art from '../components/Art.astro';
-import Door from '../components/Door.astro';
 import { art } from '../data/art';
 import { asides, hitSquad, job, koffers, joinText, ladder, lore, motto, roles, tagline, tome, trailText } from '../data/krypt';
 import Page from '../layouts/Page.astro';
@@ -10,8 +10,7 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
 <Page title="The Krypt" description="A Star Citizen organization that trades in information, dead drops and deliveries. No questions asked.">
   <Fragment slot="before" set:html={`<!-- ${asides.source} -->`} />
   <div id="threshold" slot="before">
-    <Door side="left" />
-    <Door side="right" />
+    <Airlock />
     <div class="dark">
       <canvas id="smoke" aria-hidden="true"></canvas>
       <p class="still-title" aria-hidden="true">The Krypt</p>

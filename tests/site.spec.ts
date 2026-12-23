@@ -100,6 +100,27 @@ test('typed markup is shown as text', async ({ page }) => {
   await expect(page.locator('#output img')).toHaveCount(0);
 });
 
+test('a second click skips the airlock, a double click does not', async ({ page }) => {
+  await page.goto('/');
+  const threshold = page.locator('#threshold');
+  await threshold.dblclick({ position: { x: 40, y: 40 } });
+  await expect(threshold).toHaveClass(/opening/);
+  await page.waitForTimeout(700);
+  await expect(threshold).toBeVisible();
+  await threshold.click({ position: { x: 40, y: 40 } });
+  await expect(threshold).toBeHidden({ timeout: 500 });
+});
+
+test('the menu fits every phone and leads to the board and the ranks', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/ranks/');
+  const menu = page.getByRole('navigation', { name: 'Menu' });
+  expect(await menu.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBeLessThanOrEqual(0);
+  await expect(menu.getByRole('link', { name: 'Ranks' })).toHaveAttribute('aria-current', 'page');
+  await menu.getByRole('link', { name: 'Board' }).click();
+  await expect(page).toHaveURL(/\/enlist\/$/); // Not signed in.
+});
+
 test('seal closes the doors again', async ({ page }) => {
   // Arriving by a section link must not stop the doors from closing.
   await page.goto('/#roles');

@@ -18,6 +18,7 @@
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
 - The owner wants the site black and lilac "for now" (2026-12-22). They then asked for the pictures in black and white, with small logos in purple. The picture files are black and white; the lilac look is a tint in `krypt.css`.
+- The owner asked for "an old decayed sealed door that opens, airlock of some sort" (2026-12-23). Its pictures in `src/assets/airlock/` are drawn by a script kept with the owner's project files.
 - The door sound is generated in the browser, so there is no audio file to license.
 - The pictures come from the owner's art kit, kept outside the repository. To replace one, keep its file name in `src/assets/art/` and save it black and white, 640 pixels wide for squares. `ambassador.webp` is still a 210 pixel whiteboard crop, until its replacement arrives; do not show it larger.
 - The logo is The Keeper, chosen by the owner on 2026-12-22. Source files for Discord and print are kept outside the repository.

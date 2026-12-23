@@ -1,8 +1,10 @@
 import { asides } from '../data/krypt';
-import { playDoors } from './sound';
+import { playAirlock } from './sound';
 import { smokeText } from './smoke';
+import { vent } from './vent';
 
-const DOOR_SECONDS = 3.6;
+/** Seconds after the click. The animations in krypt.css follow the same times. */
+const AIRLOCK = { ring: [1.25, 1.75], breaks: 2.1, grind: 2.45, end: 4.6 };
 const ENTERED = 'krypt-entered';
 const MORSE = '-.- -. --- -..-';
 
@@ -10,9 +12,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const threshold = document.querySelector<HTMLElement>('#threshold')!;
 const inside = document.querySelector<HTMLElement>('#inside')!;
 const smoke = document.querySelector<HTMLCanvasElement>('#smoke')!;
+const steam = document.querySelector<HTMLCanvasElement>('#vent')!;
 const light = document.querySelector<HTMLElement>('#light')!;
 
 let stopSmoke = () => {};
+let stopOpening = () => {};
+let opened = 0;
 let morseTimer = 0;
 
 // Storage can be blocked by the browser. The entrance then simply plays every time.
@@ -49,6 +54,7 @@ function blinkMorse(): void {
 
 function clearThreshold(): void {
   stopSmoke();
+  stopOpening();
   clearTimeout(morseTimer);
   threshold.hidden = true;
   threshold.className = '';
@@ -57,17 +63,28 @@ function clearThreshold(): void {
 }
 
 function open(): void {
-  if (threshold.classList.contains('opening')) return;
+  if (threshold.classList.contains('opening')) {
+    // A second click skips the wait. A double click does not count as one.
+    if (performance.now() - opened > 600) finish();
+    return;
+  }
+  opened = performance.now();
   stopSmoke();
   clearTimeout(morseTimer);
   remember(true);
   threshold.classList.add('opening');
-  const seconds = calm.matches ? 0.4 : DOOR_SECONDS;
-  if (!calm.matches) playDoors(DOOR_SECONDS);
-  window.setTimeout(() => {
-    clearThreshold();
-    document.querySelector<HTMLElement>('#top-title')?.focus({ preventScroll: true });
-  }, seconds * 1000);
+  const timer = window.setTimeout(finish, (calm.matches ? 0.4 : AIRLOCK.end) * 1000);
+  const stops = calm.matches ? [] : [playAirlock(AIRLOCK), vent(steam, AIRLOCK.breaks, AIRLOCK.end)];
+  stopOpening = () => {
+    clearTimeout(timer);
+    for (const stop of stops) stop();
+    stopOpening = () => {};
+  };
+}
+
+function finish(): void {
+  clearThreshold();
+  document.querySelector<HTMLElement>('#top-title')?.focus({ preventScroll: true });
 }
 
 async function seal(): Promise<void> {

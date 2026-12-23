@@ -5,9 +5,12 @@ import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/krypt.css';
 import Keeper from '../components/Keeper.astro';
 import { look } from '../data/art';
+import { menu, skipLink } from '../data/krypt';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+// A page inside the board still belongs to the board.
+const here = (href: string) => (!href.includes('#') && Astro.url.pathname.startsWith(href) ? 'page' : undefined);
 const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
 ---
 <!doctype html>
@@ -32,13 +35,11 @@ const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
     <slot name="before" />
 
     <div id="inside">
+      <a class="skip" href="#main">{skipLink}</a>
       <header>
         <a class="mark" href="/#main"><Keeper />The Krypt</a>
-        <nav aria-label="Sections">
-          <a href="/#koffers">Koffers</a>
-          <a href="/#roles">Roles</a>
-          <a href="/#tome">Tome</a>
-          <a href="/#join">Join</a>
+        <nav aria-label="Menu">
+          {menu.map(({ name, href, first }) => <a class={first ? undefined : 'spare'} href={href} aria-current={here(href)}>{name}</a>)}
         </nav>
       </header>
 
@@ -47,6 +48,10 @@ const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
       </main>
 
       <footer>
+        <nav aria-label="All pages">
+          {menu.map(({ name, href }) => <a href={href}>{name}</a>)}
+          <a href="/enlist/">Your dossier</a>
+        </nav>
         <p class="binary" aria-hidden="true">01010011 01000101 01000101 01001011</p>
         <p>This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users is property of its respective owners.</p>
       </footer>
