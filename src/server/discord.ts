@@ -1,4 +1,5 @@
 import type { Config } from './config';
+import { cleanText } from './text';
 
 /** Discord sign-in with an authorization code and PKCE. */
 
@@ -72,7 +73,9 @@ export async function identify(config: Config, code: string, verifier: string): 
     }
     if (typeof name !== 'string') throw new Error('Discord sent no user name');
     if (typeof user.id !== 'string') throw new Error('Discord sent no user ID');
-    return { id: user.id, name: name.slice(0, 64), roles };
+    // A name of invisible characters would leave a gap where the board says who someone is.
+    const shown = cleanText(name).replace(/\s+/g, ' ').slice(0, 64) || String(user.username);
+    return { id: user.id, name: shown, roles };
   } finally {
     // The token has done its job. Sign-in still counts if Discord fails to revoke it.
     await post(config, '/api/oauth2/token/revoke', { token, token_type_hint: 'access_token' })

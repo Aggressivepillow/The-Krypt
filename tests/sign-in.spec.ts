@@ -46,6 +46,11 @@ test('someone outside the server is a seeker, and can sign out', async ({ page }
   await expect(page).toHaveURL(/\/enlist\/$/);
 });
 
+test('a name that cannot be seen is replaced by the user name', async ({ page }) => {
+  await signIn(page, 'unseen');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('faint');
+});
+
 test('turning back at Discord and a failed exchange are explained', async ({ page }) => {
   await signIn(page, 'cancel');
   await expect(page.getByRole('alert')).toContainText('You turned back');

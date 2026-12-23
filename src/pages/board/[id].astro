@@ -46,6 +46,7 @@ const facts = request ? [
   ['Price', request.price !== undefined && amount(request.price)],
   ['Harvester is paid', request.harvesterPay !== undefined && amount(request.harvesterPay)],
   ['Runner is paid', request.runnerPay !== undefined && amount(request.runnerPay)],
+  ['Put down before by', request.droppedBy],
   ...request.names.map(({ part, name }) => [nameOf(part), name]),
 ].filter(([, value]) => value) : [];
 
