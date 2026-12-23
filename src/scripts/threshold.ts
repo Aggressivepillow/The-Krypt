@@ -88,6 +88,7 @@ function finish(): void {
 }
 
 async function seal(): Promise<void> {
+  for (const picture of threshold.querySelectorAll<HTMLImageElement>('img[data-src]')) picture.src = picture.dataset.src!;
   remember(false);
   window.scrollTo(0, 0);
   threshold.hidden = false;

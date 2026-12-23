@@ -111,6 +111,17 @@ test('a second click skips the airlock, a double click does not', async ({ page 
   await expect(threshold).toBeHidden({ timeout: 500 });
 });
 
+test('the airlock pictures load only for the entrance', async ({ page }) => {
+  const doors: string[] = [];
+  page.on('request', (request) => { if (request.url().includes('/door-')) doors.push(request.url()); });
+  await page.goto('/#koffers');
+  await page.waitForLoadState('networkidle');
+  expect(doors).toEqual([]);
+  await run(page, 'seal');
+  await expect.poll(() => page.locator('.door img').evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect(new Set(doors).size).toBe(3);
+});
+
 test('the menu fits every phone and leads to the board and the ranks', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/ranks/');
