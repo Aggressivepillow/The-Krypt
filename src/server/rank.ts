@@ -26,10 +26,12 @@ export async function readStanding(visitor: Visitor): Promise<Standing | 'unknow
   const works = [...roles, hitSquad].some((role) => role.id !== 'seeker' && visitor.roles.includes(role.id));
   if (!works || !boardIsOpen()) return null;
   try {
-    // One job counts once, also for a member who did more than one part of it.
+    // One job counts once, also for a member who did more than one part of it. A job that one member
+    // did alone does not count: a rank stands for work with others.
     const [row] = await query<{ jobs: number }>(
       `SELECT (
-         (SELECT count(*) FROM requests WHERE status = 'closed' AND $1 IN (broker_id, harvester_id, runner_id))
+         (SELECT count(*) FROM requests WHERE status = 'closed' AND $1 IN (broker_id, harvester_id, runner_id)
+           AND (SELECT count(DISTINCT id) FROM unnest(ARRAY[broker_id, harvester_id, runner_id]) AS worker (id)) >= 2)
          + (SELECT count(*) FROM claims WHERE status = 'confirmed' AND member_id = $1)
        )::int AS jobs`,
       [visitor.id],

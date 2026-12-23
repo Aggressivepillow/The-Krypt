@@ -16,14 +16,18 @@ async function member(browser: Browser, roles: string[]): Promise<{ id: string; 
   return { id, page: await context.newPage() };
 }
 
-/** Writes jobs straight to the test database. The site must have made its table already. */
+const parts = ['broker_id', 'harvester_id', 'runner_id'];
+/**
+ * Writes jobs straight to the test database. The site must have made its table already.
+ * Someone else did the parts that are not named.
+ */
 async function addJobs(id: string, status: string, columns: string[], amount: number) {
   const database = new pg.Client(process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres');
   await database.connect();
   try {
     await database.query(
-      `INSERT INTO requests (status, koffer, title, details, destination, seeker_id, seeker_name, ${columns.join(', ')})
-       SELECT $1, 'goods', 'Rank test', '', '', 'nobody', 'Nobody', ${columns.map(() => '$2').join(', ')} FROM generate_series(1, $3::int)`,
+      `INSERT INTO requests (status, koffer, title, details, destination, seeker_id, seeker_name, ${parts.join(', ')})
+       SELECT $1, 'goods', 'Rank test', '', '', 'nobody', 'Nobody', ${parts.map((part) => (columns.includes(part) ? '$2::text' : "'colleague'")).join(', ')} FROM generate_series(1, $3::int)`,
       [status, id, amount],
     );
   } finally {
@@ -52,6 +56,11 @@ test('finished jobs raise a rank, and nothing else does', async ({ browser }) =>
   await addJobs(id, 'closed', ['harvester_id', 'runner_id'], 1);
   await page.reload();
   await expect(title(page)).toContainText(`1 job finished. ${second.jobs! - 1} more to ${second.name}.`);
+
+  // A job that one member did alone does not count at all.
+  await addJobs(id, 'closed', parts, 5);
+  await page.reload();
+  await expect(title(page)).toContainText('1 job finished.');
 
   await addJobs(id, 'closed', ['harvester_id'], second.jobs! - 1);
   await page.reload();
