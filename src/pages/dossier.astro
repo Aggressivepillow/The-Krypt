@@ -1,9 +1,10 @@
 ---
 import Art from '../components/Art.astro';
-import { architekt, dossier, ladder, roles } from '../data/krypt';
+import { architekt, claims, dossier, hitSquad, ladder, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
+import { claimKinds, countWaiting } from '../server/claims';
 import { readConfig } from '../server/config';
-import { boardIsOpen } from '../server/db';
+import { boardIsOpen, logFault } from '../server/db';
 import { readStanding } from '../server/rank';
 import { readSession } from '../server/session';
 
@@ -12,11 +13,13 @@ export const prerender = false;
 const visitor = await readSession(readConfig(), Astro.cookies);
 if (!visitor) return Astro.redirect('/enlist/');
 
-const given = roles.filter((role) => visitor.roles.includes(role.id));
+const given = [...roles, hitSquad].filter((role) => visitor.roles.includes(role.id));
 const isArchitekt = visitor.roles.includes(architekt.id);
 const isNew = !given.length && !isArchitekt;
 const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
 const standing = await readStanding(visitor);
+const waiting = isArchitekt && boardIsOpen() ? (await countWaiting().catch(logFault)) ?? 0 : 0;
+const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
 ---
 <Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
   <section class="room">
@@ -27,6 +30,7 @@ const standing = await readStanding(visitor);
         <div class="title">
           <h2>{architekt.name}</h2>
           <p>{architekt.tagline}</p>
+          {boardIsOpen() && <a href="/claims/">{waiting ? `${waiting} ${waiting === 1 ? claims.oneWaiting : claims.waiting}` : claims.title}</a>}
         </div>
       )}
       {standing === 'unknown' && <p role="alert">{ladder.unknown}</p>}
@@ -43,6 +47,7 @@ const standing = await readStanding(visitor);
           <a href="/ranks/">{ladder.link}</a>
         </div>
       )}
+      {mayClaim && <p><a class="claim" href="/claims/">{claims.link}</a></p>}
       {isNew && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>

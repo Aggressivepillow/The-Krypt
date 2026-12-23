@@ -129,6 +129,7 @@ export const ladder = {
   how: 'How you climb',
   rules: [
     'A job counts once the koffer is received. The broker, the harvester and the runner on it each get one.',
+    'Ambassadors and the hit squad claim their work: one job for each recruit who finished a first job, one for each callout settled. It counts once the Architekt confirms it.',
     'Seekers are clients, so they have no rank. The first one comes with your first role.',
     'Your rank is shown on your dossier.',
   ],
@@ -141,6 +142,38 @@ export const ladder = {
   },
   link: 'See the ranks',
   unknown: 'The ledger does not answer, so your rank is not shown. Try again in a minute.',
+};
+
+/** Work that the board does not see. The keys are used by src/server/claims.ts, so change only the wording. */
+export const claims = {
+  title: 'Claims',
+  text: 'Work done away from the board. Each claim the Architekt confirms counts as one finished job.',
+  warning: 'Use names from Discord or the game only. No real names.',
+  closed: 'Nobody here takes claims from you. Ambassadors and the hit squad make them.',
+  link: 'Claim your work',
+  waiting: 'claims waiting for your word',
+  oneWaiting: 'claim waiting for your word',
+  kinds: {
+    recruit: { name: 'Recruit', label: 'Who did you recruit?', hint: 'Their name in our Discord. Claim them once they have finished a first job. Each recruit counts once, for one ambassador.', button: 'Claim the recruit' },
+    callout: { name: 'Callout', label: 'Which callout was settled?', hint: 'One line: what was broken, and when. One claim from each of you who was there.', button: 'Claim the callout' },
+  },
+  statuses: { waiting: 'Waiting for the Architekt', confirmed: 'Confirmed', refused: 'Refused' },
+  actions: { confirm: 'Confirm', refuse: 'Refuse', strike: 'Strike it' },
+  sections: {
+    judge: 'Waiting for your word',
+    nothingToJudge: 'No claim is waiting for you.',
+    judged: 'Already judged',
+    judgedText: 'Striking a claim deletes it, and takes it off the member\'s count.',
+    mine: 'Your claims',
+    nothingMine: 'You have claimed nothing yet.',
+  },
+  problems: {
+    missing: 'Write something first.',
+    long: 'That is too long. Make it shorter.',
+    many: 'You have five claims waiting. Let the Architekt catch up first.',
+    twice: 'That recruit was already counted. Refuse this one, or strike the other first.',
+    late: 'That is no longer possible. It may have been judged already.',
+  },
 };
 
 /**
@@ -229,7 +262,7 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
+  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',

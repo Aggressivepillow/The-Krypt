@@ -1,4 +1,4 @@
-import { ranks, roles, type Rank } from '../data/krypt';
+import { hitSquad, ranks, roles, type Rank } from '../data/krypt';
 import { isArchitekt } from './board';
 import { boardIsOpen, logFault, query } from './db';
 import type { Visitor } from './discord';
@@ -23,12 +23,15 @@ export async function readStanding(visitor: Visitor): Promise<Standing | 'unknow
   if (isArchitekt(visitor)) return null;
   const given = ranks.findLast((rank) => rank.jobs === undefined && visitor.roles.includes(rank.id));
   if (given) return { rank: given };
-  const works = roles.some((role) => role.id !== 'seeker' && visitor.roles.includes(role.id));
+  const works = [...roles, hitSquad].some((role) => role.id !== 'seeker' && visitor.roles.includes(role.id));
   if (!works || !boardIsOpen()) return null;
   try {
     // One job counts once, also for a member who did more than one part of it.
     const [row] = await query<{ jobs: number }>(
-      "SELECT count(*)::int AS jobs FROM requests WHERE status = 'closed' AND $1 IN (broker_id, harvester_id, runner_id)",
+      `SELECT (
+         (SELECT count(*) FROM requests WHERE status = 'closed' AND $1 IN (broker_id, harvester_id, runner_id))
+         + (SELECT count(*) FROM claims WHERE status = 'confirmed' AND member_id = $1)
+       )::int AS jobs`,
       [visitor.id],
     );
     return rankFor(row!.jobs);
