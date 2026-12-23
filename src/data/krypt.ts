@@ -329,7 +329,7 @@ export const board = {
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */
 export const knox = [
   'You read the light.',
-  'Knox is the vault beneath the vault. Type descend if you mean to go down.',
+  'Knox is a vault on a deck that no station plan shows. Type descend if you mean to go down.',
 ];
 
 /** Said next to the membership text on the front page. */
@@ -339,12 +339,12 @@ export const trailText =
 /** The frame around the puzzles. The puzzles themselves are a private setting: see src/server/trail.ts. */
 export const vault = {
   title: 'Knox',
-  closed: 'The stair is there, but it ends at a wall. Come back later.',
+  closed: 'The lift goes down, but the hatch at the bottom is welded shut. Come back later.',
   label: 'What is the word?',
   submit: 'Say it',
-  wrong: 'Nothing moves. That is not the word.',
-  hint: 'Whisper me something',
-  imageAlt: 'A plate that looks entirely black.',
+  wrong: 'The door stays shut. That is not the word.',
+  hint: 'Ask the crew for a hint',
+  imageAlt: 'A camera frame that looks entirely black.',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',

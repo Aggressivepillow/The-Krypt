@@ -104,9 +104,9 @@ test('without an invite the place is kept', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Enter the Discord' })).toHaveCount(0);
 });
 
-test('the stair ends at a wall until the trail is set up', async ({ page, request }) => {
+test('the hatch is welded shut until the trail is set up', async ({ page, request }) => {
   await page.goto(`${CLOSED}/knox/`);
-  await expect(page.getByText('it ends at a wall')).toBeVisible();
+  await expect(page.getByText('welded shut')).toBeVisible();
   await expect(page.getByLabel('What is the word?')).toHaveCount(0);
   expect((await request.get(`${CLOSED}/knox/attic/`)).status()).toBe(404);
   expect(await (await request.get(`${CLOSED}/robots.txt`)).text()).toContain('User-agent');
@@ -116,7 +116,7 @@ test('the trail works without JavaScript and fits a small screen', async ({ brow
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 700 } });
   const page = await context.newPage();
   await page.goto('http://localhost:4321/knox/');
-  await page.getByText('Whisper me something').click();
+  await page.getByText('Ask the crew for a hint').click();
   await expect(page.getByText('Sample hint.')).toBeVisible();
   await say(page, 'uno');
   await expect(title(page)).toHaveText('Second sample');
