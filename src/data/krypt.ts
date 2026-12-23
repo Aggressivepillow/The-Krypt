@@ -141,6 +141,7 @@ export const ladder = {
   how: 'How you climb',
   rules: [
     'A job counts once the koffer is received. The broker, the harvester and the runner on it each get one.',
+    'It takes at least two of us. A job that one member did alone, from price to delivery, does not count.',
     'Ambassadors and the hit squad claim their work: one job for each recruit who finished a first job, one for each callout settled. It counts once the Architekt confirms it.',
     'Seekers are clients, so they have no rank. The first one comes with your first role.',
     'Your rank is shown on your dossier.',
