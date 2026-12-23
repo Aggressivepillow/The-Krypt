@@ -34,8 +34,19 @@ const SCHEMA = `
   -- Added after the board went live.
   ALTER TABLE requests
     ADD COLUMN IF NOT EXISTS destination_spot text NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
+  -- How many requests a seeker has open, and how many they posted in a day. The lock makes requests
+  -- sent at the same moment wait for each other, so that each one counts the one before it.
+  CREATE OR REPLACE FUNCTION seeker_load(seeker text, OUT live bigint, OUT today bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('seeker ' || seeker, 0));
+    SELECT count(*) FILTER (WHERE status NOT IN ('closed', 'withdrawn', 'called-off')),
+        count(*) FILTER (WHERE created_at > now() - interval '1 day')
+      INTO live, today FROM requests WHERE seeker_id = seeker;
+  END $$;
+  REVOKE ALL ON FUNCTION seeker_load(text) FROM PUBLIC;
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.
   ALTER TABLE requests ENABLE ROW LEVEL SECURITY;

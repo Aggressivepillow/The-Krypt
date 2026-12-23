@@ -7,7 +7,7 @@
 - **Trail to the Discord invite:** live at `/knox/`, and solved from start to end on the live site on 2026-12-22. `TRAIL` is set in Vercel.
 - **Request board:** live since 2026-12-22, on a free Neon database (`neon-champagne-lens`, Washington, Production only). The owner posted a test request there. A whole job has not been tried live. The owner approved optional coordinates on 2026-12-22; the first use after that deploy adds two columns to the live table.
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
-- **Validation:** type check clean; 112 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Validation:** type check clean; 118 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
@@ -24,9 +24,10 @@
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
 - The owner wants visitors to earn the Discord invite by solving secrets on the site. The repository is public, so puzzles, answers and invite are Vercel settings. Progress is a signed cookie for 90 days; there is no limit on guesses, so answers are phrases rather than single common words.
-- Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
+- Request board, chosen while building it and not yet confirmed by the owner: the broker sets a price and the pay of the harvester and runner, and keeps the rest; the seeker must agree to the price; nobody works on their own request; five open requests per seeker and twenty posted in a day; a runner who puts a koffer down is named to the broker, and the harvester is not told the new place; the Architekt can do every job, see everything and delete requests; details and places are erased when a request ends.
 - Ranks: a rank is counted from finished jobs each time the dossier opens, so nothing extra is stored, and striking a finished job from the board takes it off the count. Voidwalker is given by hand through a Discord role, `voidwalker` in `DISCORD_ROLES`.
 - The stories name nothing from the game, because its terms ask for written permission for that. The owner wants everything to make sense in Star Citizen's world, so write stations, airlocks and data, not candles, paper and stone.
+- Text from outside, Discord names included, goes through `src/server/text.ts`, which drops characters that cannot be seen.
 - The board creates its own table on first use, so there is no separate setup step.
 
 ## Outstanding

@@ -160,6 +160,10 @@ test('an exact spot is told only to those on the job, and erased with it', async
   await expect(standing(runner)).toContainText('waiting for a runner');
   expect(await runner.content()).not.toContain('Daymar');
   expect(await text(broker)).not.toContain('Pyro');
+  // The harvester is not told the new place. The broker is told who knew the old one.
+  expect(await text(harvester)).not.toContain('Elsewhere');
+  await expect(broker.locator('dl')).toContainText('Put down before by');
+  expect(await text(otherRunner)).not.toContain('Put down before');
   await confirm(broker, 'Call the deal off');
   await expect(standing(broker)).toHaveText('Called off');
   await expect(broker.locator('main')).not.toContainText('Daymar');
@@ -292,6 +296,43 @@ test('a seeker can have five requests open, and keeps what was typed when refuse
   await ask(seeker, 'Sixth');
 });
 
+test('the limits hold for requests sent at once, and for a whole day', async ({ browser }) => {
+  const send = (page: Page, url = '/board/new/', form: Record<string, string> = { koffer: 'goods', title: 'x', destination: 'y' }) =>
+    page.request.post(url, { form, headers: { origin: SITE }, maxRedirects: 0 });
+  const hasty = await member(browser, 'Hasty');
+  const answers = await Promise.all(Array.from({ length: 15 }, () => send(hasty)));
+  expect(answers.filter((a) => a.status() === 303)).toHaveLength(5);
+
+  const restless = await member(browser, 'Restless');
+  for (let i = 0; i < 20; i++) {
+    const posted = await send(restless);
+    expect(posted.status()).toBe(303);
+    expect((await send(restless, posted.headers().location, { do: 'withdraw' })).status()).toBe(303);
+  }
+  const refused = await send(restless);
+  expect(refused.status()).toBe(400);
+  expect(await refused.text()).toContain('twenty requests in a day');
+});
+
+test('one seeker with many requests does not hide the others', async ({ browser }) => {
+  const harvester = await member(browser, 'Hal', ['harvester']);
+  const crowd = `crowd-${process.pid}-${Date.now()}`;
+  const database = new pg.Client(process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres');
+  await harvester.goto('/board/'); // Makes sure that the table is there.
+  await database.connect();
+  try {
+    const add = `INSERT INTO requests (status, koffer, title, details, destination, seeker_id, seeker_name)
+      SELECT 'agreed', 'goods', $1, '', 'y', $2, 'Sal' FROM generate_series(1, $3::int)`;
+    await database.query(add, ['Many', crowd, 40]);
+    await database.query(add, [`Single ${crowd}`, `${crowd}-2`, 1]);
+    await harvester.reload();
+    await expect(harvester.getByRole('link', { name: `Single ${crowd}` })).toBeVisible();
+  } finally {
+    await database.query('DELETE FROM requests WHERE seeker_id IN ($1, $2)', [crowd, `${crowd}-2`]);
+    await database.end();
+  }
+});
+
 test('a request that skips the form is still checked', async ({ browser }) => {
   const seeker = await member(browser, 'Sal');
   const good = { koffer: 'goods', title: 'x', details: '', destination: 'y' };
@@ -299,6 +340,8 @@ test('a request that skips the form is still checked', async ({ browser }) => {
     (await seeker.request.post('/board/new/', { form, headers: { origin: SITE }, maxRedirects: 0 })).status();
   expect(await send({ ...good, koffer: 'weapons' })).toBe(400);
   expect(await send({ ...good, title: ' \u202e ' })).toBe(400);
+  // Characters that take no ink would make a request without a visible name.
+  for (const title of ['\u200b', '\u3164', '\u200e\u2060', '\u2800']) expect(await send({ ...good, title })).toBe(400);
   expect(await send({ ...good, title: 'x'.repeat(81) })).toBe(400);
   expect(await send({ ...good, title: 'null\u0000byte' })).toBe(303);
   for (const id of ['0', '-1', '1e3', '99999999999999', 'x']) {

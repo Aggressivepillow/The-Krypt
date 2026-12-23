@@ -320,6 +320,7 @@ export const board = {
     long: 'That is too long. Make it shorter.',
     spot: 'Those coordinates cannot be read. Choose a system, then give either a planet or moon with latitude and longitude, or a /showlocation line.',
     many: 'You have five requests open. Finish or withdraw one first.',
+    often: 'You have posted twenty requests in a day. Come back tomorrow.',
     amount: 'Write each amount as a whole number, one billion aUEC at most.',
     loss: 'The harvester and the runner would cost more than the price.',
     late: 'That is no longer possible. Someone may have been faster.',
