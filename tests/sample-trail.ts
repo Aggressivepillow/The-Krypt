@@ -13,7 +13,7 @@ export const sample = {
   marks: { 'hall-computer': { x: 4, y: 4, png: SQUARE }, 'hall-phone': { x: 4, y: 4, png: SQUARE } },
   doors: [
     { title: 'First sample', say: ['Sample text one.'], comment: 'sample comment', hint: 'Sample hint.', answers: ['Sample One', 'uno'] },
-    { title: 'Second sample', say: ['Sample text two.'], header: { name: 'X-Sample', value: 'sample header' }, answers: ['two'] },
+    { title: 'Second sample', say: ['Sample text two.'], header: { name: 'X-Sample', value: 'sample header' }, answers: ['two'], sound: ['f0', '0f', '00'] },
     {
       title: 'Third sample', say: ['Sample text three.'], cookie: { name: 'knox-sample', value: 'sample.cookie' }, answers: ['three'],
       image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',

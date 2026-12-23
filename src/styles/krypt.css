@@ -218,6 +218,7 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .wall span { display: block; }
 .room .count { margin: 0 0 6px; color: var(--lilac); }
 .plate { margin-top: 24px; border: 1px solid var(--edge); }
+.signal { display: block; width: 100%; max-width: 52ch; margin-top: 24px; }
 .knox form { margin-top: 28px; }
 .knox label { display: block; margin-top: 16px; }
 .answer { display: flex; margin-top: 8px; max-width: 52ch; border: 1px solid var(--line); border-radius: 3px; background: var(--well); }

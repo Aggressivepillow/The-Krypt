@@ -10,7 +10,7 @@ import { cookieName, cookieOptions } from './session';
 /**
  * The trail of puzzles that ends in the Discord invite. This repository is public, so
  * the puzzles, their answers and the invite are all settings and never code.
- * A door can hide its clue in the page text, a comment, a header, a cookie or a picture, in the
+ * A door can hide its clue in the page text, a comment, a header, a cookie, a picture or a sound, in the
  * code of another page, or as a mark on one of the site's own pictures.
  */
 export interface Door {
@@ -24,6 +24,8 @@ export interface Door {
   cookie?: { name: string; value: string };
   /** A PNG in base64. */
   image?: string;
+  /** A drawing in black and white, from the top row down, with four dots in each hex digit. Its spectrogram shows it. */
+  sound?: string[];
 }
 export interface Room { title: string; say: string[]; comment?: string }
 /** A riddle in the code of a page that is built once, such as /ranks/. */
@@ -81,6 +83,8 @@ function parse(text: string): Trail {
     // Kept apart from the site's own cookies, which are called krypt and krypt-attempt.
     check(!cookie || (/^knox-[\w-]+$/.test(cookie.name) && isText(cookie.value)), `${where}, cookie`);
     check(image === undefined || /^[A-Za-z0-9+/=]+$/.test(image), `${where}, image`);
+    const { sound } = door;
+    check(!sound || (areTexts(sound) && sound.length <= 40 && sound.every((row) => /^[0-9a-f]{1,100}$/.test(row) && row.length === sound[0]!.length)), `${where}, sound`);
   });
   trail.riddles ??= {};
   for (const [path, riddle] of Object.entries(trail.riddles)) {

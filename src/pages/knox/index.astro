@@ -51,6 +51,8 @@ const behind = trail?.doors.slice(0, opened) ?? [];
           {door.comment && <Fragment set:html={`<!-- ${door.comment} -->`} />}
           {door.say.map((line) => <p>{line}</p>)}
           {door.image && <img class="plate" src={`data:image/png;base64,${door.image}`} alt={vault.imageAlt} />}
+          {door.sound && <audio class="signal" controls preload="none" src={`/knox/signal.wav?${opened + 1}`} aria-label={vault.soundLabel}></audio>}
+          {door.sound && <p><a href={`/knox/signal.wav?${opened + 1}`} download="signal.wav">{vault.saveSound}</a></p>}
           <form method="post" action="/knox/" autocomplete="off">
             {wrong && <p class="problem" role="alert">{vault.wrong}</p>}
             <input type="hidden" name="door" value={opened + 1} />

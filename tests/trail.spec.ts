@@ -54,6 +54,44 @@ test('the whole trail ends in the invite, which is on no page before that', asyn
   expect(problems).toEqual([]);
 });
 
+test('a door can hide a drawing in a sound', async ({ page }) => {
+  await page.goto('/knox/');
+  // The sound of a later door stays closed.
+  expect((await page.request.get('/knox/signal.wav?2')).status()).toBe(404);
+  await say(page, 'uno');
+  await expect(page.locator('audio')).toHaveAttribute('src', '/knox/signal.wav?2');
+  const response = await page.request.get('/knox/signal.wav');
+  expect(response.headers()['content-type']).toBe('audio/wav');
+  const file = await response.body();
+  expect(file.subarray(0, 4).toString()).toBe('RIFF');
+  expect(file.readUInt32LE(40)).toBe(file.length - 44);
+
+  // How strong a tone is in the first or the second half. The sample draws high, then middle, and never low.
+  const samples = Array.from({ length: (file.length - 44) / 2 }, (_, i) => file.readInt16LE(44 + i * 2));
+  const strength = (hertz: number, half: 0 | 1) => {
+    const size = samples.length / 2;
+    let [a, b] = [0, 0];
+    for (let i = 0; i < size; i++) {
+      const turn = (2 * Math.PI * hertz * i) / 8000;
+      a += samples[half * size + i]! * Math.cos(turn);
+      b += samples[half * size + i]! * Math.sin(turn);
+    }
+    return Math.hypot(a, b) / size;
+  };
+  for (const [hertz, halves] of [[3500, [true, false]], [2000, [false, true]], [500, [false, false]]] as const) {
+    expect(strength(hertz, 0) > 1000).toBe(halves[0]);
+    expect(strength(hertz, 1) > 1000).toBe(halves[1]);
+  }
+  // The browser can play it.
+  expect(await page.evaluate(() => new Promise<number>((done, fail) => {
+    const sound = document.querySelector('audio')!;
+    sound.onloadedmetadata = () => done(sound.duration);
+    sound.onerror = () => fail(new Error('no sound'));
+    sound.preload = 'metadata';
+    sound.load();
+  }))).toBeCloseTo(0.36, 2);
+});
+
 test('doors cannot be skipped', async ({ page, request }) => {
   await page.goto('/knox/');
   await say(page, 'three');

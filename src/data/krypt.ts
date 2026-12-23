@@ -392,11 +392,13 @@ export const vault = {
   wrong: 'The door stays shut. That is not the word.',
   hint: 'Ask the crew for a hint',
   imageAlt: 'A camera frame that looks entirely black.',
+  soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
+  saveSound: 'Save the recording',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
   changes: (day: string) => `These doors change on ${day}. After that, everybody starts again at the first one.`,
-  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site. You never have to break in, guess at an account or look up a real person.',
+  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
 /** The page for an address that does not exist. */
