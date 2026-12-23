@@ -2,7 +2,7 @@ import { attachDatabasePool } from '@vercel/functions';
 import { getSecret } from 'astro:env/server';
 import pg from 'pg';
 
-/** The request board's database. Nothing else on the site uses it. */
+/** The database of the request board and of the claims that count toward a rank. */
 
 // Safe to run again: it changes nothing once the table is there. The lock stops two servers
 // that start at the same moment from both creating it.
@@ -50,6 +50,27 @@ const SCHEMA = `
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.
   ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
+  CREATE TABLE IF NOT EXISTS claims (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind text NOT NULL CHECK (kind IN ('recruit', 'callout')),
+    status text NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'confirmed', 'refused')),
+    subject text NOT NULL,
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS claims_member ON claims (member_id, status);
+  -- How many claims a member has waiting, with the same kind of lock as seeker_load.
+  CREATE OR REPLACE FUNCTION claims_waiting(member text, OUT waiting bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('claims ' || member, 0));
+    SELECT count(*) INTO waiting FROM claims WHERE member_id = member AND status = 'waiting';
+  END $$;
+  REVOKE ALL ON FUNCTION claims_waiting(text) FROM PUBLIC;
+  -- A recruit counts once, whoever claims them.
+  CREATE UNIQUE INDEX IF NOT EXISTS claims_one_recruit ON claims (lower(subject)) WHERE kind = 'recruit' AND status = 'confirmed';
+  ALTER TABLE claims ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;

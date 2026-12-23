@@ -4,17 +4,17 @@ Read `HANDOFF.md` for the current state and `ROADMAP.md` for what comes next.
 
 ## What this is
 
-An Astro site in TypeScript, no UI framework. The front page is built once; sign-in pages and the request board run on the server. Only the board uses a database (Postgres). Hosted on Vercel; the Vercel adapter is used when `VERCEL` is set, and the Node adapter everywhere else, tests included. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
+An Astro site in TypeScript, no UI framework. The front page is built once; sign-in pages, the request board and the claims run on the server. Only the board and the claims use a database (Postgres). Hosted on Vercel; the Vercel adapter is used when `VERCEL` is set, and the Node adapter everywhere else, tests included. The owner's source of ideas is a whiteboard image that is not in this repository; `ROADMAP.md` holds what it says.
 
 ## Layout
 
 - `src/data/krypt.ts`: all wording. Change text here, never in the page or the terminal.
 - `src/pages/index.astro`: the page. `src/components/`: the old airlock, the gate drawing, the logo and `Art`, which shows a picture. `src/data/art.ts`: black and white or lilac pictures.
-- `src/scripts/threshold.ts`: entrance, airlock, Morse light. `smoke.ts`: smoke title. `vent.ts`: steam and rust. `sound.ts`: generated airlock sound. `terminal.ts`: commands.
+- `src/scripts/threshold.ts`: entrance, airlock, Morse light. `smoke.ts`: smoke title. `vent.ts`: steam and rust. `sound.ts`: generated airlock sound. `terminal.ts`: commands. `extras.ts`: toys in the terminal.
 - `src/pages/enlist.astro`, `dossier.astro`, `auth/`: sign-in, the member's page, sign-out. `src/server/`: settings, Discord calls, session cookie.
 - `src/pages/knox/`: the trail of puzzles that ends in the Discord invite. `src/server/trail.ts`: its settings, answer check and progress cookie.
 - `src/pages/board/`: the request board. `src/server/board.ts`: its rules, and who may see what. `src/server/db.ts`: connection and table. `src/server/spot.ts`: checks optional coordinates.
-- `src/pages/ranks.astro`, `lore.astro`: the ladder and the stories. `src/server/rank.ts` counts a member's finished jobs. The names, order and job counts are `ranks` in `krypt.ts`, and nowhere else.
+- `src/pages/ranks.astro`, `lore.astro`: the ladder and the stories. `src/server/rank.ts` counts a member's finished jobs and confirmed claims. `claims.astro` and `src/server/claims.ts`: recruits and callouts, confirmed by the Architekt. The names, order and job counts are `ranks` in `krypt.ts`, and nowhere else.
 - `src/styles/krypt.css`: all styles. Every color is a variable at the top, the drawings and the lilac picture tint included; only `public/favicon.svg` has its own. `tests/`: browser tests. `fake-discord.ts` stands in for Discord there, `local-db.ts` for the hosted database.
 
 ## Rules
