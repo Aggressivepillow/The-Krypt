@@ -168,3 +168,10 @@ test('every picture loads, and a shared link has a preview', async ({ page, requ
   expect(preview.protocol).toBe('https:');
   expect((await request.get(preview.pathname)).headers()['content-type']).toBe('image/jpeg');
 });
+
+test('the terminal keeps its quick commands on one line on an upright tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/#main');
+  const tops = await page.locator('.quick button').evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});

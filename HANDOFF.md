@@ -5,11 +5,12 @@
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
 - **Trail to the Discord invite:** live at `/knox/`. The owner approved the ship and station version on 2026-12-23. `TRAIL` is set in Vercel.
+- **Seasons of the trail:** the owner approved them on 2026-12-23. The `TRAIL` setting names a season and the day it ends. It can also put text in the code of the front page, `/ranks/` and `/lore/`, and a mark on a site picture, both while the site is built. To change seasons, replace `TRAIL` and `DISCORD_INVITE` in Vercel and redeploy; everybody then starts at the first door. `season` is required: without it the build stops and the old site stays up.
 - **Request board:** live since 2026-12-22, on a free Neon database (`neon-champagne-lens`, Washington, Production only). The owner posted a test request there. A whole job has not been tried live. The owner approved optional coordinates on 2026-12-22; the first use after that deploy adds two columns to the live table.
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
 - **Terminal toys:** `src/scripts/extras.ts`, for fun only and unconnected to the trail. The owner approved them on 2026-12-23.
 - **Claims:** `/claims/`, put live with the owner's go-ahead on 2026-12-23. Ambassadors claim recruits, the hit squad claims callouts, and each one the Architekt confirms counts as a job. The first use after its deploy creates a `claims` table.
-- **Validation:** type check clean; 148 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Validation:** type check clean; 156 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Every page and the airlock were also looked over by script in Firefox 162 and WebKit 2.52 (Safari's engine, on Linux) on 2026-12-23, at computer, phone and tablet sizes. Not checked: real Safari, a real phone, sound in Firefox (the test machine gave it no audio), and how the door sound is heard through speakers.
 
 ## Decisions
 

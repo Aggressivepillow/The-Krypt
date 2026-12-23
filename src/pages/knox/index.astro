@@ -20,7 +20,7 @@ if (Astro.request.method === 'POST') {
     // The number stops a form left open in another tab from being tried on the wrong door.
     if (form?.get('door') === String(opened + 1)) {
       if (!opens(door, guess)) return Astro.redirect('/knox/?wrong', 303);
-      await saveProgress(config, Astro.cookies, opened + 1);
+      await saveProgress(config, Astro.cookies, trail!, opened + 1);
     }
   }
   return Astro.redirect('/knox/', 303);
@@ -34,6 +34,9 @@ if (door?.cookie) {
   });
 }
 const wrong = Astro.url.searchParams.has('wrong');
+const until = trail?.until && Date.parse(trail.until) > Date.now()
+  ? new Date(trail.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : undefined;
 const behind = trail?.doors.slice(0, opened) ?? [];
 ---
 <Page title="Knox | The Krypt" description="The vault beneath the vault.">
@@ -75,6 +78,7 @@ const behind = trail?.doors.slice(0, opened) ?? [];
           <ol>{behind.map((passed) => <li>{passed.answers[0]}</li>)}</ol>
         </div>
       )}
+      {until && <p class="kept">{vault.changes(until)}</p>}
       {trail && <p class="kept">{vault.kept}</p>}
     </div>
     <div class="arch"><Gate /></div>
