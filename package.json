@@ -13,7 +13,7 @@
     "check": "astro check",
     "db": "node tests/local-db.ts",
     "start": "node --env-file-if-exists=.env dist/server/entry.mjs",
-    "test": "astro build && playwright test"
+    "test": "node tests/build.ts && playwright test"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.2",
@@ -23,7 +23,8 @@
     "@vercel/functions": "^4.0.7",
     "astro": "^7.5.3",
     "jose": "^6.3.1",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -2,9 +2,11 @@
 /** One picture from src/assets/art. Its size on the page comes from the stylesheet. */
 import { art } from '../data/art';
 import type { ArtKey } from '../data/krypt';
+import { markedArt } from '../server/trail';
 
 interface Props { name: ArtKey; class?: string; now?: boolean }
 const { name, class: className, now } = Astro.props;
 const { src, width, height } = art(name);
+const marked = Astro.isPrerendered ? markedArt(name) : undefined;
 ---
-<img class={className} src={src} width={width} height={height} alt="" loading={now ? undefined : 'lazy'} />
+<img class={className} src={marked ?? src} width={width} height={height} alt="" loading={now ? undefined : 'lazy'} />

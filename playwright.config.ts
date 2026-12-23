@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { TRAIL } from './tests/sample-trail';
+import { NEXT_TRAIL, TRAIL } from './tests/sample-trail';
 
 // Made-up values for the stand-in in tests/fake-discord.ts. None of them is a real credential.
 const signIn = {
@@ -32,6 +32,7 @@ export default defineConfig({
     site(4321, signIn),
     // The trail before there is an invite.
     site(4325, { ...signIn, SITE_URL: 'http://localhost:4325', DISCORD_INVITE: '' }),
+    site(4326, { ...signIn, SITE_URL: 'http://localhost:4326', TRAIL: NEXT_TRAIL }),
     // Sign-in without a database, and with one that does not answer.
     site(4323, { ...signIn, DATABASE_URL: '' }),
     site(4324, { ...signIn, DATABASE_URL: 'postgres://postgres@localhost:1/postgres' }),

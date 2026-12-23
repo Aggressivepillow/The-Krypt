@@ -6,11 +6,13 @@ import '../styles/krypt.css';
 import Keeper from '../components/Keeper.astro';
 import { look } from '../data/art';
 import { menu, skipLink } from '../data/krypt';
+import { readTrail } from '../server/trail';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 // A page inside the board still belongs to the board.
 const here = (href: string) => (!href.includes('#') && Astro.url.pathname.startsWith(href) ? 'page' : undefined);
+const riddle = Astro.isPrerendered ? readTrail()?.riddles[Astro.url.pathname] : undefined;
 const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
 ---
 <!doctype html>
@@ -29,9 +31,11 @@ const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="The Krypt. No questions asked." />
     <meta name="twitter:card" content="summary_large_image" />
+    {riddle?.as === 'meta' && <meta name="riddle" content={riddle.text} />}
+    {riddle?.as === 'comment' && <Fragment set:html={`<!-- ${riddle.text} -->`} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body data-riddle={riddle?.as === 'attribute' ? riddle.text : undefined}>
     <slot name="before" />
 
     <div id="inside">

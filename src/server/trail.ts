@@ -1,13 +1,17 @@
+import { createHash } from 'node:crypto';
 import type { AstroCookies } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { jwtVerify, SignJWT } from 'jose';
+import { art } from '../data/art';
+import type { ArtKey } from '../data/krypt';
 import type { Config } from './config';
 import { cookieName, cookieOptions } from './session';
 
 /**
  * The trail of puzzles that ends in the Discord invite. This repository is public, so
  * the puzzles, their answers and the invite are all settings and never code.
- * A door can hide its clue in the page text, a comment, a header, a cookie or a picture.
+ * A door can hide its clue in the page text, a comment, a header, a cookie or a picture, in the
+ * code of another page, or as a mark on one of the site's own pictures.
  */
 export interface Door {
   title: string;
@@ -22,7 +26,17 @@ export interface Door {
   image?: string;
 }
 export interface Room { title: string; say: string[]; comment?: string }
+/** A riddle in the code of a page that is built once, such as /ranks/. */
+export interface Riddle { as: 'comment' | 'meta' | 'attribute'; text: string }
+/** A small see-through PNG in base64, laid over one of the site's pictures while the site is built. */
+export interface Mark { x: number; y: number; png: string }
 export interface Trail {
+  /** Names this set of puzzles. With a new name, everybody starts again at the first door. */
+  season: string;
+  /** The day the next set is due, as 2030-01-31. The vault announces it until then. */
+  until?: string;
+  riddles: Record<string, Riddle>;
+  marks: Partial<Record<ArtKey, Mark>>;
   doors: Door[];
   /** Side rooms, shown at /knox/<name>/ to anyone who finds the address. */
   rooms: Record<string, Room>;
@@ -55,7 +69,9 @@ function parse(text: string): Trail {
   } catch {
     throw new Error('TRAIL is not JSON in base64. It may have been cut off when it was pasted');
   }
-  check(!!trail && Array.isArray(trail.doors) && trail.doors.length > 0, 'doors');
+  check(isText(trail?.season), 'season');
+  check(trail.until === undefined || (/^\d{4}-\d\d-\d\d$/.test(trail.until) && !Number.isNaN(Date.parse(trail.until))), 'until');
+  check(Array.isArray(trail.doors) && trail.doors.length > 0, 'doors');
   trail.doors.forEach((door, i) => {
     const where = `door ${i + 1}`;
     checkPage(door, where);
@@ -66,6 +82,16 @@ function parse(text: string): Trail {
     check(!cookie || (/^knox-[\w-]+$/.test(cookie.name) && isText(cookie.value)), `${where}, cookie`);
     check(image === undefined || /^[A-Za-z0-9+/=]+$/.test(image), `${where}, image`);
   });
+  trail.riddles ??= {};
+  for (const [path, riddle] of Object.entries(trail.riddles)) {
+    check(/^\/([\w-]+\/)*$/.test(path) && isText(riddle.text) && !riddle.text.includes('--')
+      && ['comment', 'meta', 'attribute'].includes(riddle.as), `riddle ${path}`);
+  }
+  trail.marks ??= {};
+  for (const [name, mark] of Object.entries(trail.marks)) {
+    check([mark.x, mark.y].every((n) => Number.isInteger(n) && n >= 0) && /^[A-Za-z0-9+/=]+$/.test(mark.png), `mark ${name}`);
+    art(name as ArtKey);
+  }
   trail.rooms ??= {};
   for (const [name, room] of Object.entries(trail.rooms)) checkPage(room, `room ${name}`);
   check(isText(trail.robots), 'robots');
@@ -88,6 +114,12 @@ export function readTrail(): Trail | null {
   return text ? { ...parse(text), invite: readInvite() } : null;
 }
 
+/** The address of a picture that carries a mark. It changes with the mark, so no browser shows an old one. */
+export function markedArt(name: ArtKey): string | undefined {
+  const mark = readTrail()?.marks[name];
+  return mark && `/marked/${name}-${createHash('sha256').update(JSON.stringify(mark)).digest('hex').slice(0, 8)}.webp`;
+}
+
 export const opens = (door: Door, guess: string): boolean =>
   door.answers.some((answer) => plain(answer) === plain(guess));
 
@@ -99,15 +131,16 @@ export async function readProgress(config: Config, cookies: AstroCookies, trail:
     const { payload } = await jwtVerify(token, config.sessionSecret, {
       algorithms: ['HS256'], issuer: ISSUER, requiredClaims: ['exp'],
     });
-    const { opened } = payload;
+    const { opened, season } = payload;
+    if (season !== trail.season) return 0;
     return Number.isInteger(opened) ? Math.min(trail.doors.length, Math.max(0, opened as number)) : 0;
   } catch {
     return 0;
   }
 }
 
-export async function saveProgress(config: Config, cookies: AstroCookies, opened: number): Promise<void> {
-  const token = await new SignJWT({ opened })
+export async function saveProgress(config: Config, cookies: AstroCookies, trail: Trail, opened: number): Promise<void> {
+  const token = await new SignJWT({ opened, season: trail.season })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(ISSUER)
     .setExpirationTime(`${PROGRESS_SECONDS}s`)

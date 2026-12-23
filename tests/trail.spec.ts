@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const INVITE = 'https://discord.gg/not-a-real-invite';
 const NO_INVITE = 'http://localhost:4325';
+const NEXT_SEASON = 'http://localhost:4326';
 const CLOSED = 'http://localhost:4322';
 
 const say = async (page: Page, word: string) => {
@@ -94,6 +95,50 @@ test('side rooms and robots.txt come from the setting', async ({ page, request }
     expect((await page.goto(path))!.status()).toBe(404);
     await expect(title(page)).toHaveText('This grave is empty');
   }
+});
+
+test('riddles sit in the code of pages that are built once', async ({ page, request }) => {
+  const front = await (await request.get('/')).text();
+  expect(front).toContain('<!-- sample riddle one -->');
+  expect(front).not.toContain('sample riddle two');
+  await page.goto('/ranks/');
+  await expect(page.locator('meta[name=riddle]')).toHaveAttribute('content', 'sample riddle two');
+  await page.goto('/lore/');
+  await expect(page.locator('body')).toHaveAttribute('data-riddle', 'sample riddle three');
+});
+
+test('the picture on the front page carries the mark', async ({ page }) => {
+  await page.goto('/#main');
+  const hall = page.locator('.hall');
+  await expect.poll(() => hall.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/marked\/hall-(computer|phone)-[0-9a-f]{8}\.webp$/);
+  // The sample mark is a white square in a dark corner.
+  const light = await hall.evaluate(async (i: HTMLImageElement) => {
+    await i.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 40;
+    const context = canvas.getContext('2d')!;
+    // Drawn from a new image, because the page may show a scaled copy.
+    const whole = new Image();
+    whole.src = i.currentSrc;
+    await whole.decode();
+    context.drawImage(whole, 0, 0);
+    return [[8, 8], [30, 30]].map(([x, y]) => context.getImageData(x!, y!, 1, 1).data[0]!);
+  });
+  expect(light[0]).toBeGreaterThan(200);
+  expect(light[1]).toBeLessThan(60);
+});
+
+test('a new season starts everybody at the first door', async ({ page }) => {
+  await page.goto('/knox/');
+  await expect(page.getByText('These doors change on 1 April 2999.')).toBeVisible();
+  await say(page, 'uno');
+  await expect(title(page)).toHaveText('Second sample');
+  // The same visitor, on a site with the same secret and the next season.
+  await page.goto(`${NEXT_SEASON}/knox/`);
+  await expect(title(page)).toHaveText('First sample');
+  await expect(page.getByText('These doors change on')).toHaveCount(0);
+  await say(page, 'uno');
+  await expect(title(page)).toHaveText('Second sample');
 });
 
 test('without an invite the place is kept', async ({ page }) => {
