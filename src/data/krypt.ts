@@ -363,7 +363,7 @@ export const board = {
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */
 export const knox = [
   'You read the light.',
-  'Knox is the vault beneath the vault. Type descend if you mean to go down.',
+  'Knox is a vault on a deck that no station plan shows. Type descend if you mean to go down.',
 ];
 
 /** Said next to the membership text on the front page. */
@@ -373,12 +373,12 @@ export const trailText =
 /** The frame around the puzzles. The puzzles themselves are a private setting: see src/server/trail.ts. */
 export const vault = {
   title: 'Knox',
-  closed: 'The stair is there, but it ends at a wall. Come back later.',
+  closed: 'The lift goes down, but the hatch at the bottom is welded shut. Come back later.',
   label: 'What is the word?',
   submit: 'Say it',
-  wrong: 'Nothing moves. That is not the word.',
-  hint: 'Whisper me something',
-  imageAlt: 'A plate that looks entirely black.',
+  wrong: 'The door stays shut. That is not the word.',
+  hint: 'Ask the crew for a hint',
+  imageAlt: 'A camera frame that looks entirely black.',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
@@ -394,22 +394,67 @@ export const lost = {
 
 /** Left in places that most visitors never look at. None of these is needed to get in. */
 export const asides = {
-  source: 'You looked behind the wall. Most never do. Now watch the dark before the doors open: it blinks.',
+  source: 'You looked under the hull plating. Most never do. Now watch the dark before you come aboard: it blinks.',
   console: 'You brought tools. Good. The Krypt keeps nothing in here, but it likes the company.',
   away: 'We can still see you',
-  print: 'Paper burns. Light does not. You will not get out with this.',
+  print: 'You made a hard copy. Somebody always does. We counted this one.',
 };
 
-/** Terminal commands that help does not list. */
+/** Terminal commands that help does not list. The ones that do more are in src/scripts/extras.ts. */
 export const whispers: Record<string, string[]> = {
-  ls: ['koffers  dead-drops  ledger.sealed  .knox'],
+  ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  .knox'],
   'cat ledger.sealed': ['Sealed means sealed.'],
+  'cat blackbox.log': [
+    '00:00  Undocked. One koffer aboard. Crew of two.',
+    '00:41  Second heat signature behind us. It stops when we stop.',
+    '01:10  Killed the engines and the lights. So did it.',
+    '01:12  Counted the crew. Three.',
+    '01:13  Counted again. Two. The koffer is on the other side of the hold.',
+    '02:30  Docked. Koffer delivered on time.',
+    'Nobody has claimed this recorder. It was found in the koffer.',
+  ],
+  'cat spare.koffer': ['It is locked, and nobody remembers what is in it. Type crack if you have a minute.'],
   sudo: ['There is one Architekt. It is not you.'],
-  whoami: ['A seeker, so far.'],
-  hack: ['Nobody who does it says it.'],
-  exit: ['You can leave. People have. Try seal, and close the doors yourself.'],
-  'rm -rf /': ['The dust settles. Nothing is gone. It never is.'],
+  whoami: ['A seeker, so far. Your transponder says otherwise, but they usually do.'],
+  hack: ['Nobody who does it says it. There is a spare koffer lying around if your hands are restless. Try ls.'],
+  exit: ['The airlock is behind you. Type seal to close it, or jump if you are in a hurry.'],
+  'self destruct': ['Requires two crew members. We only count one of you.'],
+  'rm -rf /': ['Wiped. The backup docks in four minutes. It always does.'],
   architekt: ['Omniscient. So the question was heard before you typed it.'],
   hello: ['We do not do names here.'],
-  '42': ['Wrong vault.'],
+  bounty: ['Clean, as far as anyone will admit. Keep your hands where the station can see them.'],
+  oxygen: ['You have plenty. Whoever is breathing with you has less.'],
+  '42': ['Wrong ship.'],
+};
+
+/** Wording for src/scripts/extras.ts. These are for fun only and lead nowhere near the trail. */
+export const extras = {
+  scan: [
+    ['Three contacts. Two are cargo haulers. The third is keeping your exact speed.', 'You could hail it.'],
+    ['One contact, very cold, no transponder. It has been there longer than the station.', 'You could hail it.'],
+    ['Nothing on the scanner. Nothing at all, not even us.'],
+    ['One contact, directly above you. It is the size of a koffer.', 'You could hail it.'],
+  ],
+  hail: [
+    'Unknown ship: "Wrong channel. Forget you had one."',
+    'Unknown ship: "We are not here. Neither is the other one."',
+    'Your own voice answers, four seconds before you speak.',
+    'Unknown ship: "If you are going to stare, kill the lights first." Somebody aboard must know how. Try blackout.',
+    'No answer. Then a knock, on the outside of the hull.',
+    'Automated: "This vessel is unoccupied. The crew asks you to stop calling."',
+  ],
+  jump: 'Drive spooling. Hold on to something.',
+  arrived: 'You dropped out somewhere else. Close enough.',
+  dark: 'Main power is off. You have a helmet lamp. Type power, or press Escape, to bring it back.',
+  lit: 'Main power is back. Nothing has moved. Probably.',
+  crack: {
+    start: 'The lock takes four digits, all different. You have eight tries before it notices you. Type four digits, or abort.',
+    left: 'Tries left',
+    placed: 'right and in place',
+    misplaced: 'right but in the wrong place',
+    shape: 'Four digits, all different. That one did not count.',
+    open: 'Click. Inside is a smaller koffer, also locked, and a note: "Good hands. Nothing in here helps you get in anywhere." Type crack to try the smaller one.',
+    shut: 'The lock noticed you and changed its mind. It was',
+    abort: 'You put it back exactly where it was. Almost exactly.',
+  },
 };
