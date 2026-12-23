@@ -9,7 +9,7 @@
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
 - **Terminal toys:** `src/scripts/extras.ts`, for fun only and unconnected to the trail. The owner approved them on 2026-12-23.
 - **Claims:** `/claims/`, put live with the owner's go-ahead on 2026-12-23. Ambassadors claim recruits, the hit squad claims callouts, and each one the Architekt confirms counts as a job. The first use after its deploy creates a `claims` table.
-- **Validation:** type check clean; 148 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Validation:** type check clean; 150 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Every page and the airlock were also looked over by script in Firefox 162 and WebKit 2.52 (Safari's engine, on Linux) on 2026-12-23, at computer, phone and tablet sizes. Not checked: real Safari, a real phone, sound in Firefox (the test machine gave it no audio), and how the door sound is heard through speakers.
 
 ## Decisions
 
