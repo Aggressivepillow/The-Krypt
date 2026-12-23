@@ -27,7 +27,7 @@
 [data-look=lilac] { --tint: sepia(1) hue-rotate(218deg) saturate(1.5); }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 76px; background: var(--night); }
+html { scroll-padding-top: 76px; background: var(--night); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html.sealed { overflow: hidden; }
 body { margin: 0; background: var(--night); color: var(--bone); font: 16px/1.6 var(--mono); overflow-x: clip; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
@@ -300,6 +300,9 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .roles ul { grid-template-columns: minmax(0, 1fr); }
   .roles .many { grid-template-columns: minmax(0, 1fr); }
   .roles .many .faces { max-width: 490px; }
+  /* A tablet held upright: the terminal and the longer text need the width. */
+  .pitch { width: min(560px, 68%); }
+  .room { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 760px) {
   header { gap: 10px; }
@@ -316,7 +319,7 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .job li { padding: 0 0 0 26px; }
   .job li::before { top: 9px; left: -9px; }
   .roles li { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
-  .room { grid-template-columns: minmax(0, 1fr); padding-block: 40px; }
+  .room { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 48px; padding-block: 40px; }
   .room .arch { width: 240px; order: -1; }
   .held li { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
   .held img { width: 112px; }
