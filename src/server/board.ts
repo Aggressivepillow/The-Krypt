@@ -163,7 +163,7 @@ export async function readBoard(visitor: Visitor) {
   return { mine: showAll(mine, visitor), others: showAll(others, visitor) };
 }
 
-const readId = (text: string | undefined) => (/^[1-9]\d{0,8}$/.test(text ?? '') ? Number(text) : null);
+export const readId = (text: string | undefined) => (/^[1-9]\d{0,8}$/.test(text ?? '') ? Number(text) : null);
 
 /** Null both when there is no such request and when it is not this member's to see. */
 export async function readRequest(visitor: Visitor, idText: string | undefined): Promise<Shown | null> {
@@ -179,7 +179,7 @@ export function readText(form: FormData, name: string): string {
   if (typeof value !== 'string') return '';
   return value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim();
 }
-const readLine = (form: FormData, name: string) => readText(form, name).replace(/\s+/g, ' ');
+export const readLine = (form: FormData, name: string) => readText(form, name).replace(/\s+/g, ' ');
 
 /** Whole aUEC, written with or without separators. */
 function readAmount(form: FormData, name: string): number | null {

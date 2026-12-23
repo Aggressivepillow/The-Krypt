@@ -1,0 +1,113 @@
+---
+import { board, claims } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+import { isArchitekt } from '../server/board';
+import { act, claimKinds, MAX_LENGTH, readAll, readMine, type Claim, type Problem } from '../server/claims';
+import { readConfig } from '../server/config';
+import { boardIsOpen, logFault } from '../server/db';
+import { date } from '../server/format';
+import { readSession } from '../server/session';
+
+export const prerender = false;
+
+const visitor = await readSession(readConfig(), Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/');
+if (!boardIsOpen()) return Astro.redirect('/dossier/');
+
+const judge = isArchitekt(visitor);
+const kinds = claimKinds(visitor);
+const allowed = judge || kinds.length > 0;
+let problem: Problem | null = null;
+let broken = false;
+let form = new FormData();
+let mine: Claim[] = [];
+let all: { waiting: Claim[]; judged: Claim[] } = { waiting: [], judged: [] };
+if (!allowed) Astro.response.status = 403;
+else try {
+  if (Astro.request.method === 'POST') {
+    form = await Astro.request.formData().catch(() => form);
+    problem = await act(visitor, form);
+    if (!problem) return Astro.redirect('/claims/', 303);
+    Astro.response.status = problem === 'late' || problem === 'twice' ? 409 : 400;
+  }
+  if (judge) all = await readAll();
+  else mine = await readMine(visitor);
+} catch (error) {
+  logFault(error);
+  broken = true;
+  Astro.response.status = 503;
+}
+const typed = (kind: string) => (form.get('do') === kind ? String(form.get('subject') ?? '') : '');
+const words = claims.sections;
+---
+<Page title="Claims | The Krypt" description="Work done away from the board.">
+  <section class="ledger claims">
+    <a class="back" href="/dossier/">Your dossier</a>
+    <h1>{claims.title}</h1>
+    <p>{allowed ? claims.text : claims.closed}</p>
+    {(problem || broken) && <p class="problem" role="alert">{problem ? claims.problems[problem] : board.broken}</p>}
+
+    {!broken && judge && (
+      <>
+        <h2>{words.judge}</h2>
+        {all.waiting.length ? <ul>{all.waiting.map((claim) => (
+          <li>
+            <div>
+              <h3>{claim.subject}</h3>
+              <p>{claims.kinds[claim.kind].name} claimed by {claim.member_name}, {date(claim.created_at)}</p>
+            </div>
+            <form method="post" class="judge">
+              <input type="hidden" name="id" value={claim.id} />
+              <button name="do" value="confirm" aria-label={`${claims.actions.confirm}: ${claim.subject}`}>{claims.actions.confirm}</button>
+              <button name="do" value="refuse" aria-label={`${claims.actions.refuse}: ${claim.subject}`}>{claims.actions.refuse}</button>
+            </form>
+          </li>
+        ))}</ul> : <p>{words.nothingToJudge}</p>}
+        {all.judged.length > 0 && (
+          <>
+            <h2>{words.judged}</h2>
+            <p>{words.judgedText}</p>
+            <ul>{all.judged.map((claim) => (
+              <li>
+                <div>
+                  <h3>{claim.subject}</h3>
+                  <p>{claims.kinds[claim.kind].name} claimed by {claim.member_name}. {claims.statuses[claim.status]}.</p>
+                </div>
+                <form method="post" class="judge">
+                  <input type="hidden" name="id" value={claim.id} />
+                  <button name="do" value="strike" aria-label={`${claims.actions.strike}: ${claim.subject}`}>{claims.actions.strike}</button>
+                </form>
+              </li>
+            ))}</ul>
+          </>
+        )}
+      </>
+    )}
+
+    {!broken && !judge && allowed && (
+      <>
+        <p>{claims.warning}</p>
+        {kinds.map((kind) => (
+          <form method="post" class="paper">
+            <div>
+              <label for={kind}>{claims.kinds[kind].label}</label>
+              <input id={kind} name="subject" value={typed(kind)} maxlength={MAX_LENGTH} required autocomplete="off" aria-describedby={`${kind}-hint`} />
+              <p id={`${kind}-hint`}>{claims.kinds[kind].hint}</p>
+            </div>
+            <button class="button" name="do" value={kind}>{claims.kinds[kind].button}</button>
+          </form>
+        ))}
+        <h2>{words.mine}</h2>
+        {mine.length ? <ul>{mine.map((claim) => (
+          <li>
+            <div>
+              <h3>{claim.subject}</h3>
+              <p>{claims.kinds[claim.kind].name}, {date(claim.created_at)}</p>
+            </div>
+            <span>{claims.statuses[claim.status]}</span>
+          </li>
+        ))}</ul> : <p>{words.nothingMine}</p>}
+      </>
+    )}
+  </section>
+</Page>
