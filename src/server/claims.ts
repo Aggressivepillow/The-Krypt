@@ -62,8 +62,9 @@ async function add(visitor: Visitor, kind: Kind, subject: string): Promise<Probl
   if (!subject) return 'missing';
   if (subject.length > MAX_LENGTH) return 'long';
   const rows = await query(
-    `INSERT INTO claims (kind, subject, member_id, member_name) SELECT $1, $2, $3, $4
-     WHERE (SELECT count(*) FROM claims WHERE member_id = $3 AND status = 'waiting') < $5 RETURNING id`,
+    `WITH load AS MATERIALIZED (SELECT * FROM claims_waiting($3))
+     INSERT INTO claims (kind, subject, member_id, member_name)
+     SELECT $1, $2, $3, $4 FROM load WHERE waiting < $5 RETURNING id`,
     [kind, subject, visitor.id, visitor.name, MAX_WAITING],
   );
   return rows.length ? null : 'many';

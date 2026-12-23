@@ -2,6 +2,7 @@ import { architekt, board, koffers } from '../data/krypt';
 import { query } from './db';
 import type { Visitor } from './discord';
 import { readSpot } from './spot';
+import { cleanText } from './text';
 
 /**
  * The request board. Two rules hold everywhere in this file:
@@ -34,6 +35,7 @@ interface Row {
   harvester_name: string | null;
   runner_id: string | null;
   runner_name: string | null;
+  dropped_by: string;
   created_at: Date;
 }
 
@@ -55,6 +57,8 @@ export interface Shown {
   price?: number;
   harvesterPay?: number;
   runnerPay?: number;
+  /** Runners who took the koffer, learned both places and put it down again. */
+  droppedBy?: string;
   names: { part: Part; name: string }[];
   actions: Action[];
 }
@@ -63,6 +67,7 @@ export type Action = keyof typeof board.actions;
 export type Problem = keyof typeof board.problems;
 
 export const MAX_OPEN = 5;
+export const MAX_A_DAY = 20;
 export const MAX_PRICE = 1_000_000_000;
 export const limits = { title: 80, details: 1000, destination: 120, pickup: 200 };
 
@@ -120,9 +125,11 @@ function show(row: Row, visitor: Visitor): Shown | null {
     title: text(row.title, dealer || seeker || harvester || mayHunt),
     details: text(row.details, dealer || seeker || harvester || mayHunt),
     destination: text(row.destination, dealer || seeker || runner || mayCarry),
-    // Only the runner who took the koffer learns where it lies.
-    pickup: text(row.pickup, dealer || harvester || runner),
-    pickupSpot: text(row.pickup_spot, dealer || harvester || runner),
+    // Only the runner who took the koffer learns where it lies. The harvester knows where they
+    // left it themselves, but not where a runner put it down later.
+    pickup: text(row.pickup, dealer || runner || (harvester && !row.dropped_by)),
+    pickupSpot: text(row.pickup_spot, dealer || runner || (harvester && !row.dropped_by)),
+    droppedBy: text(row.dropped_by, all || broker),
     // Looking for work is not enough to learn an exact spot. It takes being on the job.
     destinationSpot: text(row.destination_spot, insider),
     spotSealed: Boolean(row.destination_spot) && !insider && (mayPrice || mayCarry),
@@ -149,13 +156,16 @@ export async function readBoard(visitor: Visitor) {
     // The rest is under way in other hands. Only the Architekt sees it.
     ...(isArchitekt(visitor) ? ['priced' as const, 'hunting' as const, 'carrying' as const, 'delivered' as const] : []),
   ];
-  // Oldest first, so that nothing is left waiting forever.
+  // Oldest first, so that nothing is left waiting forever. When there are more than fit, every seeker's
+  // first request comes before anyone's second, so that a few people cannot push the others out.
   const others = waiting.length
     ? await query<Row>(
         `SELECT * FROM (
-           SELECT *, row_number() OVER (PARTITION BY status ORDER BY id) AS place FROM requests
-           WHERE status = ANY($2) AND seeker_id <> $1
-             AND $1 NOT IN (coalesce(broker_id, ''), coalesce(harvester_id, ''), coalesce(runner_id, ''))
+           SELECT *, row_number() OVER (PARTITION BY status ORDER BY turn, id) AS place FROM (
+             SELECT *, row_number() OVER (PARTITION BY status, seeker_id ORDER BY id) AS turn FROM requests
+             WHERE status = ANY($2) AND seeker_id <> $1
+               AND $1 NOT IN (coalesce(broker_id, ''), coalesce(harvester_id, ''), coalesce(runner_id, ''))
+           ) AS fair
          ) AS queue WHERE place <= 30 ORDER BY id`,
         [visitor.id, waiting],
       )
@@ -173,11 +183,10 @@ export async function readRequest(visitor: Visitor, idText: string | undefined):
   return row ? show(row, visitor) : null;
 }
 
-/** Trims, and drops control characters and the ones that reverse the direction of text. */
+/** What was typed in one field, cleaned. */
 export function readText(form: FormData, name: string): string {
   const value = form.get(name);
-  if (typeof value !== 'string') return '';
-  return value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+  return typeof value === 'string' ? cleanText(value) : '';
 }
 export const readLine = (form: FormData, name: string) => readText(form, name).replace(/\s+/g, ' ');
 
@@ -199,14 +208,19 @@ export async function post(visitor: Visitor, form: FormData): Promise<{ id: numb
   }
   const spot = readSpot((name) => readLine(form, name));
   if (spot === null) return { problem: 'spot' };
-  const [row] = await query<{ id: number }>(
-    `INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name, destination_spot)
-     SELECT $1, $2, $3, $4, $5, $6, $8
-     WHERE (SELECT count(*) FROM requests WHERE seeker_id = $5 AND status IN ${LIVE}) < $7
-     RETURNING id`,
-    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN, spot],
+  // Withdrawn requests count for the day, so that nobody can fill the table by posting and withdrawing.
+  const [row] = await query<{ id: number | null; room: boolean }>(
+    `WITH load AS MATERIALIZED (SELECT * FROM seeker_load($5)),
+     made AS (
+       INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name, destination_spot)
+       SELECT $1, $2, $3, $4, $5, $6, $8 FROM load WHERE live < $7 AND today < $9
+       RETURNING id
+     )
+     SELECT (SELECT id FROM made) AS id, live < $7 AS room FROM load`,
+    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN, spot, MAX_A_DAY],
   );
-  return row ?? { problem: 'many' };
+  if (row!.id !== null) return { id: row!.id };
+  return { problem: row!.room ? 'often' : 'many' };
 }
 
 const isAction = (value: string): value is Action => Object.hasOwn(board.actions, value);
@@ -262,7 +276,7 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
       if (spot === null) return 'spot';
       return action === 'found'
         ? change("status = 'found', pickup = $3, pickup_spot = $4", "harvester_id = $2 AND status = 'hunting'", [pickup, spot])
-        : change("status = 'found', pickup = $3, pickup_spot = $4, runner_id = NULL, runner_name = NULL", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
+        : change("status = 'found', pickup = $3, pickup_spot = $4, runner_id = NULL, runner_name = NULL, dropped_by = CASE WHEN dropped_by = '' THEN runner_name ELSE left(dropped_by || ', ' || runner_name, 400) END", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
     }
     case 'drop-hunt':
       return change("status = 'agreed', harvester_id = NULL, harvester_name = NULL", "harvester_id = $2 AND status = 'hunting'");

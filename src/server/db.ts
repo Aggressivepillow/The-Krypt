@@ -34,8 +34,19 @@ const SCHEMA = `
   -- Added after the board went live.
   ALTER TABLE requests
     ADD COLUMN IF NOT EXISTS destination_spot text NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
+  -- How many requests a seeker has open, and how many they posted in a day. The lock makes requests
+  -- sent at the same moment wait for each other, so that each one counts the one before it.
+  CREATE OR REPLACE FUNCTION seeker_load(seeker text, OUT live bigint, OUT today bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('seeker ' || seeker, 0));
+    SELECT count(*) FILTER (WHERE status NOT IN ('closed', 'withdrawn', 'called-off')),
+        count(*) FILTER (WHERE created_at > now() - interval '1 day')
+      INTO live, today FROM requests WHERE seeker_id = seeker;
+  END $$;
+  REVOKE ALL ON FUNCTION seeker_load(text) FROM PUBLIC;
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.
   ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
@@ -50,6 +61,13 @@ const SCHEMA = `
     updated_at timestamptz NOT NULL DEFAULT now()
   );
   CREATE INDEX IF NOT EXISTS claims_member ON claims (member_id, status);
+  -- How many claims a member has waiting, with the same kind of lock as seeker_load.
+  CREATE OR REPLACE FUNCTION claims_waiting(member text, OUT waiting bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('claims ' || member, 0));
+    SELECT count(*) INTO waiting FROM claims WHERE member_id = member AND status = 'waiting';
+  END $$;
+  REVOKE ALL ON FUNCTION claims_waiting(text) FROM PUBLIC;
   -- A recruit counts once, whoever claims them.
   CREATE UNIQUE INDEX IF NOT EXISTS claims_one_recruit ON claims (lower(subject)) WHERE kind = 'recruit' AND status = 'confirmed';
   ALTER TABLE claims ENABLE ROW LEVEL SECURITY;

@@ -104,7 +104,10 @@ test('claims are checked and limited', async ({ browser }) => {
   const ambassador = await member(browser, 'Amb', ['ambassador']);
   expect(await send(ambassador, { do: 'recruit', subject: ' @ ' })).toBe(400);
   expect(await send(ambassador, { do: 'recruit', subject: 'x'.repeat(101) })).toBe(400);
-  for (let i = 0; i < 5; i++) expect(await send(ambassador, { do: 'recruit', subject: unique('Bulk') })).toBe(303);
+  // Sent all at once, still no more than five get in. An invisible name is no name.
+  expect(await send(ambassador, { do: 'recruit', subject: '\u200b\u3164' })).toBe(400);
+  const answers = await Promise.all(Array.from({ length: 9 }, () => send(ambassador, { do: 'recruit', subject: unique('Bulk') })));
+  expect(answers.filter((status) => status === 303)).toHaveLength(5);
   await recruit(ambassador, 'Sixth');
   await expect(ambassador.getByRole('alert')).toContainText('five claims waiting');
   await expect(ambassador.getByLabel('Who did you recruit?')).toHaveValue('Sixth');

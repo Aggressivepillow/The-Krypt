@@ -18,7 +18,7 @@ A seeker posts a request, a broker prices it in aUEC, a harvester and a runner t
 
 ## Done: 5. Ranks and 7. Lore
 
-Seven ranks counted from finished jobs, and four stories of the Krypt's own. The whiteboard points to the Star Citizen wikis for lore, but the terms ask for written permission for that. Ambassadors and the hit squad climb through claims that the Architekt confirms: built, not live. Not built: losing a rank, jobs kept for a rank.
+Seven ranks counted from finished jobs, and four stories of the Krypt's own. The whiteboard points to the Star Citizen wikis for lore, but the terms ask for written permission for that. Ambassadors and the hit squad climb through claims that the Architekt confirms. Not built: losing a rank, jobs kept for a rank.
 
 ## Later
 
