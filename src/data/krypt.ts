@@ -392,6 +392,8 @@ export const vault = {
   wrong: 'The door stays shut. That is not the word.',
   hint: 'Ask the crew for a hint',
   imageAlt: 'A camera frame that looks entirely black.',
+  soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
+  saveSound: 'Save the recording',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
