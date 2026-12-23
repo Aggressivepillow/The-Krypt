@@ -32,7 +32,7 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 
 - The real puzzles, answers and invite live only in the private settings `TRAIL` and `DISCORD_INVITE`. Never write them, or a hint about them, in code, tests, documents, commits or pull requests here. Tests use a made-up trail.
 - The owner's private trail guide lists wording on this site that the puzzles depend on. Check it before changing text in `krypt.ts`.
-- Puzzles are solved by looking and decoding on this site only. Add no real weakness, and send nobody to attack a system or look up a person.
+- Puzzles are solved by looking and decoding on this site, with facts from the game, or with a public map. A place on a map must be a public landmark, never a home or a private place. Add no real weakness, and send nobody to attack a system or look up a person.
 
 ## Checks before finishing
 

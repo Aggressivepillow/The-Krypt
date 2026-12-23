@@ -396,7 +396,7 @@ export const vault = {
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
   changes: (day: string) => `These doors change on ${day}. After that, everybody starts again at the first one.`,
-  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site. You never have to break in, guess at an account or look up a real person.',
+  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
 /** The page for an address that does not exist. */
