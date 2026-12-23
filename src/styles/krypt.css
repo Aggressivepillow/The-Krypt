@@ -202,6 +202,12 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .behind ol { margin-top: 10px; padding-left: 2em; list-style: decimal; color: var(--ash); }
 .room .kept { margin-top: 32px; font-size: 14px; }
 
+/* Terminal toys, see src/scripts/extras.ts. */
+.jump, .blackout { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.jump { width: 100%; height: 100%; }
+.blackout { background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 60px, color-mix(in srgb, var(--night) 97%, transparent) 210px); }
+@media print { .jump, .blackout { display: none; } }
+
 .on-paper { display: none; }
 @media print { .on-paper { display: block; padding: 40px; font-size: 24px; } }
 

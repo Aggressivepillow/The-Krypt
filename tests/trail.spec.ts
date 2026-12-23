@@ -128,7 +128,7 @@ test('the front page has a few things to find', async ({ page }) => {
   page.on('console', (m) => said.push(m.text()));
   await page.goto('/#main');
   expect(said.join()).toContain('You brought tools');
-  expect(await page.content()).toContain('<!-- You looked behind the wall.');
+  expect(await page.content()).toContain('<!-- You looked under the hull plating.');
   await page.locator('#command').fill('sudo');
   await page.locator('#command').press('Enter');
   await expect(page.locator('#output > div').last()).toContainText('one Architekt');

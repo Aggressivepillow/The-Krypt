@@ -1,4 +1,5 @@
 import { hitSquad, job, knox, koffers, joinText, ladder, motto, ranks, roles, tome, whispers, type Role } from '../data/krypt';
+import { answerExtra } from './extras';
 
 const form = document.querySelector<HTMLFormElement>('#terminal')!;
 const input = document.querySelector<HTMLInputElement>('#command')!;
@@ -43,19 +44,22 @@ for (const { id, name, line } of ranks) commands[id] = () => [{ name, text: line
 for (const role of [...roles, hitSquad]) commands[role.id] = () => describe(role);
 
 const aliases: Record<string, string> = {
-  '?': 'help', rank: 'ranks', ladder: 'ranks', stories: 'lore', story: 'lore', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join', login: 'enlist', 'sign in': 'enlist',
+  '?': 'help', 'sudo su': 'sudo', 'self-destruct': 'self destruct', o2: 'oxygen', quantum: 'jump', lights: 'blackout', 'lights on': 'power', 'crack spare.koffer': 'crack', rank: 'ranks', ladder: 'ranks', stories: 'lore', story: 'lore', koffer: 'koffers', rules: 'tome', guide: 'tome', membership: 'join', login: 'enlist', 'sign in': 'enlist',
   runners: 'runner', courier: 'runner', brokers: 'broker', seekers: 'seeker', client: 'seeker',
   harvesters: 'harvester', hackers: 'harvester', explorers: 'harvester', agents: 'harvester',
   ambassadors: 'ambassador', recruiter: 'ambassador', hitsquad: 'hit-squad', 'hit squad': 'hit-squad',
 };
 
 // Everything typed is written with textContent, so it can never become markup.
-function print(typed: string, lines: Line[]): void {
+// Without a typed word, the terminal speaks by itself.
+function print(typed: string | null, lines: Line[]): void {
   const entry = document.createElement('div');
-  const echo = document.createElement('p');
-  echo.className = 'echo';
-  echo.textContent = typed;
-  entry.append(echo);
+  if (typed !== null) {
+    const echo = document.createElement('p');
+    echo.className = 'echo';
+    echo.textContent = typed;
+    entry.append(echo);
+  }
   for (const line of lines) {
     const p = document.createElement('p');
     if (typeof line === 'string') p.textContent = line;
@@ -79,7 +83,9 @@ function run(raw: string): void {
   recalled = history.length;
   const word = typed.toLowerCase().replace(/\s+/g, ' ');
   const name = Object.hasOwn(aliases, word) ? aliases[word]! : word;
-  if (name === 'clear') output.replaceChildren();
+  const extra = answerExtra(name, (lines) => print(null, lines));
+  if (extra) print(typed, extra);
+  else if (name === 'clear') output.replaceChildren();
   else if (name === 'seal') document.dispatchEvent(new Event('krypt:seal'));
   else if (name === 'enlist') location.assign('/enlist/');
   else if (name === 'lore') location.assign('/lore/');
