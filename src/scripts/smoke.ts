@@ -11,7 +11,8 @@ const ease = (v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function puffSprite(): HTMLCanvasElement {
+/** A soft round puff in one of the stylesheet's colors. */
+export function puffSprite(color = '--lilac'): HTMLCanvasElement {
   const sprite = document.createElement('canvas');
   sprite.width = sprite.height = 64;
   const g = sprite.getContext('2d')!;
@@ -21,9 +22,8 @@ function puffSprite(): HTMLCanvasElement {
   fade.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = fade;
   g.fillRect(0, 0, 64, 64);
-  // Color the shape with the stylesheet's accent.
   g.globalCompositeOperation = 'source-in';
-  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--lilac').trim();
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(color).trim();
   g.fillRect(0, 0, 64, 64);
   return sprite;
 }

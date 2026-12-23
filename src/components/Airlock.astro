@@ -1,0 +1,21 @@
+---
+/**
+ * The old airlock on the entrance page. threshold.ts loads the pictures, so a visit that skips the
+ * entrance never downloads them. Each half carries its half of the lock ring, so they turn as one.
+ */
+import left from '../assets/airlock/door-left.webp';
+import right from '../assets/airlock/door-right.webp';
+import ring from '../assets/airlock/door-ring.webp';
+
+const halves = [{ side: 'left', src: left.src }, { side: 'right', src: right.src }];
+---
+<div class="behind-door"></div>
+{halves.map(({ side, src }) => (
+  <div class={`door ${side}`}>
+    <div class="half">
+      <img data-src={src} alt="" />
+      <img class="ring" data-src={ring.src} alt="" />
+    </div>
+  </div>
+))}
+<canvas id="vent" aria-hidden="true"></canvas>

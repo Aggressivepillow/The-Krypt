@@ -21,6 +21,18 @@ export interface Role {
 export const tagline = "The Verse's premier underground nexus";
 export const motto = 'No questions asked.';
 
+/** The menu. A small phone shows only the ones marked first; the footer lists them all. */
+export const menu = [
+  { name: 'Koffers', href: '/#koffers' },
+  { name: 'Roles', href: '/#roles', first: true },
+  { name: 'Ranks', href: '/ranks/', first: true },
+  { name: 'Stories', href: '/lore/' },
+  { name: 'Tome', href: '/#tome' },
+  { name: 'Board', href: '/board/', first: true },
+  { name: 'Join', href: '/#join', first: true },
+];
+export const skipLink = 'Skip to the content';
+
 export const koffers = [
   {
     id: 'intelligence',

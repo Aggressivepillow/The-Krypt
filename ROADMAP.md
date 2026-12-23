@@ -2,7 +2,7 @@
 
 ## Done: 1. The entrance and the terminal
 
-Black page with smoke title, hidden click, stone doors with sound, terminal, koffers, roles, tome.
+Black page with smoke title, hidden click, an old airlock with sound (stone doors until 2026-12-23), terminal, koffers, roles, tome.
 
 ## Done: 2. Discord sign-in
 

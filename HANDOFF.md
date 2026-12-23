@@ -1,6 +1,6 @@
 # Handoff
 
-- **Objective:** put the new art and the logo on the site. Pictures are black and white or lilac: change `look` in `src/data/art.ts`.
+- **Objective:** none open. The old airlock entrance and the polish of every page went live with the owner's go-ahead on 2026-12-23. Pictures are black and white or lilac: change `look` in `src/data/art.ts`.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9`. It is the only branch, so GitHub uses it as the default.
@@ -9,7 +9,7 @@
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`.
 - **Terminal toys:** `src/scripts/extras.ts`, for fun only and unconnected to the trail. The owner approved them on 2026-12-23.
 - **Claims:** `/claims/`, put live with the owner's go-ahead on 2026-12-23. Ambassadors claim recruits, the hit squad claims callouts, and each one the Architekt confirms counts as a job. The first use after its deploy creates a `claims` table.
-- **Validation:** type check clean; 142 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
+- **Validation:** type check clean; 148 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Not checked: Safari, Firefox, a real phone, and how the door sound is heard through speakers.
 
 ## Decisions
 
@@ -20,6 +20,7 @@
 - The owner chose Vercel's free plan. It is for non-commercial sites only.
 - `package.json` overrides `tar` and `path-to-regexp`, because the Vercel adapter asks for versions with high-severity advisories. Remove the overrides once it no longer does.
 - The owner wants the site black and lilac "for now" (2026-12-22). They then asked for the pictures in black and white, with small logos in purple. The picture files are black and white; the lilac look is a tint in `krypt.css`.
+- The owner asked for "an old decayed sealed door that opens, airlock of some sort" (2026-12-23). Its pictures in `src/assets/airlock/` are drawn by a script kept with the owner's project files.
 - The door sound is generated in the browser, so there is no audio file to license.
 - The pictures come from the owner's art kit, kept outside the repository. To replace one, keep its file name in `src/assets/art/` and save it black and white, 640 pixels wide for squares. `ambassador.webp` is still a 210 pixel whiteboard crop, until its replacement arrives; do not show it larger.
 - The logo is The Keeper, chosen by the owner on 2026-12-22. Source files for Discord and print are kept outside the repository.
