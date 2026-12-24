@@ -2,6 +2,7 @@
 
 - **Objective:** on 2026-12-24 the owner asked for the project to be improved on several fronts at once. Live since that day: PR checks, stuck jobs moving on, the ledger download, the price guide (PR 41), sign-in leading back to the page asked for and a broker handing a priced job back (PRs 35, 36). Open: the Discord side (PR 38, not merged). A whole job on the live board waits until the owner has time.
 - **Phone fixes:** on 2026-12-24 (PR 51): a wrong answer in the vault scrolls to the reason, and wrapped lines in a side room are set in.
+- **Easier entry:** on 2026-12-24 the owner said yes to `cat .knox` answering in the terminal and to a line at the first door that sends touch screens to the other way.
 - **Pictures:** the squad leader, combat medic (holding the game's ParaMed med gun) and weapons specialist (the game's Arrowhead rifle) were approved on 2026-12-23. The med gun and rifle are Cloud Imperium's own, used knowing they may not be cleared for fansites, so replace them if Cloud Imperium asks. A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
