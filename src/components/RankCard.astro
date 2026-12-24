@@ -4,7 +4,8 @@ import RankMark from './RankMark.astro';
 
 interface Props {
   rank: Rank;
-  needs: string;
+  /** Missing for a rank that is given by hand. */
+  needs?: string;
 }
 
 const { rank, needs } = Astro.props;
@@ -12,7 +13,7 @@ const { rank, needs } = Astro.props;
 <li class="card">
   <RankMark rank={rank} />
   <h3>{rank.name}</h3>
-  <span>{needs}</span>
+  {needs && <span>{needs}</span>}
   <p>{rank.line}</p>
   <blockquote class="flavor">
     <p>{rank.lore.quote}</p>

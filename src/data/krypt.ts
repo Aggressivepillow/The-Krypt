@@ -205,7 +205,6 @@ export const ladder = {
   title: 'The ranks',
   text: 'The higher you climb, the less anyone can say about you.',
   first: 'With the role',
-  byHand: 'Named by the Architekt',
   how: 'How you climb',
   rules: [
     'Every role has its own ladder. A job counts toward the role you did it in, so two roles means two ranks.',
