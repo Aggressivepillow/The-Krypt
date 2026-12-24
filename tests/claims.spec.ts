@@ -49,7 +49,7 @@ test('a claim counts once the Architekt confirms it, and no longer once it is st
   await judge(architekt, 'Confirm', callout);
   expect(await jobs(ambassador)).toContain('1 job finished');
   expect(await jobs(squad)).toContain('1 job finished');
-  await expect(squad.getByRole('heading', { name: 'The hit squad' })).toBeVisible();
+  await expect(squad.getByRole('heading', { name: 'The Hit Squad' })).toBeVisible();
 
   await judge(architekt, 'Strike it', name);
   expect(await jobs(ambassador)).toContain('0 jobs finished');
