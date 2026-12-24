@@ -19,6 +19,10 @@ export const sample = {
       image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     },
   ],
+  routes: {
+    side: { offer: 'Sample side way', words: ['sample turn'], doors: [{ title: 'Side sample', say: ['Side text.'], answers: ['sideways'] }] },
+  },
+  footnote: 'sample footnote',
   rooms: { attic: { title: 'Sample room', say: ['Line one.', 'Line two.'], comment: 'room comment' } },
   robots: 'User-agent: *\nDisallow: /knox/attic/\n',
   end: { title: 'Sample end', say: ['You are through.'] },

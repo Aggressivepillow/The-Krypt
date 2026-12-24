@@ -414,6 +414,7 @@ export const vault = {
   imageAlt: 'A camera frame that looks entirely black.',
   soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
   saveSound: 'Save the recording',
+  back: 'Go back to the first way',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
