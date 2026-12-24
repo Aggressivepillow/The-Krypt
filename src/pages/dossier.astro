@@ -1,5 +1,6 @@
 ---
 import Art from '../components/Art.astro';
+import RankMark from '../components/RankMark.astro';
 import { architekt, claims, dossier, hitSquad, ladder, roles } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { claimKinds, countWaiting } from '../server/claims';
@@ -37,6 +38,7 @@ const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
       {standings !== 'unknown' && standings.map((standing) => (
         <div class="title">
           {standing.role && <p class="of">{standing.role.name}</p>}
+          <RankMark rank={standing.rank} />
           <h2>{standing.rank.name}</h2>
           <p>{standing.rank.line}</p>
           <blockquote class="flavor">

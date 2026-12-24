@@ -193,7 +193,11 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .ladder-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 28px; }
 .ladder-links a { line-height: 44px; color: var(--ash); text-underline-offset: 5px; }
 .ladder { margin-top: 56px; scroll-margin-top: 90px; }
-.ladder > h2 { font-size: clamp(32px, 4.5vw, 44px); }
+.ladder .crest { display: flex; align-items: center; gap: 20px; }
+.ladder .crest img { width: 88px; height: 88px; object-fit: cover; border-radius: 44px 44px 0 0; border: 3px solid var(--edge); border-bottom-width: 0; filter: var(--tint); }
+.ladder .crest h2 { font-size: clamp(32px, 4.5vw, 44px); }
+.mark { display: block; flex: none; fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.mark .lit { fill: var(--lilac); stroke: var(--lilac); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; margin-top: 20px; }
 .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--edge); }
 .card h2, .card h3 { font-size: 34px; line-height: 1.1; }
