@@ -496,3 +496,26 @@ test('a row on the board names the place, when the place is all the seeker gave'
   await seeker.goto('/board/');
   await expect(seeker.locator('.ledger li', { hasText: 'Only a place' })).toContainText('to Stanton, Daymar');
 });
+
+test('pressing a button twice sends the form once', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  await seeker.goto('/board/new/');
+  await seeker.getByLabel('What do you want?').fill('Once only');
+  await seeker.getByLabel('Additional info or requests').fill('Grim HEX locker');
+  let posts = 0;
+  // A slow answer leaves time for a second press.
+  await seeker.route('**/board/new/', async (route) => {
+    if (route.request().method() === 'POST') {
+      posts++;
+      await new Promise((done) => setTimeout(done, 500));
+    }
+    await route.continue();
+  });
+  await seeker.evaluate(() => {
+    const form = document.querySelector<HTMLFormElement>('form.paper')!;
+    form.requestSubmit();
+    setTimeout(() => form.requestSubmit(), 100);
+  });
+  await expect(seeker).toHaveURL(/\/board\/\d+\/$/);
+  expect(posts).toBe(1);
+});

@@ -369,6 +369,12 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
 @media (max-width: 350px) {
   header nav a { padding-inline: 4px; }
 }
+/* Windows contrast themes drop shadows and backgrounds, which alone mark these. */
+@media (forced-colors: active) {
+  .line:focus-within, .combo li[aria-selected=true], .job [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+  nav a[aria-current] { text-decoration: underline 2px; }
+  #light { background: CanvasText; }
+}
 @media (prefers-reduced-motion: reduce) {
   .opening .left, .opening .right, .opening .behind-door { animation: none; opacity: 0; }
   .opening .dark { animation-duration: .4s; }
