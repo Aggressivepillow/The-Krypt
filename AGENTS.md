@@ -23,7 +23,9 @@ An Astro site in TypeScript, no UI framework. The front page is built once; sign
 - Nothing may be sold for real money, sit behind a fee, or carry advertising. Star Citizen's terms forbid it for fansites and for in-game services. Keep the unofficial-fansite notice in the footer.
 - The theme is fiction inside the game. Build nothing that collects or trades information about real people, or that helps attack real systems.
 - Keep the Content-Security-Policy in `astro.config.mjs` strict: no inline `style` attributes, no third-party scripts. Write user input with `textContent`.
-- Store as little about visitors as possible. If that changes, change `enlist.kept` or `enlist.keptByBoard` in `krypt.ts`, which tell them what is kept.
+- Store as little about visitors as possible. If that changes, change `enlist.kept`, `enlist.keptByBoard` or `privacy` in `krypt.ts`, which tell them what is kept.
+- A new table or column that holds a member's ID or name must be handled in `src/server/forget.ts`.
+- Daily jobs go in the list in `src/pages/cron/daily.ts`; there is one scheduled run.
 - Check a role on the server for every page or action that needs one. Roles are read at sign-in and last up to a day.
 - On the board, send a page only what `show` in `board.ts` allows. Check status and member inside the same UPDATE that makes a change.
 - Log no tokens, codes, response bodies or database error messages.

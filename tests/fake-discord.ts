@@ -19,6 +19,8 @@ const people: Record<string, { user: object; roles: string[] | null; nick?: stri
 const codes = new Map<string, { who: string; challenge: string }>();
 const tokens = new Map<string, string>();
 let count = 0;
+// What the site last posted through the webhook.
+let posted = '';
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
@@ -30,6 +32,11 @@ createServer(async (req, res) => {
   const who = tokens.get((req.headers.authorization ?? '').replace('Bearer ', ''));
 
   if (url.pathname === '/ready') return json(200, { live: tokens.size });
+
+  if (url.pathname === '/api/webhooks/1/test') {
+    if (req.method === 'POST') posted = text;
+    return res.writeHead(200, { 'content-type': 'text/plain' }).end(posted);
+  }
 
   if (url.pathname === '/oauth2/authorize') {
     const q = url.searchParams;
