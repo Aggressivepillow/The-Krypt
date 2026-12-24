@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { readConfig } from '../../server/config';
 import { drawSound } from '../../server/signal';
-import { readProgress, readTrail } from '../../server/trail';
+import { doorsOf, readProgress, readTrail } from '../../server/trail';
 
 export const prerender = false;
 
@@ -9,7 +9,9 @@ export const prerender = false;
 export const GET: APIRoute = async ({ cookies }) => {
   const config = readConfig();
   const trail = config && readTrail();
-  const sound = trail?.doors[await (trail ? readProgress(config, cookies, trail) : 0)]?.sound;
+  if (!trail) return new Response(null, { status: 404 });
+  const at = await readProgress(config, cookies, trail);
+  const sound = doorsOf(trail, at)[at.route ? at.side : at.main]?.sound;
   if (!sound) return new Response(null, { status: 404 });
   return new Response(drawSound(sound), { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, no-store' } });
 };

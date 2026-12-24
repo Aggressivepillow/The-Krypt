@@ -92,6 +92,27 @@ test('a door can hide a drawing in a sound', async ({ page }) => {
   }))).toBeCloseTo(0.36, 2);
 });
 
+test('a side route can be taken and left, and ends where the doors end', async ({ page }) => {
+  await page.goto('/knox/');
+  await expect(page.locator('.footnote')).toHaveText('sample footnote');
+  await page.getByRole('button', { name: 'Sample side way' }).click();
+  await expect(title(page)).toHaveText('Side sample');
+  await expect(page.locator('.footnote')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Go back to the first way' }).click();
+  await expect(title(page)).toHaveText('First sample');
+  // Offered at the first door only, but the word works at any main door.
+  await say(page, 'uno');
+  await expect(page.getByRole('button', { name: 'Sample side way' })).toHaveCount(0);
+  await say(page, 'Sample turn!');
+  await expect(title(page)).toHaveText('Side sample');
+  // Going back keeps the place on the main way.
+  await page.getByRole('button', { name: 'Go back to the first way' }).click();
+  await expect(title(page)).toHaveText('Second sample');
+  await say(page, 'sample turn');
+  await say(page, 'sideways');
+  await expect(title(page)).toHaveText('Sample end');
+});
+
 test('doors cannot be skipped', async ({ page, request }) => {
   await page.goto('/knox/');
   await say(page, 'three');

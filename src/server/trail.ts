@@ -27,6 +27,16 @@ export interface Door {
   /** A drawing in black and white, from the top row down, with four dots in each hex digit. Its spectrogram shows it. */
   sound?: string[];
 }
+/** Another way through, with its own doors. It ends where the main doors end. */
+export interface Route {
+  /** A button with this label at the first door leads here. */
+  offer?: string;
+  /** Any of these, said at a main door, leads here. */
+  words?: string[];
+  doors: Door[];
+}
+/** Where a visitor stands: the doors opened on the main way, and on a side route if they are on one. */
+export interface Progress { main: number; route?: string; side: number }
 export interface Room { title: string; say: string[]; comment?: string }
 /** A riddle in the code of a page that is built once, such as /ranks/. */
 export interface Riddle { as: 'comment' | 'meta' | 'attribute'; text: string }
@@ -40,6 +50,9 @@ export interface Trail {
   riddles: Record<string, Riddle>;
   marks: Partial<Record<ArtKey, Mark>>;
   doors: Door[];
+  routes: Record<string, Route>;
+  /** Written on every main door, out of sight. */
+  footnote?: string;
   /** Side rooms, shown at /knox/<name>/ to anyone who finds the address. */
   rooms: Record<string, Room>;
   robots: string;
@@ -64,6 +77,21 @@ function checkPage(page: Room | undefined, where: string): void {
   check(page.comment === undefined || (isText(page.comment) && !page.comment.includes('--')), `${where}, comment`);
 }
 
+function checkDoors(doors: Door[] | undefined, prefix: string): void {
+  check(Array.isArray(doors) && doors.length > 0, `${prefix}doors`);
+  doors.forEach((door, i) => {
+    const where = `${prefix}door ${i + 1}`;
+    checkPage(door, where);
+    check(areTexts(door.answers) && door.answers.every((answer) => plain(answer) !== ''), `${where}, answers`);
+    const { header, cookie, image, sound } = door;
+    check(!header || (/^X-[\w-]+$/i.test(header.name) && /^[\x20-\x7e]+$/.test(header.value)), `${where}, header`);
+    // Kept apart from the site's own cookies, which are called krypt and krypt-attempt.
+    check(!cookie || (/^knox-[\w-]+$/.test(cookie.name) && isText(cookie.value)), `${where}, cookie`);
+    check(image === undefined || /^[A-Za-z0-9+/=]+$/.test(image), `${where}, image`);
+    check(!sound || (areTexts(sound) && sound.length <= 40 && sound.every((row) => /^[0-9a-f]{1,100}$/.test(row) && row.length === sound[0]!.length)), `${where}, sound`);
+  });
+}
+
 function parse(text: string): Trail {
   let trail: Trail;
   try {
@@ -73,19 +101,14 @@ function parse(text: string): Trail {
   }
   check(isText(trail?.season), 'season');
   check(trail.until === undefined || (/^\d{4}-\d\d-\d\d$/.test(trail.until) && !Number.isNaN(Date.parse(trail.until))), 'until');
-  check(Array.isArray(trail.doors) && trail.doors.length > 0, 'doors');
-  trail.doors.forEach((door, i) => {
-    const where = `door ${i + 1}`;
-    checkPage(door, where);
-    check(areTexts(door.answers) && door.answers.every((answer) => plain(answer) !== ''), `${where}, answers`);
-    const { header, cookie, image } = door;
-    check(!header || (/^X-[\w-]+$/i.test(header.name) && /^[\x20-\x7e]+$/.test(header.value)), `${where}, header`);
-    // Kept apart from the site's own cookies, which are called krypt and krypt-attempt.
-    check(!cookie || (/^knox-[\w-]+$/.test(cookie.name) && isText(cookie.value)), `${where}, cookie`);
-    check(image === undefined || /^[A-Za-z0-9+/=]+$/.test(image), `${where}, image`);
-    const { sound } = door;
-    check(!sound || (areTexts(sound) && sound.length <= 40 && sound.every((row) => /^[0-9a-f]{1,100}$/.test(row) && row.length === sound[0]!.length)), `${where}, sound`);
-  });
+  checkDoors(trail.doors, '');
+  trail.routes ??= {};
+  for (const [name, route] of Object.entries(trail.routes)) {
+    checkDoors(route?.doors, `route ${name}, `);
+    check(route.offer === undefined || isText(route.offer), `route ${name}, offer`);
+    check(route.words === undefined || (areTexts(route.words) && route.words.every((word) => plain(word) !== '')), `route ${name}, words`);
+  }
+  check(trail.footnote === undefined || isText(trail.footnote), 'footnote');
   trail.riddles ??= {};
   for (const [path, riddle] of Object.entries(trail.riddles)) {
     check(/^\/([\w-]+\/)*$/.test(path) && isText(riddle.text) && !riddle.text.includes('--')
@@ -124,27 +147,40 @@ export function markedArt(name: ArtKey): string | undefined {
   return mark && `/marked/${name}-${createHash('sha256').update(JSON.stringify(mark)).digest('hex').slice(0, 8)}.webp`;
 }
 
-export const opens = (door: Door, guess: string): boolean =>
-  door.answers.some((answer) => plain(answer) === plain(guess));
+const matches = (answers: string[], guess: string): boolean => answers.some((answer) => plain(answer) === plain(guess));
 
-/** How many doors this visitor has opened. The cookie is signed, so it cannot be made up. */
-export async function readProgress(config: Config, cookies: AstroCookies, trail: Trail): Promise<number> {
+export const opens = (door: Door, guess: string): boolean => matches(door.answers, guess);
+
+/** The side route that a word leads to, if it leads anywhere. */
+export const turnsTo = (trail: Trail, guess: string): string | undefined =>
+  Object.keys(trail.routes).find((name) => matches(trail.routes[name]!.words ?? [], guess));
+
+export const doorsOf = (trail: Trail, { route }: Progress): Door[] => (route ? trail.routes[route]!.doors : trail.doors);
+
+const START: Progress = { main: 0, side: 0 };
+const within = (value: unknown, doors: Door[]) => (Number.isInteger(value) ? Math.min(doors.length, Math.max(0, value as number)) : 0);
+
+/** Where this visitor stands. The cookie is signed, so it cannot be made up. */
+export async function readProgress(config: Config, cookies: AstroCookies, trail: Trail): Promise<Progress> {
   const token = cookies.get(cookieName(config, 'krypt-trail'))?.value;
-  if (!token) return 0;
+  if (!token) return START;
   try {
     const { payload } = await jwtVerify(token, config.sessionSecret, {
       algorithms: ['HS256'], issuer: ISSUER, requiredClaims: ['exp'],
     });
-    const { opened, season } = payload;
-    if (season !== trail.season) return 0;
-    return Number.isInteger(opened) ? Math.min(trail.doors.length, Math.max(0, opened as number)) : 0;
+    const { opened, season, route, side } = payload;
+    if (season !== trail.season) return START;
+    const main = within(opened, trail.doors);
+    return typeof route === 'string' && Object.hasOwn(trail.routes, route)
+      ? { main, route, side: within(side, trail.routes[route]!.doors) }
+      : { main, side: 0 };
   } catch {
-    return 0;
+    return START;
   }
 }
 
-export async function saveProgress(config: Config, cookies: AstroCookies, trail: Trail, opened: number): Promise<void> {
-  const token = await new SignJWT({ opened, season: trail.season })
+export async function saveProgress(config: Config, cookies: AstroCookies, trail: Trail, { main, route, side }: Progress): Promise<void> {
+  const token = await new SignJWT({ opened: main, season: trail.season, route, side })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(ISSUER)
     .setExpirationTime(`${PROGRESS_SECONDS}s`)

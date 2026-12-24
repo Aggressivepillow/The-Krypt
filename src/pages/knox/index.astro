@@ -4,23 +4,35 @@ import Gate from '../../components/Gate.astro';
 import { vault } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { readConfig } from '../../server/config';
-import { opens, readProgress, readTrail, saveProgress } from '../../server/trail';
+import { doorsOf, opens, readProgress, readTrail, saveProgress, turnsTo } from '../../server/trail';
 
 export const prerender = false;
 
 const config = readConfig();
 const trail = config && readTrail();
-const opened = trail ? await readProgress(config, Astro.cookies, trail) : 0;
-const door = trail?.doors[opened];
+const at = trail ? await readProgress(config, Astro.cookies, trail) : { main: 0, side: 0 };
+const doors = trail ? doorsOf(trail, at) : [];
+const opened = at.route ? at.side : at.main;
+const door = doors[opened];
 
 if (Astro.request.method === 'POST') {
-  if (config && door) {
+  if (config && trail && door) {
     const form = await Astro.request.formData().catch(() => null);
+    const take = form?.get('take');
+    if (typeof take === 'string') {
+      // A side route is offered at the first door only. The way back is always open.
+      const offered = !at.route && at.main === 0 && Object.hasOwn(trail.routes, take) && trail.routes[take]!.offer;
+      if (offered) await saveProgress(config, Astro.cookies, trail, { main: 0, route: take, side: 0 });
+      else if (at.route && take === '') await saveProgress(config, Astro.cookies, trail, { main: at.main, side: 0 });
+      return Astro.redirect('/knox/', 303);
+    }
     const guess = String(form?.get('word') ?? '').slice(0, 200);
     // The number stops a form left open in another tab from being tried on the wrong door.
     if (form?.get('door') === String(opened + 1)) {
-      if (!opens(door, guess)) return Astro.redirect('/knox/?wrong', 303);
-      await saveProgress(config, Astro.cookies, trail!, opened + 1);
+      const turn = at.route ? undefined : turnsTo(trail, guess);
+      if (turn) await saveProgress(config, Astro.cookies, trail, { main: at.main, route: turn, side: 0 });
+      else if (!opens(door, guess)) return Astro.redirect('/knox/?wrong', 303);
+      else await saveProgress(config, Astro.cookies, trail, at.route ? { ...at, side: opened + 1 } : { ...at, main: opened + 1 });
     }
   }
   return Astro.redirect('/knox/', 303);
@@ -37,7 +49,8 @@ const wrong = Astro.url.searchParams.has('wrong');
 const until = trail?.until && Date.parse(trail.until) > Date.now()
   ? new Date(trail.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   : undefined;
-const behind = trail?.doors.slice(0, opened) ?? [];
+const behind = doors.slice(0, opened);
+const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).filter(([, route]) => route.offer) : [];
 ---
 <Page title="Knox | The Krypt" description="The vault beneath the vault.">
   <section class="room knox">
@@ -46,7 +59,7 @@ const behind = trail?.doors.slice(0, opened) ?? [];
       {!trail && <><h1>{vault.title}</h1><p>{vault.closed}</p></>}
       {trail && door && (
         <>
-          <p class="count">Door {opened + 1} of {trail.doors.length}</p>
+          <p class="count">Door {opened + 1} of {doors.length}</p>
           <h1>{door.title}</h1>
           {door.comment && <Fragment set:html={`<!-- ${door.comment} -->`} />}
           {door.say.map((line) => <p>{line}</p>)}
@@ -63,6 +76,17 @@ const behind = trail?.doors.slice(0, opened) ?? [];
             </div>
           </form>
           {door.hint && <details><summary>{vault.hint}</summary><p>{door.hint}</p></details>}
+          {offers.map(([name, route]) => (
+            <form method="post" action="/knox/" class="way">
+              <button type="submit" name="take" value={name}>{route.offer}</button>
+            </form>
+          ))}
+          {at.route && (
+            <form method="post" action="/knox/" class="way">
+              <button type="submit" name="take" value="">{vault.back}</button>
+            </form>
+          )}
+          {!at.route && trail.footnote && <p class="footnote" aria-hidden="true">{trail.footnote}</p>}
         </>
       )}
       {trail && !door && (
