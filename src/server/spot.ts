@@ -1,7 +1,8 @@
 import { board } from '../data/krypt';
 
 /**
- * An exact spot in the Verse, always optional. On the ground it is a latitude and longitude.
+ * A spot in the Verse, always optional. On the ground it is a planet or moon from the list,
+ * with or without a latitude and longitude.
  * In space it is the line that the game's /showlocation copies: metres in the star system's
  * own frame. Planets turn, so that line goes stale on the ground.
  *
@@ -9,7 +10,13 @@ import { board } from '../data/krypt';
  */
 
 export const spotFields = ['system', 'body', 'latitude', 'longitude', 'showlocation'] as const;
-export const MAX_BODY = 40;
+
+/** The star system of every planet and moon on the list. */
+const systemOf = new Map(
+  Object.entries(board.spot.bodies).flatMap(([system, planets]) =>
+    Object.entries(planets).flatMap(([planet, moons]) => [planet, ...moons].map((body) => [body, system] as const)),
+  ),
+);
 
 const NUMBER = String.raw`([+-]?\d{1,14}(?:\.\d{1,12})?)`;
 const SHOWN = new RegExp(String.raw`^(?:Coordinates:\s*)?x:\s*${NUMBER}[\s,]+y:\s*${NUMBER}[\s,]+z:\s*${NUMBER}$`, 'i');
@@ -29,16 +36,19 @@ function readDegrees(text: string, max: number, [plus, minus]: string): string |
 export function readSpot(read: (name: string) => string): string | null {
   const [system, body, latitude, longitude, shown] = spotFields.map(read) as [string, string, string, string, string];
   if (!system && !body && !latitude && !longitude && !shown) return '';
-  if (!board.spot.systems.includes(system)) return null;
   if (shown) {
-    const match = !latitude && !longitude && !body && SHOWN.exec(shown);
+    const match = board.spot.systems.includes(system) && !latitude && !longitude && !body && SHOWN.exec(shown);
     if (!match) return null;
     // A metre is close enough to find a koffer.
     const [x, y, z] = match.slice(1).map((n) => Math.round(Number(n)) || 0);
     return `${system}, x:${x} y:${y} z:${z}`;
   }
+  // The body says which system it is in, so none need be chosen.
+  const home = systemOf.get(body);
+  if (!home || (system && system !== home)) return null;
+  if (!latitude && !longitude) return `${home}, ${body}`;
   const north = readDegrees(latitude, 90, 'NS');
   const east = readDegrees(longitude, 180, 'EW');
-  if (!body || body.length > MAX_BODY || !north || !east) return null;
-  return `${system}, ${body}, ${north}, ${east}`;
+  if (!north || !east) return null;
+  return `${home}, ${body}, ${north}, ${east}`;
 }

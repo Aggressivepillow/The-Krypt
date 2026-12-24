@@ -1,29 +1,39 @@
 ---
 import { board } from '../data/krypt';
-import { MAX_BODY, spotFields } from '../server/spot';
 
 interface Props { typed: (name: string) => string }
 const { typed } = Astro.props;
 const words = board.spot;
 const system = typed('system');
+const body = typed('body');
 ---
-<details class="spot" open={spotFields.some((name) => typed(name))}>
+<div class="bodies">
+  <div class="search" hidden>
+    <label for="body-search">{words.search}</label>
+    <input id="body-search" type="search" autocomplete="off" />
+    <p role="status" data-one={words.found(1)} data-none={words.found(0)} data-many={words.found(2)}></p>
+  </div>
+  <div>
+    <label for="body">{words.body}</label>
+    <select id="body" name="body" aria-describedby="body-hint">
+      <option value="">{words.none}</option>
+      {Object.entries(words.bodies).map(([name, planets]) => (
+        <optgroup label={name}>
+          {Object.entries(planets).flatMap(([planet, moons]) => [
+            <option value={planet} selected={planet === body}>{planet}</option>,
+            ...moons.map((moon) => <option value={moon} selected={moon === body}>{`${moon}, ${words.moonOf} ${planet}`}</option>),
+          ])}
+        </optgroup>
+      ))}
+    </select>
+    <p id="body-hint">{words.text}</p>
+  </div>
+</div>
+<details class="spot" open={['latitude', 'longitude', 'showlocation', 'system'].some((name) => typed(name))}>
   <summary>{words.title}</summary>
   <div class="paper">
-    <p>{words.text}</p>
-    <div>
-      <label for="system">{words.system}</label>
-      <select id="system" name="system">
-        <option value="">{words.none}</option>
-        {words.systems.map((name) => <option selected={name === system}>{name}</option>)}
-      </select>
-    </div>
     <fieldset>
       <legend>{words.ground}</legend>
-      <div>
-        <label for="body">{words.body}</label>
-        <input id="body" name="body" value={typed('body')} maxlength={MAX_BODY} autocomplete="off" />
-      </div>
       <div class="pair">
         <div>
           <label for="latitude">{words.latitude}</label>
@@ -39,6 +49,13 @@ const system = typed('system');
     <fieldset>
       <legend>{words.space}</legend>
       <div>
+        <label for="system">{words.system}</label>
+        <select id="system" name="system">
+          <option value="">{words.none}</option>
+          {words.systems.map((name) => <option selected={name === system}>{name}</option>)}
+        </select>
+      </div>
+      <div>
         <label for="showlocation">{words.showlocation}</label>
         <input id="showlocation" name="showlocation" value={typed('showlocation')} maxlength="120" autocomplete="off" aria-describedby="showlocation-hint" />
         <p id="showlocation-hint">{words.showlocationHint}</p>
@@ -46,3 +63,40 @@ const system = typed('system');
     </fieldset>
   </div>
 </details>
+
+<script>
+  // A search box over the list of planets and moons. Without JavaScript the list stands alone.
+  for (const root of document.querySelectorAll('.bodies')) {
+    const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
+    const list = root.querySelector('select')!;
+    const status = search.parentElement!.querySelector<HTMLElement>('[role=status]')!;
+    const [blank, ...groups] = [...list.children] as [HTMLOptionElement, ...HTMLOptGroupElement[]];
+    const all = groups.map((group) => [group, [...group.querySelectorAll('option')]] as const);
+
+    const narrow = () => {
+      const wanted = search.value.trim().toLowerCase();
+      const chosen = list.value;
+      const matches: string[] = [];
+      // The list is rebuilt, since some phones show options that are only marked hidden.
+      const shown = all.flatMap(([group, options]) => {
+        const kept = options.filter((option) => {
+          const match = `${option.text} ${group.label}`.toLowerCase().includes(wanted);
+          if (match) matches.push(option.value);
+          return match || option.value === chosen;
+        });
+        group.replaceChildren(...kept);
+        return kept.length ? [group] : [];
+      });
+      list.replaceChildren(blank, ...shown);
+      list.value = wanted && matches.length === 1 ? matches[0]! : chosen;
+      const { one, none, many } = status.dataset;
+      status.textContent = !wanted ? '' : matches.length === 0 ? none! : matches.length === 1 ? one! : many!.replace('2', String(matches.length));
+    };
+
+    search.addEventListener('input', narrow);
+    // Enter in the search box must not post the form.
+    search.addEventListener('keydown', (event) => event.key === 'Enter' && event.preventDefault());
+    search.parentElement!.hidden = false;
+    if (search.value) narrow();
+  }
+</script>
