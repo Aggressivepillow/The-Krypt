@@ -26,7 +26,8 @@ const address = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astr
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#000000" />
+    {/* The accent lilac. Discord draws it beside a link preview, and some phones tint the browser bar with it. */}
+    <meta name="theme-color" content="#c3a6ff" />
     {address && <link rel="canonical" href={address} />}
     {address && <meta property="og:url" content={address} />}
     <meta property="og:site_name" content="The Krypt" />
