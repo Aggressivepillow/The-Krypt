@@ -1,6 +1,7 @@
 # Handoff
 
 - **Objective:** on 2026-12-24 the owner approved five improvements: checks on every pull request, stuck jobs moving on, a ledger download, a price guide and a plan for a monthly hunt night. Built on `claude/project-thread-f0yp62`, not live until merged. A whole job on the live board waits until the owner has time.
+- **Phone fixes:** on 2026-12-24, on `claude/project-thread-46vv20` and not live until merged: a wrong answer in the vault now scrolls to the reason, and wrapped lines in a side room are set in.
 - **Pictures:** the squad leader, combat medic (holding the game's ParaMed med gun) and weapons specialist (the game's Arrowhead rifle) were approved on 2026-12-23. The med gun and rifle are Cloud Imperium's own, used knowing they may not be cleared for fansites, so replace them if Cloud Imperium asks. A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
