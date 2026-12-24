@@ -123,7 +123,7 @@ export interface Rank {
 
 /** Finished jobs needed for each step. Recruits and callouts come up less often than jobs on the board. */
 const often = [0, 3, 15, 25, 75, 200];
-const seldom = [0, 1, 5, 6, 20, 50];
+const seldom = [0, 1, 5, 10, 20, 50];
 
 const climb = (needs: number[], steps: [name: string, line: string, quote: string, by: string][]): Rank[] =>
   steps.map(([name, line, quote, by], step) => ({ id: name.toLowerCase(), name, jobs: needs[step]!, line, lore: { quote, by } }));
