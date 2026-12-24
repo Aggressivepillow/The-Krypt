@@ -106,16 +106,15 @@ test('an exact spot is told only to those on the job, and erased with it', async
   await seeker.goto('/board/new/');
   await seeker.getByLabel('What do you want?').fill('Exact spot');
   await seeker.getByLabel('Where should the koffer go?').fill('A wreck');
-  await seeker.getByText('Add coordinates').click();
-  await seeker.getByLabel('Star system').selectOption('Stanton');
-  await seeker.getByLabel('Planet or moon').fill('Daymar');
+  await seeker.getByLabel('Planet or moon').selectOption('Daymar');
+  await seeker.getByText('Add exact coordinates').click();
   await seeker.getByLabel('Latitude').fill('-12.3456');
   await seeker.getByLabel('Longitude').fill('190');
   await press(seeker, 'Post it');
   // A mistake keeps what was typed, and leaves the fields open.
   await expect(seeker.getByRole('alert')).toContainText('cannot be read');
   await expect(seeker.getByLabel('Latitude')).toHaveValue('-12.3456');
-  await expect(seeker.getByLabel('Star system')).toHaveValue('Stanton');
+  await expect(seeker.getByLabel('Planet or moon')).toHaveValue('Daymar');
   await seeker.getByLabel('Longitude').fill('45,5 w');
   await press(seeker, 'Post it');
   await expect(seeker).toHaveURL(/\/board\/\d+\/$/);
@@ -139,7 +138,7 @@ test('an exact spot is told only to those on the job, and erased with it', async
   for (const hidden of ['Daymar', 'Sealed until']) expect(hunt).not.toContain(hidden);
   await press(harvester, 'Take the hunt');
   await harvester.getByLabel('Where does it lie?').fill('Adrift');
-  await harvester.getByText('Add coordinates').click();
+  await harvester.getByText('Add exact coordinates').click();
   await harvester.getByLabel('Star system').selectOption('Pyro');
   await harvester.getByLabel('Your /showlocation line').fill('Coordinates: x:-43498588585.727356 y:-18397314648.922775 z:33676.674324');
   await press(harvester, 'I found it');
@@ -179,9 +178,11 @@ test('coordinates are checked on the server', async ({ browser }) => {
     await page.context().close();
     return answer.status();
   };
-  for (const form of [ground, space, { ...ground, latitude: '90', longitude: '180° E' }]) expect(await send(form)).toBe(303);
+  for (const form of [ground, space, { ...ground, latitude: '90', longitude: '180° E' }, { body: 'Pyro IV' }, { ...ground, system: '' }]) {
+    expect(await send(form as Record<string, string>), JSON.stringify(form)).toBe(303);
+  }
   for (const form of [
-    { system: 'Nyx' }, { ...ground, system: '' }, { ...ground, system: 'Earth' }, { ...ground, body: '' }, { ...ground, body: 'x'.repeat(41) },
+    { system: 'Nyx' }, { ...ground, system: 'Earth' }, { ...ground, system: 'Stanton' }, { ...ground, body: '' }, { ...ground, body: 'Nyx II' }, { body: 'Earth' },
     { ...ground, latitude: '90.1' }, { ...ground, latitude: '-1 S' }, { ...ground, latitude: '1 E' }, { ...ground, longitude: '' },
     { ...ground, ...space }, { ...space, showlocation: 'x:1 y:2' }, { ...space, showlocation: 'x:1e9 y:2 z:3' }, { ...space, showlocation: '<b>x:1 y:2 z:3</b>' },
   ]) expect(await send(form as Record<string, string>), JSON.stringify(form)).toBe(400);
@@ -397,13 +398,46 @@ test('the board works without JavaScript and fits a narrow screen', async ({ bro
   await seeker.setViewportSize({ width: 360, height: 700 });
   const url = await ask(seeker, 'W'.repeat(80));
   await seeker.goto('/board/new/');
-  await seeker.getByText('Add coordinates').click();
+  // Its one script, the search over planets and moons, runs under the site's content policy.
+  await seeker.getByLabel('Search planets and moons').fill('yel');
+  await expect(seeker.getByLabel('Planet or moon')).toHaveValue('Yela');
+  await seeker.getByText('Add exact coordinates').click();
   expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   for (const path of ['/board/', '/board/new/', url]) {
     await seeker.goto(path);
     expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-    // The board has no script of its own.
-    expect(await seeker.locator('script[src]').count()).toBe(0);
   }
   expect(problems).toEqual([]);
+});
+
+test('planets and moons can be searched, and picked without JavaScript', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  await seeker.goto('/board/new/');
+  const [search, list] = [seeker.getByLabel('Search planets and moons'), seeker.getByLabel('Planet or moon')];
+  await expect(list.locator('option')).toHaveCount(31);
+
+  await search.fill('crusader');
+  await expect(list.locator('option')).toHaveText(['Choose one', 'Crusader', 'Cellin, moon of Crusader', 'Daymar, moon of Crusader', 'Yela, moon of Crusader']);
+  await list.selectOption('Cellin');
+  // A new search does not throw away what was chosen.
+  await search.fill('pyro i');
+  await expect(list).toHaveValue('Cellin');
+  await search.fill('zzz');
+  await expect(seeker.getByRole('status')).toHaveText('None found.');
+  await expect(list).toHaveValue('Cellin');
+  await search.fill('');
+  await expect(list.locator('option')).toHaveCount(31);
+  await search.press('Enter');
+  await expect(seeker).toHaveURL(/\/board\/new\/$/);
+
+  const state = await seeker.context().storageState();
+  const context = await browser.newContext({ javaScriptEnabled: false, storageState: state, reducedMotion: 'reduce' });
+  const plain = await context.newPage();
+  await plain.goto(`${SITE}/board/new/`);
+  await expect(plain.getByLabel('Search planets and moons')).toBeHidden();
+  await plain.getByLabel('What do you want?').fill('No script');
+  await plain.getByLabel('Where should the koffer go?').fill('A ridge');
+  await plain.getByLabel('Planet or moon').selectOption('Pyro IV');
+  await press(plain, 'Post it');
+  await expect(plain.locator('dl')).toContainText('Pyro, Pyro IV');
 });

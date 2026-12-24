@@ -281,6 +281,7 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .ledger summary { min-height: 44px; line-height: 44px; color: var(--ash); cursor: pointer; }
 .ledger summary:hover { color: var(--bone); }
 .acts details .paper { padding: 8px 0 16px; }
+.bodies { display: grid; gap: 16px; }
 .spot { border-left: 1px solid var(--line); padding-left: 18px; }
 .spot > .paper { padding: 4px 0 8px; }
 .spot fieldset { gap: 16px; }
