@@ -191,3 +191,9 @@ test('the terminal keeps its quick commands on one line on an upright tablet', a
   const tops = await page.locator('.quick button').evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
+
+test('the command buttons show on the first screen of a tall phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#main');
+  await expect(page.locator('.quick button').first()).toBeInViewport({ ratio: 1 });
+});

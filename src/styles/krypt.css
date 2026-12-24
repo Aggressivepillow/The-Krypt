@@ -347,6 +347,8 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .hero::after { display: none; }
   .hall { position: static; height: 290px; object-position: center 74%; }
   .pitch { width: auto; padding: 26px var(--gutter) 0; }
+  /* Short enough that the command buttons show on the first screen of a tall phone. */
+  #output { height: 140px; }
   .koffers ul, dl { grid-template-columns: minmax(0, 1fr); }
   .job ol { grid-template-columns: minmax(0, 1fr); gap: 20px; border-top: 0; border-left: 3px solid; }
   .job li { padding: 0 0 0 26px; }
