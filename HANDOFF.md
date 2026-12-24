@@ -1,6 +1,7 @@
 # Handoff
 
-- **Objective:** on the night of 2026-12-24 the owner asked for as many improvements as possible while they slept, published as needed. Work branch `claude/project-thread-4s7ice`.
+- **Objective:** the owner approved making Discord the place for daily use, with the website as the way in (2026-12-24). Built on branch `claude/project-thread-lm5rwb`; it needs the owner's Discord and Vercel settings before it works (README, "The Krypt inside Discord"). The web board stays: ask the owner about retiring it only after Discord works fully and they have seen how players use it.
+- **Discord side:** `/board`, `/request`, `/leave`, `/claim`, `/claims`, `/rank`, `/panel`, buttons and forms, on the same database and rules as the web pages. Web changes send the same notices. Tested against the stand-in only, never against the real Discord.
 - **Pictures:** the squad leader, combat medic (holding the game's ParaMed med gun) and weapons specialist (the game's Arrowhead rifle) were approved on 2026-12-23. The med gun and rifle are Cloud Imperium's own, used knowing they may not be cleared for fansites, so replace them if Cloud Imperium asks. A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.

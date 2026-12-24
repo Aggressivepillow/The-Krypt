@@ -58,3 +58,20 @@ export function readConfig(): Config | null {
     server: serverId ? { id: serverId, roles: roleText ? readRoles(roleText) : new Map() } : undefined,
   };
 }
+
+export interface BotConfig extends Config {
+  server: NonNullable<Config['server']>;
+  publicKey: string;
+  botToken: string;
+}
+
+/** Returns null while the Discord side is not set up. It needs sign-in's settings and a server. */
+export function readBotConfig(): BotConfig | null {
+  const publicKey = getSecret('DISCORD_PUBLIC_KEY');
+  const botToken = getSecret('DISCORD_BOT_TOKEN');
+  if (!publicKey || !botToken) return null;
+  const config = readConfig();
+  if (!config?.server) return null;
+  if (!/^[0-9a-f]{64}$/i.test(publicKey)) throw new Error('DISCORD_PUBLIC_KEY is not a public key');
+  return { ...config, server: config.server, publicKey, botToken };
+}

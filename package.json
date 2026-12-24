@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node tools/register-commands.ts",
     "preview": "astro preview",
     "check": "astro check",
     "db": "node tests/local-db.ts",

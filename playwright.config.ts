@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { BOT_TOKEN, PUBLIC_KEY } from './tests/bot-keys';
 import { NEXT_TRAIL, TRAIL } from './tests/sample-trail';
 
 // Made-up values for the stand-in in tests/fake-discord.ts. None of them is a real credential.
@@ -8,7 +9,9 @@ const signIn = {
   DISCORD_CLIENT_SECRET: 'test-client-secret',
   SESSION_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
   DISCORD_SERVER_ID: '50005',
-  DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003',
+  DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003, harvester:90004, ambassador:90005',
+  DISCORD_PUBLIC_KEY: PUBLIC_KEY,
+  DISCORD_BOT_TOKEN: BOT_TOKEN,
   DISCORD_URL: 'http://localhost:4330',
   TRAIL,
   DISCORD_INVITE: 'https://discord.gg/not-a-real-invite',

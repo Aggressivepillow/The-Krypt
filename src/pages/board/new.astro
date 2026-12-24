@@ -3,6 +3,7 @@ import SpotFields from '../../components/SpotFields.astro';
 import { board, koffers } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { limits, post, type Problem } from '../../server/board';
+import { announce } from '../../server/bot/announce';
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
 import { enlistFor, readSession } from '../../server/session';
@@ -20,6 +21,7 @@ if (Astro.request.method === 'POST') {
   form = await Astro.request.formData().catch(() => form);
   try {
     const result = await post(visitor, form);
+    if ('id' in result) announce(visitor, result.id, 'post');
     if ('id' in result) return Astro.redirect(`/board/${result.id}/`, 303);
     problem = result.problem;
     Astro.response.status = 400;

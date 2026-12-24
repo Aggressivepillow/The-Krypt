@@ -56,3 +56,14 @@ For the live site, `DATABASE_URL` must be in the Vercel project for Production, 
 ## Change the wording
 
 Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.
+
+## The Krypt inside Discord
+
+The board, claims and ranks also work inside the Discord server. Discord sends each click to `/discord/interactions` on this site, so no bot has to stay running. It needs sign-in, `DISCORD_SERVER_ID`, `DISCORD_ROLES` and the database, all set up as above.
+
+1. In the [developer portal](https://discord.com/developers/applications), open the site's application. Copy the **Public Key** (General Information) into `DISCORD_PUBLIC_KEY`, and make a token on the **Bot** page for `DISCORD_BOT_TOKEN`. Keep the token secret.
+2. Add the bot to the server with `https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=134144`. It may view channels, send messages and ping a role.
+3. In the server, give the bot the Broker role, so that it can post in `#brokers-table` and `#jobs`. New work is announced there.
+4. Deploy. A live build on Vercel then sends Discord the list of commands.
+5. In the developer portal, set **Interactions Endpoint URL** to `<SITE_URL>/discord/interactions`.
+6. In `#seekers-hall`, type `/panel` once to put the buttons there.

@@ -2,6 +2,7 @@
 import { board, claims } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { isArchitekt } from '../server/board';
+import { announceClaim } from '../server/bot/announce';
 import { act, claimKinds, MAX_LENGTH, readAll, readMine, type Claim, type Problem } from '../server/claims';
 import { readConfig } from '../server/config';
 import { boardIsOpen, logFault } from '../server/db';
@@ -27,6 +28,7 @@ else try {
   if (Astro.request.method === 'POST') {
     form = await Astro.request.formData().catch(() => form);
     problem = await act(visitor, form);
+    if (!problem && claimKinds(visitor).some((kind) => kind === form.get('do'))) announceClaim();
     if (!problem) return Astro.redirect('/claims/', 303);
     Astro.response.status = problem === 'late' || problem === 'twice' ? 409 : 400;
   }

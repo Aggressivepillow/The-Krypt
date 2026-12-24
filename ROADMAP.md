@@ -26,7 +26,7 @@ The puzzle trail to the Discord invite, claims, the terminal toys and the pictur
 
 ## Later
 
-6. **Discord.** Server structure, admins and helpers, a bot that mirrors requests.
+6. **Discord.** The server is built. The board, claims and ranks work inside it (waiting for the owner's settings). Later, once seen in use: whether to retire the web board.
 8. **YouTube intro.** Unsettling, open to interpretation: Morse and binary messages, warped voices, role names flashing past. Commercial songs named on the whiteboard need a license.
 
 ## Open questions from the whiteboard

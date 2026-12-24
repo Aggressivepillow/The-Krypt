@@ -41,6 +41,20 @@ async function readJson(response: Response, what: string): Promise<Record<string
 
 export interface Visitor { id: string; name: string; roles: string[] }
 
+/** A member as the Krypt knows them, from what Discord says about the account and its place in the server. */
+export function visitorFrom(config: Config, user: Record<string, unknown>, member?: Record<string, unknown>): Visitor {
+  // A nickname in the server wins, so that members can go by their Star Citizen name here.
+  const name = member?.nick || user.global_name || user.username;
+  if (typeof name !== 'string') throw new Error('Discord sent no user name');
+  if (typeof user.id !== 'string') throw new Error('Discord sent no user ID');
+  const held = Array.isArray(member?.roles) ? member.roles : [];
+  const roles = [...new Set(held.flatMap((id) => config.server?.roles.get(String(id)) ?? []))];
+  // A name of invisible characters would leave a gap where the board says who someone is.
+  // Cut by character, so that an emoji at the end is not left in halves.
+  const shown = [...cleanText(name).replace(/\s+/g, ' ')].slice(0, 64).join('') || String(user.username);
+  return { id: user.id, name: shown, roles };
+}
+
 export async function identify(config: Config, code: string, verifier: string): Promise<Visitor> {
   const token = (await readJson(
     await post(config, '/api/oauth2/token', {
@@ -56,27 +70,17 @@ export async function identify(config: Config, code: string, verifier: string): 
   try {
     const headers = { authorization: `Bearer ${token}` };
     const user = await readJson(await call(config, '/api/v10/users/@me', { headers }), 'user');
-    let name = user.global_name || user.username;
 
-    let roles: string[] = [];
+    let member: Record<string, unknown> | undefined;
     if (config.server) {
       const response = await call(config, `/api/v10/users/@me/guilds/${config.server.id}/member`, { headers });
       // 404 means that the visitor is not in the server, which is allowed.
       if (response.status !== 404) {
-        const member = await readJson(response, 'member');
-        // A nickname in the server wins, so that members can go by their Star Citizen name here.
-        name = member.nick || name;
-        const held = member.roles;
-        if (!Array.isArray(held)) throw new Error('Discord sent no role list');
-        roles = [...new Set(held.flatMap((id) => config.server!.roles.get(String(id)) ?? []))];
+        member = await readJson(response, 'member');
+        if (!Array.isArray(member.roles)) throw new Error('Discord sent no role list');
       }
     }
-    if (typeof name !== 'string') throw new Error('Discord sent no user name');
-    if (typeof user.id !== 'string') throw new Error('Discord sent no user ID');
-    // A name of invisible characters would leave a gap where the board says who someone is.
-    // Cut by character, so that an emoji at the end is not left in halves.
-    const shown = [...cleanText(name).replace(/\s+/g, ' ')].slice(0, 64).join('') || String(user.username);
-    return { id: user.id, name: shown, roles };
+    return visitorFrom(config, user, member);
   } finally {
     // The token has done its job. Sign-in still counts if Discord fails to revoke it.
     await post(config, '/api/oauth2/token/revoke', { token, token_type_hint: 'access_token' })

@@ -177,6 +177,15 @@ export async function readBoard(visitor: Visitor) {
 
 export const readId = (text: string | undefined) => (/^[1-9]\d{0,8}$/.test(text ?? '') ? Number(text) : null);
 
+/** Who is on a request and where it stands. For notices only: nothing here is shown as it is. */
+export async function readRow(id: number) {
+  const [row] = await query<Pick<Row, 'status' | 'seeker_id' | 'broker_id' | 'harvester_id' | 'runner_id'>>(
+    'SELECT status, seeker_id, broker_id, harvester_id, runner_id FROM requests WHERE id = $1',
+    [id],
+  );
+  return row;
+}
+
 /** Null both when there is no such request and when it is not this member's to see. */
 export async function readRequest(visitor: Visitor, idText: string | undefined): Promise<Shown | null> {
   const id = readId(idText);
