@@ -3,6 +3,8 @@ import '@fontsource/pirata-one/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/krypt.css';
+import titleFont from '@fontsource/pirata-one/files/pirata-one-latin-400-normal.woff2?url';
+import textFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import Keeper from '../components/Keeper.astro';
 import { look } from '../data/art';
 import { menu, skipLink } from '../data/krypt';
@@ -14,6 +16,8 @@ const { title, description } = Astro.props;
 const here = (href: string) => (!href.includes('#') && Astro.url.pathname.startsWith(href) ? 'page' : undefined);
 const riddle = Astro.isPrerendered ? readTrail()?.riddles[Astro.url.pathname] : undefined;
 const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
+// The one address of this page, for search engines and link previews. A missing page has none.
+const address = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="en" data-look={look}>
@@ -23,6 +27,10 @@ const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#000000" />
+    {address && <link rel="canonical" href={address} />}
+    {address && <meta property="og:url" content={address} />}
+    <meta property="og:site_name" content="The Krypt" />
+    {[titleFont, textFont].map((font) => <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

@@ -169,6 +169,22 @@ test('every picture loads, and a shared link has a preview', async ({ page, requ
   expect((await request.get(preview.pathname)).headers()['content-type']).toBe('image/jpeg');
 });
 
+test('a page names its own address, and its two main typefaces are asked for early', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (request) => { if (request.resourceType() === 'font') fetched.push(new URL(request.url()).pathname); });
+  await page.goto('/ranks/');
+  const address = 'https://enter-the-krypt.vercel.app/ranks/';
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', address);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', address);
+  await page.evaluate(() => document.fonts.ready);
+  const early = await page.locator('link[rel=preload][as=font]').evaluateAll((links) => links.map((l) => l.getAttribute('href')!));
+  expect(early).toHaveLength(2);
+  // Each is downloaded once: a preload the stylesheet does not match would be a second copy.
+  for (const font of early) expect(fetched.filter((path) => path === font)).toHaveLength(1);
+  await page.goto('/no-such-page');
+  await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+});
+
 test('the terminal keeps its quick commands on one line on an upright tablet', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto('/#main');
