@@ -104,6 +104,12 @@ const SCHEMA = `
     PRIMARY KEY (job, what)
   );
   ALTER TABLE notices ENABLE ROW LEVEL SECURITY;
+  -- Members who asked for their new ranks to be called out, and the highest already seen.
+  CREATE TABLE IF NOT EXISTS shoutouts (
+    member_id text PRIMARY KEY,
+    seen jsonb NOT NULL
+  );
+  ALTER TABLE shoutouts ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;

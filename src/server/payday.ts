@@ -14,3 +14,12 @@ export function nextPayday(now = new Date()): Date {
   }
   throw new Error('No Friday was found');
 }
+
+/** The monthly night: the Saturday closest to the 15th, at 7 in the evening, US Eastern. Month from 0. */
+export function monthlyNight(year: number, month: number): Date {
+  const fifteenth = new Date(Date.UTC(year, month, 15)).getUTCDay();
+  const day = 15 + ((6 - fifteenth + 3) % 7) - 3;
+  // 7 pm Eastern is 23:00 that day or 00:00 the next in UTC, depending on the season.
+  const late = new Date(Date.UTC(year, month, day, 23));
+  return read(late).hour === '19' ? late : new Date(Date.UTC(year, month, day, 24));
+}

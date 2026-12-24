@@ -589,8 +589,8 @@ export const extras = {
 /** What the Krypt says inside Discord. Requests, claims and ranks use the wording above as well. */
 export const discord = {
   panel: 'Bring what you want found, or take up work. Only you see what opens.',
-  kept: 'The Krypt keeps what you write in a request or a claim, and what the treasury owes and pays you, with your Discord ID and name. Details and places are erased when a request ends.',
-  buttons: { post: 'Post a request', mine: 'My jobs and open work', rank: 'My rank', back: 'Yes, do it' },
+  kept: 'The Krypt keeps what you write in a request or a claim, what the treasury owes and pays you, and whether you asked for rank shout-outs, with your Discord ID and name. Details and places are erased when a request ends.',
+  buttons: { post: 'Post a request', mine: 'My jobs and open work', rank: 'My rank', back: 'Yes, do it', start: 'Start here', report: 'Private report' },
   pick: 'Open a request',
   more: (count: number) => `The first 25 of ${count} are listed.`,
   empty: 'You have asked for nothing, and nothing is waiting for you.',
@@ -649,6 +649,8 @@ export const discord = {
     leave: 'Say where a koffer lies, with a place from the lists',
     ledger: 'The treasury’s ledger',
     owed: 'What the treasury owes you',
+    report: 'Tell The Architekt something in private',
+    shoutouts: 'Have your new ranks called out in the hall, or stop',
   },
   forms: {
     price: 'Price for the seeker',
@@ -680,5 +682,43 @@ export const discord = {
     forJob: 'The request this money is for, if any',
     note: 'A few words',
     entry: 'The number of the entry',
+    setting: 'On or off',
   },
+  start: {
+    title: '**Start here**',
+    everyone: [
+      'Read #the-tome. It is short.',
+      'Say hello in #seekers-hall with the name you fly under.',
+      'Want something found? Press Post a request. A broker names a price, and you agree to it or not.',
+      'Something wrong, or someone? Press Private report. Only The Architekt reads it.',
+    ],
+    seeker: 'Working roles are offered, not asked for: an ambassador puts your name forward.',
+    worker: 'Press My jobs and open work to see what waits for you, and /rank to see where you stand. /shoutouts on has new ranks called out in the hall.',
+  },
+  report: {
+    title: 'Private report',
+    what: 'What happened?',
+    hint: 'Only The Architekt reads it. No real names or accounts.',
+    sent: 'Sent. Only The Architekt reads it.',
+    wait: 'You sent one within the last hour. Try again later.',
+    failed: 'That did not go through. Tell The Architekt directly.',
+    from: (who: string) => `Private report from ${who}`,
+  },
+  shoutouts: {
+    on: 'From now on your new ranks are called out in the hall, once a day.',
+    off: 'No more shout-outs for you.',
+    line: (who: string, rank: string, role?: string) => `${who} is now ${rank}${role ? ` (${role})` : ''}.`,
+  },
+  reminders: {
+    priced: (id: number) => `Request #${id} has a price and waits for your yes.`,
+    hunting: (id: number) => `Request #${id} is still yours to find.`,
+    carrying: (id: number) => `Request #${id} is still yours to carry.`,
+    delivered: (id: number) => `Request #${id} was delivered. Press Koffer received once you have it.`,
+    posted: (ids: string) => `Still waiting for a price: ${ids}.`,
+    agreed: (ids: string) => `Still waiting for a harvester: ${ids}.`,
+    found: (ids: string) => `Still waiting for a runner: ${ids}.`,
+    event: (name: string, seconds: number) => `${name} starts <t:${seconds}:F> (<t:${seconds}:R>).`,
+    payday: 'It is payday, and somebody is owed. Use /ledger show.',
+  },
+  night: { name: 'Krypt night', description: 'The Architekt picks what we play. Press Interested if you are in.', where: 'Open Comms, then in the Verse' },
 };
