@@ -1,0 +1,16 @@
+---
+import { privacy } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+---
+<Page title="Privacy | The Krypt" description="What The Krypt keeps about you.">
+  <section class="scroll">
+    <h1>{privacy.title}</h1>
+    <p>{privacy.text}</p>
+    {privacy.sections.map((section) => (
+      <article>
+        <h2>{section.name}</h2>
+        {section.text.map((text) => <p>{text}</p>)}
+      </article>
+    ))}
+  </section>
+</Page>

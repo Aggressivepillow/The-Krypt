@@ -220,6 +220,11 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .ladder .card:nth-child(5) h3 { color: color-mix(in srgb, var(--line) 65%, var(--bone)); }
 .ladder .card:nth-child(6) h3 { color: color-mix(in srgb, var(--line) 82%, var(--bone)); }
 
+/* Forget me: deletes for good, so it takes a second click. */
+.forget { margin-top: 26px; color: var(--ash); }
+.forget summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 5px; }
+.forget button { margin-top: 8px; color: var(--lilac); }
+
 /* Claims */
 .ledger.claims li { grid-template-columns: minmax(0, 1fr) auto; }
 .ledger.claims li:hover { background: none; }
