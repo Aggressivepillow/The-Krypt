@@ -75,7 +75,10 @@ const words = claims.sections;
                 </div>
                 <form method="post" class="judge">
                   <input type="hidden" name="id" value={claim.id} />
-                  <button name="do" value="strike" aria-label={`${claims.actions.strike}: ${claim.subject}`}>{claims.actions.strike}</button>
+                  <details>
+                    <summary aria-label={`${claims.actions.strike}: ${claim.subject}`}>{claims.actions.strike}</summary>
+                    <button name="do" value="strike" aria-label={`${claims.actions.sure}: ${claim.subject}`}>{claims.actions.sure}</button>
+                  </details>
                 </form>
               </li>
             ))}</ul>

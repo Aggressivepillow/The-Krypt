@@ -74,7 +74,8 @@ export async function identify(config: Config, code: string, verifier: string): 
     if (typeof name !== 'string') throw new Error('Discord sent no user name');
     if (typeof user.id !== 'string') throw new Error('Discord sent no user ID');
     // A name of invisible characters would leave a gap where the board says who someone is.
-    const shown = cleanText(name).replace(/\s+/g, ' ').slice(0, 64) || String(user.username);
+    // Cut by character, so that an emoji at the end is not left in halves.
+    const shown = [...cleanText(name).replace(/\s+/g, ' ')].slice(0, 64).join('') || String(user.username);
     return { id: user.id, name: shown, roles };
   } finally {
     // The token has done its job. Sign-in still counts if Discord fails to revoke it.

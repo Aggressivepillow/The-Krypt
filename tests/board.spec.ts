@@ -471,3 +471,28 @@ test('the system, planet or moon and location lists follow each other', async ({
   await press(plain, 'Post it');
   await expect(plain.locator('dl')).toContainText('Pyro, Pyro IV');
 });
+
+test('a price with a decimal point is refused, not read as a whole number', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const broker = await member(browser, 'Bo', ['broker']);
+  const url = await ask(seeker, 'Decimals');
+  for (const total of ['1.5', '2,5', '1 0', '1,000.000']) {
+    await price(broker, url, [total, '0', '0']);
+    await expect(broker.getByRole('alert')).toContainText('whole number');
+    await expect(broker.getByLabel('Price for the seeker')).toHaveValue(total);
+  }
+  await price(broker, url, ['1.500.000', "600'000", '200 000']);
+  await expect(broker.locator('dl')).toContainText('1,500,000 aUEC');
+  await expect(broker.locator('dl')).toContainText('600,000 aUEC');
+});
+
+test('a row on the board names the place, when the place is all the seeker gave', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  await seeker.goto('/board/new/');
+  await seeker.getByLabel('What do you want?').fill('Only a place');
+  await seeker.getByLabel('Planet or moon').fill('Daymar');
+  await press(seeker, 'Post it');
+  await expect(seeker).toHaveURL(/\/board\/\d+\/$/);
+  await seeker.goto('/board/');
+  await expect(seeker.locator('.ledger li', { hasText: 'Only a place' })).toContainText('to Stanton, Daymar');
+});

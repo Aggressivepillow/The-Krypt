@@ -90,6 +90,10 @@ test('a seeker has no rank, and the last one is given by hand', async ({ browser
   await named.page.goto('/dossier/');
   await expect(title(named.page).getByRole('heading')).toHaveText('Voidwalker');
   await expect(title(named.page)).not.toContainText('finished');
+  // Someone this high is not told to wait for a role.
+  const walker = await member(browser, ['voidwalker']);
+  await walker.page.goto('/dossier/');
+  await expect(walker.page.locator('main')).not.toContainText('An ambassador can give you');
 });
 
 test('the dossier still opens without a database', async ({ browser }) => {
