@@ -109,6 +109,8 @@ function show(row: Row, visitor: Visitor): Shown | null {
   offer('close', (seeker || broker) && row.status === 'delivered');
   offer('drop-hunt', harvester && row.status === 'hunting');
   offer('drop-koffer', runner && row.status === 'carrying');
+  // Until a harvester starts, a broker can hand the job back.
+  offer('drop-price', broker && ['priced', 'agreed'].includes(row.status));
   offer('withdraw', seeker && ['posted', 'priced', 'agreed'].includes(row.status));
   offer('call-off', (all || broker) && !['closed', 'withdrawn', 'called-off'].includes(row.status));
   offer('strike', all);
@@ -283,6 +285,11 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
         ? change("status = 'found', pickup = $3, pickup_spot = $4", "harvester_id = $2 AND status = 'hunting'", [pickup, spot])
         : change("status = 'found', pickup = $3, pickup_spot = $4, runner_id = NULL, runner_name = NULL, dropped_by = CASE WHEN dropped_by = '' THEN runner_name ELSE left(dropped_by || ', ' || runner_name, 400) END", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
     }
+    case 'drop-price':
+      return change(
+        "status = 'posted', broker_id = NULL, broker_name = NULL, price = NULL, harvester_pay = NULL, runner_pay = NULL",
+        "broker_id = $2 AND status IN ('priced', 'agreed')",
+      );
     case 'drop-hunt':
       return change("status = 'agreed', harvester_id = NULL, harvester_name = NULL", "harvester_id = $2 AND status = 'hunting'");
     case 'deliver':
