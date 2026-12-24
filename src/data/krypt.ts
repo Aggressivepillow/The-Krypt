@@ -343,7 +343,7 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone.',
+  keptByBoard: 'If you use the request board, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone. The Architekt may keep a private copy of this, without details or places, in case the database is lost.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
@@ -363,6 +363,18 @@ export const board = {
   text: 'Ask, and someone in the Krypt will find it. Only brokers and the Architekt see who is asking.',
   currency: 'aUEC',
   payment: 'Every price is in aUEC and paid inside the game. Never pay or accept real money.',
+  /** Shown to brokers beside the price form. A starting point only: change the figures freely. */
+  guide: {
+    title: 'Price guide',
+    text: 'What a job usually costs, in aUEC. Go higher for danger, distance or a hurry.',
+    ranges: {
+      intelligence: [25_000, 150_000],
+      'dead-drops': [20_000, 60_000],
+      goods: [30_000, 100_000],
+    } as Record<string, [low: number, high: number]>,
+    split: 'A fair split is 40% to the harvester, 30% to the runner and the rest to you.',
+    goods: 'For goods, add what the cargo costs.',
+  },
   closed: 'The board is not up yet. Come back later.',
   broken: 'The board does not answer. Try again in a minute.',
   hidden: 'There is nothing here, or it is not yours to read.',
@@ -441,17 +453,21 @@ export const board = {
   actions: {
     price: { button: 'Send the price', text: 'You keep what is left after the harvester and the runner are paid. The seeker sees only the price.' },
     accept: { button: 'Agree to the price', text: 'Once you agree, a harvester can start looking.' },
-    hunt: { button: 'Take the hunt', text: 'It becomes yours, and nobody else can take it.' },
+    hunt: { button: 'Take the hunt', text: 'It becomes yours. If you have not found it in seven days, it is offered again.' },
     found: { button: 'I found it', text: 'Leave the koffer somewhere for the runner. Only the runner who takes it is told where.' },
-    carry: { button: 'Take the koffer', text: 'You learn where it lies once you take it.' },
-    deliver: { button: 'I delivered it', text: 'Say so once the koffer is where it should be.' },
-    close: { button: 'Koffer received', text: 'This ends the job. The details and places are erased.' },
+    carry: { button: 'Take the koffer', text: 'You learn where it lies once you take it. Not delivered in seven days, it counts as lost and has to be found again.' },
+    deliver: { button: 'I delivered it', text: 'Say so once the koffer is where it should be. If nobody answers, the job closes by itself after three days.' },
+    close: { button: 'Koffer received', text: 'This ends the job. The details and places are erased. Left alone, it closes after three days. If the koffer is not there, a broker or the Architekt has to call the deal off before then.' },
     'drop-price': { button: 'Give up the job', text: 'Your price is dropped, and another broker can name one. The seeker then has to agree to it.' },
     'drop-hunt': { button: 'Give up the hunt', text: 'Another harvester can take it.' },
     'drop-koffer': { button: 'Put the koffer down', text: 'Say where you leave it, so that another runner can take it.' },
     withdraw: { button: 'Withdraw the request', text: 'This cannot be undone. The details and places are erased.' },
     'call-off': { button: 'Call the deal off', text: 'This cannot be undone. The details and places are erased.' },
     strike: { button: 'Strike it from the ledger', text: 'This deletes the request and everyone in it for good.' },
+  },
+  backup: {
+    link: 'Download a copy of the ledger',
+    text: 'Titles, names, prices and claims, without details or places. Keep the file to yourself.',
   },
   problems: {
     missing: 'Something is missing. Fill in every field that is not optional.',

@@ -60,6 +60,8 @@ const guarded: Action[] = ['drop-price', 'drop-hunt', 'drop-koffer', 'withdraw',
 const plain = request?.actions.filter((action) => !guarded.includes(action)) ?? [];
 const careful = request?.actions.filter((action) => guarded.includes(action)) ?? [];
 
+const guide = request ? board.guide.ranges[request.koffer.id] : undefined;
+
 const typed = (name: string, before?: number) => String(form.get(name) ?? before ?? '');
 const amounts = request ? [
   { name: 'price', label: 'Price for the seeker', value: typed('price', request.price) },
@@ -86,6 +88,12 @@ const amounts = request ? [
           {plain.map((action) => (
             <form method="post" class="paper">
               <p>{board.actions[action].text}</p>
+              {action === 'price' && guide && (
+                <p class="guide">
+                  <b>{board.guide.title}:</b> {request.koffer.name}, {amount(guide[0])} to {amount(guide[1])}. {board.guide.text}
+                  {' '}{request.koffer.id === 'goods' && board.guide.goods} {board.guide.split}
+                </p>
+              )}
               {action === 'price' && amounts.map(({ name, label, value }) => (
                 <div>
                   <label for={name}>{label}, in {board.currency}</label>
