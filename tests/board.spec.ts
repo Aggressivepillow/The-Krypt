@@ -29,7 +29,7 @@ async function ask(page: Page, title: string): Promise<string> {
   await page.getByLabel('Dead drops').check();
   await page.getByLabel('What do you want?').fill(title);
   await page.getByLabel('What should the harvester know?').fill('Secret detail');
-  await page.getByLabel('Where should the koffer go?').fill('Grim HEX locker');
+  await page.getByLabel('Additional info or requests').fill('Grim HEX locker');
   await press(page, 'Post it');
   await expect(page).toHaveURL(/\/board\/\d+\/$/);
   return page.url();
@@ -105,8 +105,8 @@ test('an exact spot is told only to those on the job, and erased with it', async
 
   await seeker.goto('/board/new/');
   await seeker.getByLabel('What do you want?').fill('Exact spot');
-  await seeker.getByLabel('Where should the koffer go?').fill('A wreck');
-  await seeker.getByLabel('Planet or moon').selectOption('Daymar');
+  await seeker.getByLabel('Additional info or requests').fill('A wreck');
+  await seeker.getByLabel('Planet or moon').fill('Daymar');
   await seeker.getByText('Add exact coordinates').click();
   await seeker.getByLabel('Latitude').fill('-12.3456');
   await seeker.getByLabel('Longitude').fill('190');
@@ -178,14 +178,19 @@ test('coordinates are checked on the server', async ({ browser }) => {
     await page.context().close();
     return answer.status();
   };
-  for (const form of [ground, space, { ...ground, latitude: '90', longitude: '180° E' }, { body: 'Pyro IV' }, { ...ground, system: '' }]) {
+  for (const form of [
+    ground, space, { ...ground, latitude: '90', longitude: '180° E' }, { body: 'Pyro IV' }, { ...ground, system: '' },
+    { system: 'Nyx' }, { place: 'Daymar: Jumptown' }, { system: 'Stanton', body: 'Daymar', place: 'Daymar: Jumptown' }, { ...ground, place: 'Delamar: Levski' },
+  ]) {
     expect(await send(form as Record<string, string>), JSON.stringify(form)).toBe(303);
   }
-  for (const form of [
-    { system: 'Nyx' }, { ...ground, system: 'Earth' }, { ...ground, system: 'Stanton' }, { ...ground, body: '' }, { ...ground, body: 'Nyx II' }, { body: 'Earth' },
+  const bad: Record<string, string>[] = [
+    { system: 'Earth' }, { destination: '' }, { body: 'Yela', place: 'Daymar: Jumptown' }, { system: 'Pyro', place: 'Daymar: Jumptown' },
+    { place: 'Daymar: Levski' }, { place: 'Jumptown' }, { place: 'constructor: name' }, { ...space, place: 'Delamar: Levski' }, { ...ground, system: 'Earth' }, { ...ground, system: 'Stanton' }, { ...ground, body: '' }, { ...ground, body: 'Nyx II' }, { body: 'Earth' },
     { ...ground, latitude: '90.1' }, { ...ground, latitude: '-1 S' }, { ...ground, latitude: '1 E' }, { ...ground, longitude: '' },
     { ...ground, ...space }, { ...space, showlocation: 'x:1 y:2' }, { ...space, showlocation: 'x:1e9 y:2 z:3' }, { ...space, showlocation: '<b>x:1 y:2 z:3</b>' },
-  ]) expect(await send(form as Record<string, string>), JSON.stringify(form)).toBe(400);
+  ];
+  for (const form of bad) expect(await send(form), JSON.stringify(form)).toBe(400);
 });
 
 test('a role is checked on the server, whatever the browser sends', async ({ browser }) => {
@@ -287,7 +292,7 @@ test('a seeker can have five requests open, and keeps what was typed when refuse
   await seeker.goto('/board/new/');
   await seeker.getByLabel('What do you want?').fill('Sixth');
   await seeker.getByLabel('What should the harvester know?').fill('</textarea><script>x</script>');
-  await seeker.getByLabel('Where should the koffer go?').fill('Lorville');
+  await seeker.getByLabel('Additional info or requests').fill('Lorville');
   await press(seeker, 'Post it');
   await expect(seeker.getByRole('alert')).toContainText('five requests open');
   await expect(seeker.getByLabel('What should the harvester know?')).toHaveValue('</textarea><script>x</script>');
@@ -399,8 +404,10 @@ test('the board works without JavaScript and fits a narrow screen', async ({ bro
   const url = await ask(seeker, 'W'.repeat(80));
   await seeker.goto('/board/new/');
   // Its one script, the search over planets and moons, runs under the site's content policy.
-  await seeker.getByLabel('Search planets and moons').fill('yel');
-  await expect(seeker.getByLabel('Planet or moon')).toHaveValue('Yela');
+  await seeker.getByRole('combobox', { name: 'Planet or moon' }).fill('yel');
+  await seeker.getByRole('combobox', { name: 'Planet or moon' }).press('ArrowDown');
+  await seeker.getByRole('combobox', { name: 'Planet or moon' }).press('Enter');
+  await expect(seeker.getByRole('combobox', { name: 'Planet or moon' })).toHaveValue('Yela');
   await seeker.getByText('Add exact coordinates').click();
   expect(await seeker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   for (const path of ['/board/', '/board/new/', url]) {
@@ -410,33 +417,56 @@ test('the board works without JavaScript and fits a narrow screen', async ({ bro
   expect(problems).toEqual([]);
 });
 
-test('planets and moons can be searched, and picked without JavaScript', async ({ browser }) => {
+test('the system, planet or moon and location lists follow each other', async ({ browser }) => {
   const seeker = await member(browser, 'Sal');
   await seeker.goto('/board/new/');
-  const [search, list] = [seeker.getByLabel('Search planets and moons'), seeker.getByLabel('Planet or moon')];
-  await expect(list.locator('option')).toHaveCount(31);
+  const system = seeker.getByLabel('Star system');
+  const body = seeker.getByRole('combobox', { name: 'Planet or moon' });
+  const place = seeker.getByLabel('Location there');
+  const found = seeker.getByRole('listbox').getByRole('option');
 
-  await search.fill('crusader');
-  await expect(list.locator('option')).toHaveText(['Choose one', 'Crusader', 'Cellin, moon of Crusader', 'Daymar, moon of Crusader', 'Yela, moon of Crusader']);
-  await list.selectOption('Cellin');
-  // A new search does not throw away what was chosen.
-  await search.fill('pyro i');
-  await expect(list).toHaveValue('Cellin');
-  await search.fill('zzz');
-  await expect(seeker.getByRole('status')).toHaveText('None found.');
-  await expect(list).toHaveValue('Cellin');
-  await search.fill('');
-  await expect(list.locator('option')).toHaveCount(31);
-  await search.press('Enter');
+  await body.click();
+  await expect(found).toHaveCount(30);
+  await body.fill('crusader');
+  await expect(found).toHaveText(['Crusader', 'Cellin, moon of Crusader', 'Daymar, moon of Crusader', 'Yela, moon of Crusader']);
+  await found.filter({ hasText: 'Daymar' }).click();
+  await expect(body).toHaveValue('Daymar');
+  await expect(system).toHaveValue('Stanton');
+  await expect(place.locator('optgroup')).toHaveCount(1);
+  await place.selectOption('Daymar: Jumptown');
+
+  // Another system clears what is not in it.
+  await system.selectOption('Pyro');
+  await expect(body).toHaveValue('');
+  await expect(place).toHaveValue('');
+  await body.fill('mon');
+  await body.press('ArrowDown');
+  await body.press('Enter');
+  await expect(body).toHaveValue('Monox');
   await expect(seeker).toHaveURL(/\/board\/new\/$/);
+
+  // A name that is not on the list stops the form.
+  await seeker.getByLabel('What do you want?').fill('Typed wrong');
+  await body.fill('zzz');
+  await expect(seeker.getByRole('status')).toHaveText('None found.');
+  await press(seeker, 'Post it');
+  await expect(seeker).toHaveURL(/\/board\/new\/$/);
+
+  // A location picked first fills in the body and the system. It is enough without any words.
+  await body.fill('');
+  await system.selectOption('');
+  await place.selectOption('Delamar: Levski');
+  await expect(body).toHaveValue('Delamar');
+  await expect(system).toHaveValue('Nyx');
+  await press(seeker, 'Post it');
+  await expect(seeker.locator('dl')).toContainText('Nyx, Delamar, Levski');
 
   const state = await seeker.context().storageState();
   const context = await browser.newContext({ javaScriptEnabled: false, storageState: state, reducedMotion: 'reduce' });
   const plain = await context.newPage();
   await plain.goto(`${SITE}/board/new/`);
-  await expect(plain.getByLabel('Search planets and moons')).toBeHidden();
+  await expect(plain.getByRole('listbox')).toHaveCount(0);
   await plain.getByLabel('What do you want?').fill('No script');
-  await plain.getByLabel('Where should the koffer go?').fill('A ridge');
   await plain.getByLabel('Planet or moon').selectOption('Pyro IV');
   await press(plain, 'Post it');
   await expect(plain.locator('dl')).toContainText('Pyro, Pyro IV');
