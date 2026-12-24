@@ -2,6 +2,7 @@ import { waitUntil } from '@vercel/functions';
 import { architekt, board, discord as words } from '../../data/krypt';
 import { readRow } from '../board';
 import { readBotConfig, type BotConfig } from '../config';
+import { query } from '../db';
 import type { Visitor } from '../discord';
 import { discordCall } from './api';
 import { button, quiet, rows } from './view';
@@ -17,7 +18,19 @@ const WORK = 'jobs';
 
 const roleId = (config: BotConfig, role: string) => [...config.server.roles].find(([, name]) => name === role)?.[0];
 
+/** True once an hour for each thing a request can be announced as. */
+async function fresh(job: number, what: string): Promise<boolean> {
+  const rows = await query(
+    `INSERT INTO notices (job, what) VALUES ($1, $2)
+     ON CONFLICT (job, what) DO UPDATE SET sent_at = now() WHERE notices.sent_at < now() - interval '1 hour'
+     RETURNING job`,
+    [job, what],
+  );
+  return rows.length > 0;
+}
+
 async function toChannel(config: BotConfig, name: string, role: string, text: string, id?: number): Promise<void> {
+  if (id && !(await fresh(id, role))) return;
   const channels = await discordCall<{ id: string; name: string; type: number }[]>(
     config, 'channel list', 'GET', `/guilds/${config.server.id}/channels`,
   );
@@ -32,7 +45,8 @@ async function toChannel(config: BotConfig, name: string, role: string, text: st
   });
 }
 
-async function toMember(config: BotConfig, member: string, id: number, text: string): Promise<void> {
+async function toMember(config: BotConfig, member: string, id: number, status: string, text: string): Promise<void> {
+  if (!(await fresh(id, `${status} ${member}`))) return;
   try {
     const channel = await discordCall<{ id: string }>(config, 'direct channel', 'POST', '/users/@me/channels', { recipient_id: member });
     await discordCall(config, 'direct message', 'POST', `/channels/${channel.id}/messages`, {
@@ -56,7 +70,7 @@ async function tell(config: BotConfig, visitor: Visitor, id: number, action: str
   const people = new Set([row.seeker_id, row.broker_id, row.harvester_id, row.runner_id]);
   for (const person of people) {
     if (person && person !== visitor.id && action !== 'post') {
-      jobs.push(toMember(config, person, id, notices.yours(id, board.statuses[row.status])));
+      jobs.push(toMember(config, person, id, row.status, notices.yours(id, board.statuses[row.status])));
     }
   }
   await Promise.all(jobs);

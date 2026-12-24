@@ -10,7 +10,7 @@ import { readStandings } from '../rank';
 import { ledgerCommand, owedView, paidClick, payOne } from './money';
 import { announce, announceClaim } from './announce';
 import { discordCall } from './api';
-import { button, code, listView, quiet, requestView, rows, say, select, type Message } from './view';
+import { button, code, listView, quiet, requestView, rows, say, select, short, type Message } from './view';
 
 /**
  * Everything a member does inside Discord. The rules are the board's own: this file only turns a
@@ -45,6 +45,21 @@ const EPHEMERAL = 64;
 const now = (message: Message) => ({ type: 4, data: { ...message, flags: EPHEMERAL } });
 const isEphemeral = (i: Interaction) => Boolean((i.message?.flags ?? 0) & EPHEMERAL);
 
+/**
+ * Fills in the answer. A quick one can arrive before Discord has taken in the "one moment" reply
+ * that it replaces, so an answer that is not found yet is tried once more.
+ */
+async function answer(config: BotConfig, token: string, message: Message): Promise<void> {
+  const send = () => discordCall(config, 'answer', 'PATCH', `/webhooks/${config.clientId}/${token}/messages/@original`, message);
+  try {
+    await send();
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes(' 404 '))) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await send();
+  }
+}
+
 /** A click on the Krypt's own private message rewrites it. Anything else opens a private answer. */
 function later(config: BotConfig, i: Interaction, work: (visitor: Visitor) => Promise<Message>) {
   waitUntil((async () => {
@@ -56,7 +71,7 @@ function later(config: BotConfig, i: Interaction, work: (visitor: Visitor) => Pr
       logFault(error);
       message = say(board.broken);
     }
-    await discordCall(config, 'answer', 'PATCH', `/webhooks/${config.clientId}/${i.token}/messages/@original`, message);
+    await answer(config, i.token, message);
   })().catch((error) => console.error('Could not answer in Discord:', error instanceof Error ? error.name : 'unknown')));
   return isEphemeral(i) ? { type: 6 } : { type: 5, data: { flags: EPHEMERAL } };
 }
@@ -92,7 +107,7 @@ async function list(visitor: Visitor): Promise<Message> {
 }
 
 async function change(visitor: Visitor, id: string, action: string, values: Record<string, string | undefined> = {}) {
-  const problem = await act(visitor, id, form({ do: action, ...values }));
+  const problem = await act(visitor, id, form({ ...values, do: action }));
   if (problem) return open(visitor, id, board.problems[problem]);
   announce(visitor, Number(id), action);
   return action === 'strike' ? say(words.done) : open(visitor, id, words.done);
@@ -127,7 +142,7 @@ async function waitingClaims(visitor: Visitor, note?: string): Promise<Message> 
     button(`judge:refuse:${c.id}`, `${claims.actions.refuse} #${c.id}`, 4),
   ]);
   const more = waiting.length > 1
-    ? [select('claimpick', claims.sections.judge, waiting.slice(0, 25).map((c) => ({ label: `#${c.id} ${c.subject}`.slice(0, 100), value: String(c.id) })))]
+    ? [select('claimpick', claims.sections.judge, waiting.slice(0, 25).map((c) => ({ label: short(`#${c.id} ${c.subject}`, 100), value: String(c.id) })))]
     : [];
   return say([note, ...lines].filter(Boolean).join('\n'), [...more, ...rows(buttons)]);
 }

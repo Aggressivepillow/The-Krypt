@@ -131,6 +131,30 @@ test('actions that undo something are asked twice, and lists show only what a me
   expect(textOf(await seeker.command('request', { koffer: 'goods', what: 'x', place: 'Nowhere at all' }))).toContain('cannot be read');
 });
 
+test('doing and undoing does not ping a role again', async ({ request }) => {
+  const seeker = member(request, 'Sid');
+  const broker = member(request, 'Bex', ['broker']);
+  const harvester = member(request, 'Hex', ['harvester']);
+  const id = numberOf(await seeker.command('request', { koffer: 'goods', what: 'Again', to: 'Area18' }));
+  await broker.fill(`modal:price:${id}`, { price: '100', 'harvester-pay': '10', 'runner-pay': '10' });
+  await seeker.click(`do:accept:${id}:100`);
+  const waiting = async () => (await posts(request)).filter((p) => p.content.endsWith(`Request #${id} waits for a harvester.`)).length;
+  await expect.poll(waiting).toBe(1);
+  await harvester.click(`do:hunt:${id}`);
+  // A field named "do" cannot swap the action for another one.
+  await harvester.fill(`modal:found:${id}`, { do: 'strike', pickup: 'here' });
+  expect(textOf(await seeker.click(`open:${id}`))).toContain('waiting for a runner');
+  const other = numberOf(await seeker.command('request', { koffer: 'goods', what: 'Twice', to: 'Area18' }));
+  await broker.fill(`modal:price:${other}`, { price: '100', 'harvester-pay': '10', 'runner-pay': '10' });
+  await seeker.click(`do:accept:${other}:100`);
+  const again = async () => (await posts(request)).filter((p) => p.content.endsWith(`Request #${other} waits for a harvester.`)).length;
+  await expect.poll(again).toBe(1);
+  await harvester.click(`do:hunt:${other}`);
+  await harvester.click(`do:drop-hunt:${other}`);
+  await seeker.click(`open:${other}`);
+  expect(await again()).toBe(1);
+});
+
 test('a claim waits for the Architekt, and only the Architekt judges it', async ({ request }) => {
   const squad = member(request, 'Nia');
   expect(textOf(await squad.command('claim', { kind: 'recruit', subject: 'Someone' }))).toContain('Nobody here takes claims');

@@ -7,7 +7,7 @@ import { add, MAX_NOTE, pay, readLedger, readOwed, settle, undo, type Entry, typ
 import { nextPayday } from '../payday';
 import { cleanText } from '../text';
 import type { Interaction } from './handle';
-import { button, code, rows, say, select, type Message } from './view';
+import { button, code, rows, say, select, short, type Message } from './view';
 
 /** The treasury's ledger in Discord. Writing and the full view are for the Architekt alone. */
 
@@ -31,7 +31,7 @@ async function ledgerView(note?: string): Promise<Message> {
     ...(due.length ? due.slice(0, 15).map((p) => `${code(p.name)}: ${amount(p.amount)}`) : [words.nobody]),
     ...(recent.length ? ['', `**${words.recent}**`, ...recent.map((e) => line(e, words.kinds, true))] : []),
   ].filter((part) => part !== undefined).join('\n');
-  const picks = due.slice(0, 25).map((p) => ({ label: `${p.name}: ${amount(p.amount)}`.slice(0, 100), value: p.id }));
+  const picks = due.slice(0, 25).map((p) => ({ label: short(`${p.name}: ${amount(p.amount)}`, 100), value: p.id }));
   // Discord takes 2000 characters.
   return say(text.slice(0, 2000), picks.length ? [select('paypick', words.pick, picks)] : []);
 }

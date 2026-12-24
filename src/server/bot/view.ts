@@ -30,7 +30,7 @@ export const select = (custom_id: string, placeholder: string, options: { label:
 export const say = (content: string, components: unknown[] = []): Message =>
   ({ content, embeds: [], components, allowed_mentions: quiet });
 
-const short = (text: string, length: number) => [...text].slice(0, length).join('');
+export const short = (text: string, length: number) => [...text].slice(0, length).join('');
 export const titleOf = (request: Shown) => request.title ?? `${board.sealed} ${request.id}`;
 
 function guide({ koffer }: Shown): string {

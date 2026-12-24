@@ -94,6 +94,14 @@ const SCHEMA = `
   END $$;
   REVOKE ALL ON FUNCTION money_due(text) FROM PUBLIC;
   ALTER TABLE money ENABLE ROW LEVEL SECURITY;
+  -- Which Discord notices went out lately, so that doing and undoing cannot ping a role all day.
+  CREATE TABLE IF NOT EXISTS notices (
+    job integer NOT NULL,
+    what text NOT NULL,
+    sent_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (job, what)
+  );
+  ALTER TABLE notices ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;
