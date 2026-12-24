@@ -61,5 +61,16 @@ const preview = new URL(`/link-preview-${look}.jpg`, Astro.site);
         <p>This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users is property of its respective owners.</p>
       </footer>
     </div>
+
+    <script>
+      // A second click while a form is on its way would send it twice, and post two requests.
+      const sent = new WeakMap<EventTarget, number>();
+      document.addEventListener('submit', (event) => {
+        const form = event.target as HTMLFormElement;
+        if (form.method !== 'post') return;
+        if (event.timeStamp - (sent.get(form) ?? -Infinity) < 5000) event.preventDefault();
+        else sent.set(form, event.timeStamp);
+      });
+    </script>
   </body>
 </html>
