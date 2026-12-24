@@ -35,7 +35,9 @@ const SCHEMA = `
   ALTER TABLE requests
     ADD COLUMN IF NOT EXISTS destination_spot text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '',
+    -- True while the pickup is where the harvester left it, and not where a runner moved it.
+    ADD COLUMN IF NOT EXISTS pickup_by_harvester boolean NOT NULL DEFAULT false;
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
   -- How many requests a seeker has open, and how many they posted in a day. The lock makes requests
   -- sent at the same moment wait for each other, so that each one counts the one before it.
