@@ -198,3 +198,12 @@ test('the command buttons show on the first screen of a tall phone', async ({ pa
   await page.goto('/#main');
   await expect(page.locator('.quick button').first()).toBeInViewport({ ratio: 1 });
 });
+
+test('the picture over a room leaves the first words on a phone screen', async ({ page }) => {
+  // An upright phone with the browser's own bars showing.
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const path of ['/enlist/', '/knox/']) {
+    await page.goto(path);
+    await expect(page.locator('.room p').first()).toBeInViewport({ ratio: 1 });
+  }
+});
