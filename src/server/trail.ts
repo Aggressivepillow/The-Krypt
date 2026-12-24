@@ -149,7 +149,7 @@ export function markedArt(name: ArtKey): string | undefined {
 
 const matches = (answers: string[], guess: string): boolean => answers.some((answer) => plain(answer) === plain(guess));
 
-export const opens = (door: Door, guess: string): boolean => matches(door.answers, guess);
+export const opens = (door: Pick<Door, 'answers'>, guess: string): boolean => matches(door.answers, guess);
 
 /** The side route that a word leads to, if it leads anywhere. */
 export const turnsTo = (trail: Trail, guess: string): string | undefined =>
