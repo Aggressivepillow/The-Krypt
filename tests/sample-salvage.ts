@@ -1,5 +1,5 @@
 /** A made-up hunt for the tests. The real one is a private setting and shares nothing with it. */
-export const SALVAGE = Buffer.from(JSON.stringify({
+export const sample = {
   season: 'sample',
   title: 'Sample salvage',
   say: ['Sample salvage text.'],
@@ -12,4 +12,5 @@ export const SALVAGE = Buffer.from(JSON.stringify({
     'sample.svg': { body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><script>alert(1)</script></svg>' },
   },
   end: { title: 'All sampled', say: ['Sample reward.'] },
-})).toString('base64');
+};
+export const SALVAGE = Buffer.from(JSON.stringify(sample)).toString('base64');

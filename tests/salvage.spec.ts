@@ -45,6 +45,11 @@ test('files are served as what they are, and run nothing', async ({ page, reques
   expect((await request.get('/salvage/constructor')).status()).toBe(404);
 });
 
+test('the setting may also be plain JSON', async ({ page }) => {
+  await page.goto('http://localhost:4325/salvage/');
+  await expect(page.locator('.count')).toHaveText('0 of 2 recovered.');
+});
+
 test('nothing is lost while the hunt is not set up', async ({ page, request }) => {
   await page.goto(`${CLOSED}/salvage/`);
   await expect(page.getByText('Nothing has been reported lost')).toBeVisible();

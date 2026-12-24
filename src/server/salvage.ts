@@ -49,9 +49,10 @@ function check(ok: boolean, where: string): asserts ok {
 function parse(text: string): Salvage {
   let salvage: Salvage;
   try {
-    salvage = JSON.parse(Buffer.from(text, 'base64').toString('utf8')) as Salvage;
+    // Plain JSON, or the same in base64 like TRAIL.
+    salvage = JSON.parse(text.startsWith('{') ? text : Buffer.from(text, 'base64').toString('utf8')) as Salvage;
   } catch {
-    throw new Error('SALVAGE is not JSON in base64. It may have been cut off when it was pasted');
+    throw new Error('SALVAGE is not JSON, plain or in base64. It may have been cut off when it was pasted');
   }
   check(isText(salvage?.season), 'season');
   check(isText(salvage.title) && areTexts(salvage.say), 'title or say');

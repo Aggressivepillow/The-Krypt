@@ -38,7 +38,7 @@ Never commit `.env` or paste the client secret into a chat. If it leaks, reset i
 
 ## Turn on the hunt for lost koffers
 
-`/salvage/` is an optional hunt that opens nothing. The terminal command `salvage` leads there. Set `SALVAGE` to its clues, files and answers, as JSON in base64, and redeploy. The shape is in `src/server/salvage.ts`, and `tests/sample-salvage.ts` has a made-up example. Without it the page says nothing has been reported lost.
+`/salvage/` is an optional hunt that opens nothing. The terminal command `salvage` leads there. Set `SALVAGE` to its clues, files and answers, as JSON (plain or in base64), and redeploy. The shape is in `src/server/salvage.ts`, and `tests/sample-salvage.ts` has a made-up example. Without it the page says nothing has been reported lost.
 
 ## Turn on the trail to the Discord invite
 
