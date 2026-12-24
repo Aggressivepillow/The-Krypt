@@ -96,7 +96,7 @@ export const roles: Role[] = [
 
 export const hitSquad: Role = {
   id: 'hit-squad',
-  name: 'The hit squad',
+  name: 'The Hit Squad',
   does: 'Called when a deal goes bad',
   // Pictures and positions are in the same order.
   detail: 'Four people in black suits. In the Verse, they are what stands behind a promise made in the Krypt.',
