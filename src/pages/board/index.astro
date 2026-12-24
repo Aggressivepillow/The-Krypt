@@ -50,6 +50,9 @@ const busy = waiting.filter(({ requests }) => requests.length);
         {waiting.length > 0 && !busy.length && <p class="gap">{board.sections.nothingWaiting}</p>}
         {!lists.mine.length && !busy.length && <Art class="scene" name="empty-board" />}
         <p class="gap">{board.payment}</p>
+        {isArchitekt(visitor) && (
+          <p><a href="/board/backup.json" download>{board.backup.link}</a>. {board.backup.text}</p>
+        )}
       </>
     ) : <p role="alert">{open ? board.broken : board.closed}</p>}
   </section>
