@@ -101,7 +101,7 @@ export const hitSquad: Role = {
   // Pictures and positions are in the same order.
   detail: 'Four people in black suits. In the Verse, they are what stands behind a promise made in the Krypt.',
   art: ['squad-leader', 'squad-intel', 'squad-weapons', 'squad-medic'],
-  positions: ['Leader', 'Intel specialist', 'Weapons specialist', 'Combat medic'],
+  positions: ['Leader', 'Intelligence Specialist', 'Weapons Specialist', 'Combat Medic'],
 };
 
 /** The owner's title. It is given by a Discord role and shown on their dossier only. */
