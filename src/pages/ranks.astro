@@ -19,7 +19,7 @@ const groups = ladders.map(({ id, ranks }) => ({ id, ranks, role: [...roles, hit
         <h2>{architekt.name}</h2>
         <p>{architekt.tagline}</p>
       </li>
-      <RankCard rank={voidwalker} needs={ladder.byHand} />
+      <RankCard rank={voidwalker} />
     </ul>
     {groups.map(({ id, role: { name, art }, ranks }) => (
       <section class="ladder" id={id}>
