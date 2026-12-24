@@ -24,7 +24,7 @@
 - The owner wants the site black and lilac "for now" (2026-12-22). They then asked for the pictures in black and white, with small logos in purple. The picture files are black and white; the lilac look is a tint in `krypt.css`.
 - The owner asked for "an old decayed sealed door that opens, airlock of some sort" (2026-12-23). Its pictures in `src/assets/airlock/` are drawn by a script kept with the owner's project files.
 - The door sound is generated in the browser, so there is no audio file to license.
-- The pictures come from the owner's art kit, kept outside the repository. To replace one, keep its file name in `src/assets/art/` and save it black and white, 640 pixels wide for squares. `ambassador.webp` is still a 210 pixel whiteboard crop, until its replacement arrives; do not show it larger.
+- The pictures come from the owner's art kit, kept outside the repository. To replace one, keep its file name in `src/assets/art/` and save it black and white, 640 pixels wide for squares. `ambassador.webp` is a full-size portrait made from the owner's paintings (2026-12-23).
 - The logo is The Keeper, chosen by the owner on 2026-12-22. Source files for Discord and print are kept outside the repository.
 - "Harvesterer" and "Harvestor" on the whiteboard are both written "Harvester".
 - The job order and the role descriptions were written from the whiteboard's short labels, not copied from it.
