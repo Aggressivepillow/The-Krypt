@@ -7,7 +7,7 @@ import titleFont from '@fontsource/pirata-one/files/pirata-one-latin-400-normal.
 import textFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import Keeper from '../components/Keeper.astro';
 import { look } from '../data/art';
-import { menu, skipLink } from '../data/krypt';
+import { menu, privacy, skipLink } from '../data/krypt';
 import { readTrail } from '../server/trail';
 
 interface Props { title: string; description: string }
@@ -44,6 +44,7 @@ const address = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astr
     {riddle?.as === 'comment' && <Fragment set:html={`<!-- ${riddle.text} -->`} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body data-riddle={riddle?.as === 'attribute' ? riddle.text : undefined}>
     <slot name="before" />
@@ -65,6 +66,7 @@ const address = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astr
         <nav aria-label="All pages">
           {menu.map(({ name, href }) => <a href={href}>{name}</a>)}
           <a href="/enlist/">Your dossier</a>
+          <a href="/privacy/">{privacy.link}</a>
         </nav>
         <p class="binary" aria-hidden="true">01010011 01000101 01000101 01001011</p>
         <p>This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users is property of its respective owners. <a href="https://robertsspaceindustries.com/">Official Star Citizen site</a></p>
