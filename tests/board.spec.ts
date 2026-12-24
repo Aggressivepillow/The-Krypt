@@ -375,7 +375,7 @@ test('another database user cannot read the requests, even when allowed to', asy
 test('the board needs a session and a database', async ({ page, browser }) => {
   for (const path of ['/board/', '/board/new/', '/board/1/']) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/enlist\/$/);
+    await expect(page).toHaveURL(`${SITE}/enlist/?next=${encodeURIComponent(path)}`);
   }
   await expect(page.getByText('strikes them')).toBeVisible();
   // A session from before the board has no ID in it, so its owner signs in again.
@@ -384,7 +384,7 @@ test('the board needs a session and a database', async ({ page, browser }) => {
     .sign(new TextEncoder().encode('only-for-tests-only-for-tests-only-for-tests'));
   await page.context().addCookies([{ name: 'krypt', value: old, url: SITE }]);
   await page.goto('/board/');
-  await expect(page).toHaveURL(/\/enlist\/$/);
+  await expect(page).toHaveURL(`${SITE}/enlist/?next=%2Fboard%2F`);
 
   // The site on this port has sign-in but no database, or one that does not answer.
   for (const [port, message] of [[4323, 'not up yet'], [4324, 'does not answer']] as const) {
