@@ -343,18 +343,30 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until the Architekt strikes them, so ask if you want yours gone. The Architekt may keep a private copy of this, without details or places, in case the database is lost.',
+  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until you take your name out from your dossier, or the Architekt strikes them. A private copy of this, without details or places, is kept in case the database is lost.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
     refused: 'You turned back at Discord. Nothing was kept.',
     discord: 'Discord did not answer properly. Try again in a minute.',
+    forgotten: 'Your name is off the board and the claims, and you are signed out.',
   } as Record<string, string>,
 };
 
 export const dossier = {
   greeting: 'Your name is in the ledger.',
   seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
+  /** Taking a member out of the database. See src/server/forget.ts. */
+  forget: {
+    ask: 'Forget me',
+    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. The titles of your own requests are erased. This cannot be undone.',
+    sure: 'Yes, forget me',
+    busy: 'You are still on a job that is not finished, or the treasury still owes or holds money of yours. Finish the job or hand it back, or ask the Architekt. Then try again.',
+    broken: 'The ledger does not answer, so nothing was changed. Try again in a minute.',
+    /** What stands in the ledger where a forgotten member was. */
+    name: 'Forgotten member',
+    title: 'Erased',
+  },
 };
 
 /** The request board. The keys are used by src/server/board.ts, so change only the wording. */
@@ -681,4 +693,27 @@ export const discord = {
     note: 'A few words',
     entry: 'The number of the entry',
   },
+};
+
+/** What the site keeps about people, at /privacy/. Change it whenever what is stored changes. */
+export const privacy = {
+  title: 'What we keep',
+  link: 'Privacy',
+  text: 'As little as we can. There is no advertising, no visitor tracking and nothing is sold.',
+  sections: [
+    { name: 'Signing in', text: [enlist.kept] },
+    { name: 'The board and the claims', text: [enlist.keptByBoard] },
+    { name: 'The vault', text: ['The doors keep your place in cookies in your browser, and nowhere else.'] },
+    {
+      name: 'The host',
+      text: ['The site runs on Vercel and its database on Neon. Like any web host, Vercel records technical details of visits, such as your IP address, for a while.'],
+    },
+    {
+      name: 'Getting yours removed',
+      text: [
+        'Sign in and press "Forget me" at the foot of your dossier. It works once none of your jobs are still open and the treasury owes and holds nothing of yours.',
+        'Copies of the ledger made before then still hold your name until the Architekt deletes them. So does anything another member wrote about you in a claim: ask the Architekt, in our Discord.',
+      ],
+    },
+  ],
 };

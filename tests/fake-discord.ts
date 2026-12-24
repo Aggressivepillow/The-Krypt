@@ -20,7 +20,9 @@ const codes = new Map<string, { who: string; challenge: string }>();
 const tokens = new Map<string, string>();
 let count = 0;
 const answers = new Map<string, unknown>();
-const posted: object[] = [];
+const notices: object[] = [];
+// What the site last posted through the webhook.
+let posted = '';
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
@@ -36,18 +38,23 @@ createServer(async (req, res) => {
     if (answer && req.method === 'PATCH') answers.set(answer[1]!, sent);
     else if (path === '/guilds/50005/channels') return json(200, [{ id: '700', name: 'brokers-table', type: 0 }, { id: '701', name: 'jobs', type: 0 }]);
     else if (path === '/users/@me/channels') return json(200, { id: `dm-${sent.recipient_id}` });
-    else if (/^\/channels\/[\w-]+\/messages$/.test(path)) posted.push({ channel: path.split('/')[2]!, ...sent });
+    else if (/^\/channels\/[\w-]+\/messages$/.test(path)) notices.push({ channel: path.split('/')[2]!, ...sent });
     else if (path.startsWith('/guilds/50005/members/')) return json(404, {});
     else return json(404, {});
     return json(200, {});
   }
   if (url.pathname === '/answer') return json(200, answers.get(url.searchParams.get('token')!) ?? null);
-  if (url.pathname === '/posted') return json(200, posted);
+  if (url.pathname === '/posted') return json(200, notices);
 
   const body = new URLSearchParams(text);
   const who = tokens.get((req.headers.authorization ?? '').replace('Bearer ', ''));
 
   if (url.pathname === '/ready') return json(200, { live: tokens.size });
+
+  if (url.pathname === '/api/webhooks/1/test') {
+    if (req.method === 'POST') posted = text;
+    return res.writeHead(200, { 'content-type': 'text/plain' }).end(posted);
+  }
 
   if (url.pathname === '/oauth2/authorize') {
     const q = url.searchParams;

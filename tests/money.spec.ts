@@ -1,7 +1,10 @@
 /** The treasury's ledger in Discord. Its totals are shared, so these run one after another. */
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { SignJWT } from 'jose';
 import { nextPayday } from '../src/server/payday';
 import { signed } from './bot-keys';
+
+test.describe.configure({ mode: 'serial' });
 
 const FAKE = 'http://localhost:4330';
 let count = 0;
@@ -87,4 +90,38 @@ test('payouts fall on Friday at 5 pm Eastern, in winter and in summer', () => {
   expect(next('2027-06-01T12:00:00Z')).toBe('2027-06-04T21:00:00.000Z');
   // The week the clocks go forward.
   expect(next('2027-03-13T12:00:00Z')).toBe('2027-03-19T21:00:00.000Z');
+});
+
+test('"Forget me" waits for money on its way, then takes the name out of the treasury', async ({ request, browser }) => {
+  const owner = { id: unique(), roles: ['90003'] };
+  const member = { id: unique(), roles: [] };
+  const name = `Gone ${member.id}`;
+  const ledger = (sub: string, values: Record<string, string | number>) =>
+    send(request, owner, 2, {
+      name: 'ledger',
+      options: [{ name: sub, options: options({ member: member.id, ...values }) }],
+      resolved: { users: { [member.id]: { id: member.id, username: name } } },
+    });
+  await ledger('owe', { amount: '70', note: 'bonus' });
+
+  const value = await new SignJWT({ name, roles: [] })
+    .setProtectedHeader({ alg: 'HS256' }).setIssuer('the-krypt').setSubject(member.id).setExpirationTime('1h')
+    .sign(new TextEncoder().encode('only-for-tests-only-for-tests-only-for-tests'));
+  const context = await browser.newContext();
+  await context.addCookies([{ name: 'krypt', value, url: 'http://localhost:4321', httpOnly: true, sameSite: 'Lax' }]);
+  const page = await context.newPage();
+  const forget = async () => {
+    await page.goto('http://localhost:4321/dossier/');
+    await page.locator('summary', { hasText: 'Forget me' }).click();
+    await page.getByRole('button', { name: 'Yes, forget me' }).click();
+  };
+  await forget();
+  await expect(page.getByText('the treasury still owes')).toBeVisible();
+
+  await send(request, owner, 3, { custom_id: `paid:${member.id}:70` });
+  await forget();
+  await expect(page.getByText('the treasury still owes')).toBeHidden();
+  const shown = (await send(request, owner, 2, { name: 'ledger', options: [{ name: 'show', options: [] }] })).content;
+  expect(shown).not.toContain(name);
+  expect(shown).toContain('Forgotten member');
 });
