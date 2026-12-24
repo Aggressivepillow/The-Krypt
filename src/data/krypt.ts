@@ -111,40 +111,109 @@ export const architekt = {
   tagline: 'Omniscient',
 };
 
-/**
- * The rank ladder, lowest first. This list is the only place that sets the names, their order
- * and how many finished jobs each one takes.
- * A rank without a number is given by hand: connect its id to a Discord role in DISCORD_ROLES.
- */
 export interface Rank {
   id: string;
   name: string;
+  /** Missing for a rank that is given by hand. */
   jobs?: number;
   line: string;
+  /** Said by someone in the Verse, printed under the rank like the text on a card. */
+  lore: { quote: string; by: string };
 }
 
-export const ranks: Rank[] = [
-  { id: 'shade', name: 'Shade', jobs: 0, line: 'Something stood here. It left a mark on the wall.' },
-  { id: 'apparition', name: 'Apparition', jobs: 3, line: 'Someone saw you once. They are less sure every day.' },
-  { id: 'poltergeist', name: 'Poltergeist', jobs: 10, line: 'Nobody saw you. The koffer moved anyway.' },
-  { id: 'phantom', name: 'Phantom', jobs: 25, line: 'Four witnesses, four different faces.' },
-  { id: 'wraith', name: 'Wraith', jobs: 50, line: 'Comms go quiet when you dock, and nobody can say why.' },
-  { id: 'revenant', name: 'Revenant', jobs: 100, line: 'They have killed you twice. You were early to both funerals.' },
-  { id: 'voidwalker', name: 'Voidwalker', line: 'There is no record of you. We checked.' },
+/** Finished jobs needed for each step. Recruits and callouts come up less often than jobs on the board. */
+const often = [0, 3, 10, 25, 50, 100];
+const seldom = [0, 1, 3, 6, 12, 25];
+
+const climb = (needs: number[], steps: [name: string, line: string, quote: string, by: string][]): Rank[] =>
+  steps.map(([name, line, quote, by], step) => ({ id: name.toLowerCase(), name, jobs: needs[step]!, line, lore: { quote, by } }));
+
+/**
+ * One rank ladder for each working role, lowest first. This file is the only place that sets the
+ * names, their order and how many finished jobs each one takes. The id is the role's id.
+ */
+export const ladders: { id: string; ranks: Rank[] }[] = [
+  {
+    id: 'runner',
+    ranks: climb(often, [
+      ['Shade', 'Something stood here. It left a mark on the wall.', 'Camera four shows a scuffed bulkhead. It was clean at shift change.', 'station security log'],
+      ['Apparition', 'Someone saw you once. They are less sure every day.', 'Tall. No, short. Had a helmet on. Did they have a helmet on?', 'cargo deck witness'],
+      ['Poltergeist', 'Nobody saw you. The koffer moved anyway.', 'I sealed that locker myself. It\'s still sealed. It\'s just empty.', 'quartermaster'],
+      ['Raiju', 'You docked before the message saying you had left.', 'Don\'t send word you\'re expecting them. They\'re already at the airlock.', 'advice to new brokers'],
+      ['Wraith', 'Comms go quiet when you dock, and nobody can say why.', 'Every channel dropped to hiss for forty seconds. Then pad six was empty again.', 'traffic controller'],
+      ['Revenant', 'They have killed you twice. You were early to both funerals.', 'You wake up in the clinic. Most people need a minute. That one asks for the time.', 'med bay tech'],
+    ]),
+  },
+  {
+    id: 'broker',
+    ranks: climb(often, [
+      ['Mare', 'People sleep badly after agreeing to your price.', 'It was a fair number. I\'ve checked it every night since.', 'salvage captain'],
+      ['Witch', 'You knew what they would pay before they did.', 'I hadn\'t opened my mouth. The figure was already on the slate.', 'mining foreman'],
+      ['Jinn', 'They got exactly what they asked for.', 'Next time, ask for your crew back alive AND speaking to you.', 'overheard at a bar'],
+      ['Sorcerer', 'Both sides think they won.', 'Two captains bought each other a drink. Neither knows what for.', 'bartender'],
+      ['Magus', 'You sold a rumor in the morning. By night it was true.', 'Fuel prices doubled by second shift. There had been no shortage at first shift.', 'refinery clerk'],
+      ['Demon', 'Nobody reads the terms twice. They remember them.', 'Read it again? Why? I can still see it when I close my eyes.', 'former client'],
+    ]),
+  },
+  {
+    id: 'harvester',
+    ranks: climb(often, [
+      ['Spectre', 'You were in the room. The logs say it was empty.', 'Door opened once, closed once. Zero occupants. The coffee was gone.', 'night watch report'],
+      ['Yokai', 'People tell you things, then wonder who you were.', 'Nice kid. Asked about my route. Why did I give them my route?', 'hauler'],
+      ['Phantasm', 'Your tips arrive before the thing has happened.', 'The message was about the ambush. It was stamped an hour before anyone planned one.', 'convoy lead'],
+      ['Hantu', 'Dead terminals answer you.', 'That console has had no power since the hull breach. It asked them how they\'d been.', 'salvage diver'],
+      ['Dybbuk', 'You have been inside their systems so long they call you by a staff number.', 'Ask 4471, they\'ve been here longest. Who hired them? No idea.', 'corporate new-hire briefing'],
+      ['Mistspeaker', 'They remember talking to you, but not what they said.', 'Lovely conversation. I woke up with a headache and new access codes to change.', 'dock officer'],
+    ]),
+  },
+  {
+    id: 'ambassador',
+    ranks: climb(seldom, [
+      ['Whisper', 'People have heard of you. They are not sure from whom.', 'There\'s work, if you want it. Don\'t ask who told me.', 'heard in a transit lift'],
+      ['Omen', 'When you sit down, someone\'s life is about to change.', 'Bad week, then that stranger orders you a drink. Every time.', 'bartender'],
+      ['Usher', 'You know which door, and you hold it open.', 'They didn\'t push. They just stood by the hatch like I\'d already decided.', 'new runner'],
+      ['Summoner', 'You say a name and they come.', 'I\'d sworn off courier work. Then they asked for me by my old callsign.', 'retired pilot'],
+      ['Shepherd', 'Nobody you bring in gets lost.', 'Forty jumps from anywhere, dead reactor. Guess who\'d already sent a tug.', 'broker'],
+      ['Ferryman', 'Those who cross with you do not go back.', 'Fare\'s nothing. The trip back is what they don\'t sell.', 'dock graffiti'],
+    ]),
+  },
+  {
+    id: 'hit-squad',
+    ranks: climb(seldom, [
+      ['Mourner', 'You attend. So far that is all.', 'Quiet one at the back of the bar, all in black. Never touched the drink.', 'bartender'],
+      ['Gravedigger', 'You make room before it is needed.', 'They reserved a clinic bed in my name. I\'m not sick.', 'debtor'],
+      ['Coroner', 'You decide how it gets written down.', 'The report says decompression. I was there. I\'m not correcting it.', 'deck officer'],
+      ['Embalmer', 'What you leave behind looks untouched.', 'Ship\'s fine. Lights on, coffee warm. It\'s the crew that\'s very, very quiet.', 'boarding report'],
+      ['Undertaker', 'You are polite. That is the worst part.', 'They asked how my flight was. Then they asked about my family.', 'hauler'],
+      ['Pallbearer', 'Something leaves with you. They choose what.', 'Four of them, black suits, no hurry. You get until the airlock cycles.', 'station saying'],
+    ]),
+  },
 ];
+
+/**
+ * Stands above every ladder. It is given by hand: connect its id to a Discord role in
+ * DISCORD_ROLES.
+ */
+export const voidwalker: Rank = {
+  id: 'voidwalker',
+  name: 'Voidwalker',
+  line: 'There is no record of you. We checked.',
+  lore: { quote: 'Run the name again. No hull, no clinic file, not even a docking fine.', by: 'records clerk' },
+};
 
 export const ladder = {
   title: 'The ranks',
   text: 'The higher you climb, the less anyone can say about you.',
-  first: 'With your first role',
+  first: 'With the role',
   byHand: 'Named by the Architekt',
   how: 'How you climb',
   rules: [
+    'Every role has its own ladder. A job counts toward the role you did it in, so two roles means two ranks.',
     'A job counts once the koffer is received. The broker, the harvester and the runner on it each get one.',
     'It takes at least two of us. A job that one member did alone, from price to delivery, does not count.',
     'Ambassadors and the hit squad claim their work: one job for each recruit who finished a first job, one for each callout settled. It counts once the Architekt confirms it.',
-    'Seekers are clients, so they have no rank. The first one comes with your first role.',
-    'Your rank is shown on your dossier.',
+    'Seekers are clients, so they have no rank. Each ladder starts when you are given the role.',
+    'Your ranks are shown on your dossier.',
   ],
   cost: {
     title: 'What a rank costs',

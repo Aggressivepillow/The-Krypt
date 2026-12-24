@@ -189,18 +189,29 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .scroll article p, .scroll .how li { margin-top: 16px; max-width: 66ch; }
 .scroll article h2, .scroll .how h2 { font-size: clamp(32px, 4.5vw, 44px); }
 .how li { color: var(--ash); }
-.rungs { margin-top: 44px; border-top: 1px solid var(--edge); }
-.rungs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--edge); }
-.rungs h2 { font-size: clamp(32px, 5vw, 46px); }
-.rungs p { grid-column: 1 / -1; color: var(--ash); }
-.rungs .above h2 { color: var(--lilac); }
-/* The higher the rank, the fainter the name. The faintest is --line, which stays readable. */
-.rungs li:nth-last-child(2) h2 { color: color-mix(in srgb, var(--line) 15%, var(--bone)); }
-.rungs li:nth-last-child(3) h2 { color: color-mix(in srgb, var(--line) 30%, var(--bone)); }
-.rungs li:nth-last-child(4) h2 { color: color-mix(in srgb, var(--line) 48%, var(--bone)); }
-.rungs li:nth-last-child(5) h2 { color: color-mix(in srgb, var(--line) 65%, var(--bone)); }
-.rungs li:nth-last-child(6) h2 { color: color-mix(in srgb, var(--line) 82%, var(--bone)); }
-.rungs li:not(.above):nth-last-child(n + 7) h2 { color: var(--line); }
+.title .of { font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
+.ladder-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 28px; }
+.ladder-links a { line-height: 44px; color: var(--ash); text-underline-offset: 5px; }
+.ladder { margin-top: 56px; scroll-margin-top: 90px; }
+.ladder > h2 { font-size: clamp(32px, 4.5vw, 44px); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; margin-top: 20px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--edge); }
+.card h2, .card h3 { font-size: 34px; line-height: 1.1; }
+.card span, .card > p { color: var(--ash); }
+.above .card:first-child h2 { color: var(--lilac); }
+/* The lore sits at the foot of the card, under a rule. */
+.card .flavor { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--edge); }
+.flavor { margin: 12px 0; font-style: italic; color: var(--bone); }
+.flavor p::before { content: '\201C'; }
+.flavor p::after { content: '\201D'; }
+.flavor cite { display: block; margin-top: 4px; font-size: .9em; color: var(--ash); }
+.flavor cite::before { content: '\2014\00A0'; }
+/* The higher the rank, the fainter the name. The faintest still reads. */
+.ladder .card:nth-child(2) h3 { color: color-mix(in srgb, var(--line) 15%, var(--bone)); }
+.ladder .card:nth-child(3) h3 { color: color-mix(in srgb, var(--line) 30%, var(--bone)); }
+.ladder .card:nth-child(4) h3 { color: color-mix(in srgb, var(--line) 48%, var(--bone)); }
+.ladder .card:nth-child(5) h3 { color: color-mix(in srgb, var(--line) 65%, var(--bone)); }
+.ladder .card:nth-child(6) h3 { color: color-mix(in srgb, var(--line) 82%, var(--bone)); }
 
 /* Claims */
 .ledger.claims li { grid-template-columns: minmax(0, 1fr) auto; }
@@ -236,7 +247,8 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 
 /* Terminal toys, see src/scripts/extras.ts. */
 .jump, .blackout { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
-.jump { width: 100%; height: 100%; }
+.title .of { font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
+.ladder-links { width: 100%; height: 100%; }
 .blackout { background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 60px, color-mix(in srgb, var(--night) 97%, transparent) 210px); }
 @media print { .jump, .blackout { display: none; } }
 
@@ -337,7 +349,7 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .held img { width: 112px; }
   .squad { grid-template-columns: minmax(0, 1fr); }
   .squad ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rungs li, .ledger.claims li { grid-template-columns: minmax(0, 1fr); }
+  .ledger.claims li { grid-template-columns: minmax(0, 1fr); }
   .judge { margin-left: -14px; }
   .ledger { padding-block: 40px; }
   .ledger li { grid-template-columns: 72px minmax(0, 1fr); gap: 6px 16px; }

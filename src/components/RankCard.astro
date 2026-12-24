@@ -1,0 +1,19 @@
+---
+import type { Rank } from '../data/krypt';
+
+interface Props {
+  rank: Rank;
+  needs: string;
+}
+
+const { rank, needs } = Astro.props;
+---
+<li class="card">
+  <h3>{rank.name}</h3>
+  <span>{needs}</span>
+  <p>{rank.line}</p>
+  <blockquote class="flavor">
+    <p>{rank.lore.quote}</p>
+    <cite>{rank.lore.by}</cite>
+  </blockquote>
+</li>
