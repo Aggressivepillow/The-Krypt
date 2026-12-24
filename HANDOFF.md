@@ -1,6 +1,7 @@
 # Handoff
 
-- **Objective:** none open. The redrawn scenes and rank art (PR 19) are live. On 2026-12-23 the owner approved a new squad leader portrait (`squad-leader.webp`, a gruff military man in the suit) a younger combat medic with a med gun (`squad-medic.webp`) and a weapons specialist holding the game's Arrowhead rifle (`squad-weapons.webp`; the rifle and the medic's ParaMed med gun are Cloud Imperium's own images, used knowing they may not be cleared for fansites, so replace them if they ask). A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
+- **Objective:** on the night of 2026-12-24 the owner asked for as many improvements as possible while they slept, published as needed. Work branch `claude/project-thread-4s7ice`.
+- **Pictures:** the squad leader, combat medic (holding the game's ParaMed med gun) and weapons specialist (the game's Arrowhead rifle) were approved on 2026-12-23. The med gun and rifle are Cloud Imperium's own, used knowing they may not be cleared for fansites, so replace them if Cloud Imperium asks. A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9` is the default branch and the live site. Work is done on other branches and merged into it.
@@ -10,7 +11,7 @@
 - **Ranks and stories:** `/ranks/`, `/lore/` and the rank on the dossier. The owner chose to put them live as they are on 2026-12-22. All names, job counts and stories are in `src/data/krypt.ts`. Each role has its own six ranks, counted from the part the member did, with Voidwalker above them all. The owner chose the names on 2026-12-23.
 - **Terminal toys:** `src/scripts/extras.ts`, for fun only and unconnected to the trail. The owner approved them on 2026-12-23.
 - **Claims:** `/claims/`, put live with the owner's go-ahead on 2026-12-23. Ambassadors claim recruits, the hit squad claims callouts, and each one the Architekt confirms counts as a job. The first use after its deploy creates a `claims` table.
-- **Validation:** type check clean; 164 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Every page and the airlock were also looked over by script in Firefox 162 and WebKit 2.52 (Safari's engine, on Linux) on 2026-12-23, at computer, phone and tablet sizes. Not checked: real Safari, a real phone, sound in Firefox (the test machine gave it no audio), and how the door sound is heard through speakers. On 2026-12-23 the pages were also screenshotted at 320, 390, 768 and 1280 pixels wide in Chromium, and checked with axe at 390 and 1280.
+- **Validation:** type check clean; 168 browser tests pass in Chromium at desktop and phone size. Sign-in is tested against `tests/fake-discord.ts` only, never against the real Discord. The board is tested against PGlite and a local Postgres 16. Every page and the airlock were also looked over by script in Firefox 162 and WebKit 2.52 (Safari's engine, on Linux) on 2026-12-23, at computer, phone and tablet sizes. Not checked: real Safari, a real phone, sound in Firefox (the test machine gave it no audio), and how the door sound is heard through speakers. On 2026-12-24 every page, signed in and out, was screenshotted at 390 and 1280 pixels wide in Chromium, checked for sideways overflow at 320, 390, 768 and 1280, and checked with axe at 390 and 1280, with no findings.
 
 ## Decisions
 
@@ -36,11 +37,9 @@
 
 ## Outstanding
 
-- The hit squad needs a Discord role, connected as `hit-squad` in `DISCORD_ROLES`, before anyone can claim a callout.
 - Taking a rank away and keeping jobs for a rank are not built.
-- The trail needs `DISCORD_INVITE` in Vercel for Production, followed by a redeploy. The invite does not exist yet, so solvers are told to come back.
 - Neon's own sign-in service is on for that database, and the site does not use it. Row-level security keeps the board's table closed to it; keep that on.
-- The Discord server and all five roles (architekt, ambassador, broker, harvester, runner) are connected in Vercel. Only a member with each role signing in can confirm them.
+- The Discord server, all seven roles (architekt, ambassador, broker, harvester, runner, hit-squad, voidwalker) and the invite are set in Vercel. Only a member with each role signing in can confirm the roles.
 - `npm audit` reports moderate advisories in `css-what`, a build-time dependency of Astro. It is not shipped to visitors. Update when Astro does.
 - `npm audit` also reports a high advisory in `domutils` (through Astro's `svgo`), a build-time dependency with no compatible fix yet.
 - The free plan has a daily deploy limit, shared with the other projects in the same Vercel team. A push over the limit is not deployed later by itself: redeploy it by hand.
