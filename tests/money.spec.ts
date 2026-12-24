@@ -78,6 +78,29 @@ test('the treasury records what it holds, owes and pays, and each member sees on
   const bonus = await ledger('owe', { amount: '50', note: 'bonus' }, runner);
   const entry = Number(new RegExp(`#(\\d+) Owed to \`user${runner.id}\`: 50 aUEC`).exec(bonus.content)![1]);
   expect((await ledger('undo', { entry })).content).toContain('Done.');
+
+  // A group run: 1000 less the treasury's 15 percent, between two, after the crew is chosen.
+  expect((await command(broker, 'split', { total: '1000' })).content).toContain('not yours to do');
+  const draft = await command(owner, 'split', { total: '1,000' });
+  expect(draft.content).toContain('Choose who was on the run');
+  const id = draft.components[0]!.components[0]!.custom_id.split(':')[1]!;
+  const chosen = await send(request, owner, 3, {
+    custom_id: `crew:${id}`,
+    values: [harvester.id, runner.id, 'a-bot'],
+    resolved: { users: {
+      [harvester.id]: { id: harvester.id, username: `user${harvester.id}` },
+      [runner.id]: { id: runner.id, username: `user${runner.id}` },
+      'a-bot': { id: 'a-bot', username: 'helper', bot: true },
+    } },
+  });
+  expect(chosen.content).toContain('2 on the run, 425 aUEC each');
+  const record = chosen.components.at(-1)!.components[0]!.custom_id;
+  expect((await click(harvester, record)).content).toContain('not yours to do');
+  expect((await click(owner, record)).content).toContain('Recorded');
+  // A second press writes nothing.
+  expect((await click(owner, record)).content).toContain('already recorded');
+  expect((await command(harvester, 'owed')).content).toContain('You are owed: 425 aUEC');
+  expect((await ledger('show')).content).toContain('On the treasury account: 1,600 aUEC');
 });
 
 test('payouts fall on Friday at 5 pm Eastern, in winter and in summer', () => {

@@ -20,6 +20,8 @@
 
 ## Decisions
 
+- Org tools (asked for by the owner on 2026-12-24, branch `claude/project-thread-akapt2`, stacked on PR 38): `/op`, `/split`, `/tonight` and `/price` in Discord. Chosen while building and not yet confirmed: only the Architekt posts operations and splits; a crew is at most 25; a split keeps the treasury's 15% unless told otherwise and writes the total as received; availability lasts four hours and only brokers and the Architekt see the list; old operations are removed after 30 days. The "forget me" work on another branch must also cover `op_seats`, `ready` and the crew in `splits` once both are merged.
+
 - The owner chose Discord for sign-in. No passwords: a signed cookie holds the Discord ID, display name and Krypt roles for one day. Cookies from before the board have no ID, so their owners sign in once more.
 - A board or claims page asks for sign-in and then leads back to itself. Only the addresses listed in `session.ts` can be led back to.
 - Discord's access token is revoked as soon as the name and roles are read.

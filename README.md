@@ -77,6 +77,13 @@ The board, claims and ranks also work inside the Discord server. Discord sends e
 5. In the developer portal, set **Interactions Endpoint URL** to `<SITE_URL>/discord/interactions`.
 6. In `#seekers-hall`, type `/panel` once to put the buttons there.
 
+### Operations, availability and prices
+
+- `/op` (Architekt) posts an operation with its start time in US Eastern. Members press a seat, up to 25 of them.
+- `/split` (Architekt) shares the take of a group run. Give the total, and an operation to start from its crew. It writes the total as received and each share as owed; the treasury keeps 15% unless another percent is given.
+- `/tonight` lets harvesters and runners list themselves for four hours. Brokers and the Architekt see the list.
+- `/price` shows brokers what a cargo trades for, from the public [UEX API](https://uexcorp.space/api). It needs no setting.
+
 ### The treasury ledger
 
 aUEC is moved by hand in the game; the ledger writes it down. Only the Architekt can use `/ledger`, and every member can use `/owed`.

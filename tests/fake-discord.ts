@@ -21,6 +21,7 @@ const tokens = new Map<string, string>();
 let count = 0;
 const answers = new Map<string, unknown>();
 const posted: object[] = [];
+const followups = new Map<string, unknown>();
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
@@ -33,7 +34,9 @@ createServer(async (req, res) => {
     const sent = text ? JSON.parse(text) : undefined;
     const path = url.pathname.replace('/api/v10', '');
     const answer = /^\/webhooks\/10001\/([\w.-]+)\/messages\/@original$/.exec(path);
+    const followup = /^\/webhooks\/10001\/([\w.-]+)$/.exec(path);
     if (answer && req.method === 'PATCH') answers.set(answer[1]!, sent);
+    else if (followup && req.method === 'POST') followups.set(followup[1]!, sent);
     else if (path === '/guilds/50005/channels') return json(200, [{ id: '700', name: 'brokers-table', type: 0 }, { id: '701', name: 'jobs', type: 0 }]);
     else if (path === '/users/@me/channels') return json(200, { id: `dm-${sent.recipient_id}` });
     else if (/^\/channels\/[\w-]+\/messages$/.test(path)) posted.push({ channel: path.split('/')[2]!, ...sent });
@@ -42,6 +45,14 @@ createServer(async (req, res) => {
     return json(200, {});
   }
   if (url.pathname === '/answer') return json(200, answers.get(url.searchParams.get('token')!) ?? null);
+  if (url.pathname === '/followup') return json(200, followups.get(url.searchParams.get('token')!) ?? null);
+  // Stands in for the UEX price list.
+  if (url.pathname === '/2.0/commodities') {
+    return json(200, { status: 'ok', data: [
+      { id: 1, name: 'Laranite', price_buy: 2700.4, price_sell: 3100, is_illegal: 0 },
+      { id: 2, name: 'WiDoW', price_buy: 0, price_sell: 25000, is_illegal: 1 },
+    ] });
+  }
   if (url.pathname === '/posted') return json(200, posted);
 
   const body = new URLSearchParams(text);

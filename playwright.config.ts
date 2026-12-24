@@ -13,6 +13,7 @@ const signIn = {
   DISCORD_PUBLIC_KEY: PUBLIC_KEY,
   DISCORD_BOT_TOKEN: BOT_TOKEN,
   DISCORD_URL: 'http://localhost:4330',
+  UEX_URL: 'http://localhost:4330',
   TRAIL,
   DISCORD_INVITE: 'https://discord.gg/not-a-real-invite',
   DATABASE_URL: process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres',
