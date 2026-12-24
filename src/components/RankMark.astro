@@ -1,0 +1,12 @@
+---
+/** The insignia of a rank: six marks, one lit for each step climbed. The rank above the ladders lights all of them. */
+import { ladders, type Rank } from '../data/krypt';
+
+interface Props { rank: Rank }
+
+const found = ladders.flatMap(({ ranks }) => ranks.map(({ id }, step) => ({ id, lit: step + 1, of: ranks.length }))).find(({ id }) => id === Astro.props.rank.id);
+const { lit, of } = found ?? { lit: 6, of: 6 };
+---
+<svg class="mark" viewBox={`0 0 ${of * 14 - 2} 16`} width={of * 14 - 2} height="16" aria-hidden="true">
+  {Array.from({ length: of }, (_, i) => <path class={i < lit ? 'lit' : undefined} d={`M${i * 14 + 6} 1l5 7-5 7-5-7z`} />)}
+</svg>

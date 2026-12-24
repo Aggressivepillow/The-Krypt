@@ -1,17 +1,18 @@
 ---
+import Art from '../components/Art.astro';
 import RankCard from '../components/RankCard.astro';
 import { architekt, hitSquad, ladder, ladders, lore, roles, voidwalker } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 
 const needs = (jobs: number) => (jobs === 0 ? ladder.first : jobs === 1 ? '1 job finished' : `${jobs} jobs finished`);
-const groups = ladders.map(({ id, ranks }) => ({ id, ranks, name: [...roles, hitSquad].find((role) => role.id === id)!.name }));
+const groups = ladders.map(({ id, ranks }) => ({ id, ranks, role: [...roles, hitSquad].find((role) => role.id === id)! }));
 ---
 <Page title="The ranks | The Krypt" description={ladder.text}>
   <section class="scroll">
     <h1>{ladder.title}</h1>
     <p>{ladder.text}</p>
     <p class="ladder-links">
-      {groups.map(({ id, name }) => <a href={`#${id}`}>{name}</a>)}
+      {groups.map(({ id, role: { name } }) => <a href={`#${id}`}>{name}</a>)}
     </p>
     <ul class="cards above">
       <li class="card">
@@ -20,9 +21,12 @@ const groups = ladders.map(({ id, ranks }) => ({ id, ranks, name: [...roles, hit
       </li>
       <RankCard rank={voidwalker} needs={ladder.byHand} />
     </ul>
-    {groups.map(({ id, name, ranks }) => (
+    {groups.map(({ id, role: { name, art }, ranks }) => (
       <section class="ladder" id={id}>
-        <h2>{name}</h2>
+        <div class="crest">
+          <Art name={art[0]!} />
+          <h2>{name}</h2>
+        </div>
         <ol class="cards">
           {ranks.map((rank) => <RankCard rank={rank} needs={needs(rank.jobs!)} />)}
         </ol>

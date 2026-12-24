@@ -1,5 +1,6 @@
 ---
 import type { Rank } from '../data/krypt';
+import RankMark from './RankMark.astro';
 
 interface Props {
   rank: Rank;
@@ -9,6 +10,7 @@ interface Props {
 const { rank, needs } = Astro.props;
 ---
 <li class="card">
+  <RankMark rank={rank} />
   <h3>{rank.name}</h3>
   <span>{needs}</span>
   <p>{rank.line}</p>
