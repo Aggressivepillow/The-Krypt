@@ -20,11 +20,11 @@ const codes = new Map<string, { who: string; challenge: string }>();
 const tokens = new Map<string, string>();
 let count = 0;
 const answers = new Map<string, unknown>();
-const posted: object[] = [];
+const notices: object[] = [];
+// What the site last posted through the webhook.
+let posted = '';
 /** The members that the daily shout-outs look up, as a test sets them. */
 const members = new Map<string, unknown>();
-// What the site last posted through the webhook.
-let hooked = '';
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
@@ -44,7 +44,7 @@ createServer(async (req, res) => {
       { id: '703', name: 'reports', type: 0, permission_overwrites: [{ id: '50005', deny: '1024' }] },
     ]);
     else if (path === '/users/@me/channels') return json(200, { id: `dm-${sent.recipient_id}` });
-    else if (/^\/channels\/[\w-]+\/messages$/.test(path)) posted.push({ channel: path.split('/')[2]!, ...sent });
+    else if (/^\/channels\/[\w-]+\/messages$/.test(path)) notices.push({ channel: path.split('/')[2]!, ...sent });
     else if (path.startsWith('/guilds/50005/members/')) {
       const found = members.get(path.split('/').pop()!);
       return found ? json(200, found) : json(404, {});
@@ -54,7 +54,7 @@ createServer(async (req, res) => {
     return json(200, {});
   }
   if (url.pathname === '/answer') return json(200, answers.get(url.searchParams.get('token')!) ?? null);
-  if (url.pathname === '/posted') return json(200, posted);
+  if (url.pathname === '/posted') return json(200, notices);
   if (url.pathname === '/member' && req.method === 'POST') {
     const member = JSON.parse(text);
     members.set(member.user.id, member);

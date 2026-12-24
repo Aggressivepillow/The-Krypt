@@ -5,27 +5,29 @@ import type { Visitor } from './discord';
 
 /**
  * Takes a member out of the database. Finished jobs stay, because the others who worked on them
- * earn rank from them, and so does the treasury's history, but the member's ID and name are
- * swapped for a random mark and the seeker's titles are erased. Their claims, their wish for
- * shout-outs and what was noted about notices to them are deleted. Nobody who is still owed aUEC
- * can be forgotten, or there would be no one to pay. A table that gains a member's ID or name
+ * earn rank from them, but the member's ID and name are swapped for a random mark and the
+ * seeker's titles are erased. Their claims and their wish for shout-outs are deleted. A table that gains a member's ID or name
  * has to be added here.
  */
-export async function forget(visitor: Visitor): Promise<'gone' | 'busy' | 'owed'> {
+export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
   // A job that should have closed by now does not hold anyone back.
   await tidy();
   // One new mark each time. The same mark in two parts of a job keeps the count of who did it right.
   const mark = `gone:${crypto.randomUUID()}`;
-  // One statement, so that nothing is half done. With a job still open, or money owed, it changes nothing.
-  const [row] = await query<{ busy: boolean; owed: boolean }>(
-    `WITH due AS MATERIALIZED (
-       SELECT money_due($1) > 0 AS owed
-     ), open AS (
-       SELECT 1 FROM requests
-       WHERE $1 IN (seeker_id, broker_id, harvester_id, runner_id) AND status NOT IN ('closed', 'withdrawn', 'called-off')
-       LIMIT 1
-     ), busy AS MATERIALIZED (
-       SELECT 1 FROM open UNION ALL SELECT 1 FROM due WHERE owed
+  // One statement, so that nothing is half done. With a job still open it changes nothing.
+  const [row] = await query<{ busy: boolean }>(
+    `WITH busy AS MATERIALIZED (
+       (SELECT 1 FROM requests
+        WHERE $1 IN (seeker_id, broker_id, harvester_id, runner_id) AND status NOT IN ('closed', 'withdrawn', 'called-off')
+        LIMIT 1)
+       -- Money still on its way, to the member or back to them, needs their name.
+       UNION ALL
+       SELECT 1 FROM money WHERE member_id = $1
+       GROUP BY member_id HAVING sum(CASE kind WHEN 'owe' THEN amount WHEN 'out' THEN -amount ELSE 0 END) > 0
+       UNION ALL
+       (SELECT 1 FROM money i WHERE i.member_id = $1 AND i.kind = 'in' AND i.job IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM money o WHERE o.kind = 'owe' AND o.job = i.job)
+        LIMIT 1)
      ), jobs AS (
        UPDATE requests SET
          title = CASE WHEN seeker_id = $1 THEN $5 ELSE title END,
@@ -43,14 +45,17 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy' | 'owed'
      ), gone AS (
        DELETE FROM claims WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), ledger AS (
-       UPDATE money SET member_id = $3, member_name = $4 WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
+       -- The amounts stay, so that the treasury's totals stay right. A settled job's note names a part.
+       UPDATE money SET member_id = $3, member_name = $4,
+         note = CASE WHEN kind = 'owe' AND job IS NOT NULL THEN note ELSE '' END
+       WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), wishes AS (
        DELETE FROM shoutouts WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), told AS (
        DELETE FROM notices WHERE what LIKE '% ' || $1 AND NOT EXISTS (SELECT 1 FROM busy)
      )
-     SELECT EXISTS (SELECT 1 FROM open) AS busy, (SELECT owed FROM due) AS owed`,
+     SELECT EXISTS (SELECT 1 FROM busy) AS busy`,
     [visitor.id, visitor.name, mark, dossier.forget.name, dossier.forget.title],
   );
-  return row!.busy ? 'busy' : row!.owed ? 'owed' : 'gone';
+  return row!.busy ? 'busy' : 'gone';
 }

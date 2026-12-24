@@ -361,8 +361,7 @@ export const dossier = {
     ask: 'Forget me',
     text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. The treasury’s ledger keeps its amounts without your name. The titles of your own requests are erased. This cannot be undone.',
     sure: 'Yes, forget me',
-    busy: 'You are still on a job that is not finished. Finish it or hand it back, or ask the Architekt to call it off. Then try again.',
-    owed: 'The treasury still owes you aUEC. Ask the Architekt to pay you, then try again.',
+    busy: 'You are still on a job that is not finished, or the treasury still owes or holds money of yours. Finish the job or hand it back, or ask the Architekt. Then try again.',
     broken: 'The ledger does not answer, so nothing was changed. Try again in a minute.',
     /** What stands in the ledger where a forgotten member was. */
     name: 'Forgotten member',
@@ -752,7 +751,7 @@ export const privacy = {
     {
       name: 'Getting yours removed',
       text: [
-        'Sign in and press "Forget me" at the foot of your dossier. It works once none of your jobs are still open.',
+        'Sign in and press "Forget me" at the foot of your dossier. It works once none of your jobs are still open and the treasury owes and holds nothing of yours.',
         'Copies of the ledger made before then still hold your name until the Architekt deletes them. So does anything another member wrote about you in a claim: ask the Architekt, in our Discord.',
       ],
     },

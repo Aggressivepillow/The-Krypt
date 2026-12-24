@@ -12,8 +12,7 @@ export const POST: APIRoute = async ({ cookies, redirect }) => {
   const visitor = await readSession(config, cookies);
   if (!config || !visitor || !boardIsOpen()) return redirect('/enlist/', 303);
   try {
-    const result = await forget(visitor);
-    if (result !== 'gone') return redirect(`/dossier/?forget=${result}`, 303);
+    if ((await forget(visitor)) === 'busy') return redirect('/dossier/?forget=busy', 303);
   } catch (error) {
     logFault(error);
     return redirect('/dossier/?forget=broken', 303);

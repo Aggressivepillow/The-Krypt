@@ -22,7 +22,7 @@ const standings = await readStandings(visitor);
 const waiting = isArchitekt && boardIsOpen() ? (await countWaiting().catch(logFault)) ?? 0 : 0;
 const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
 const asked = Astro.url.searchParams.get('forget');
-const refused = asked === 'busy' || asked === 'owed' || asked === 'broken' ? asked : undefined;
+const refused = asked === 'busy' || asked === 'broken' ? asked : undefined;
 ---
 <Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
   <section class="room">
