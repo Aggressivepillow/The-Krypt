@@ -17,6 +17,8 @@ const signIn = {
   TRAIL,
   DISCORD_INVITE: 'https://discord.gg/not-a-real-invite',
   DATABASE_URL: process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres',
+  CRON_SECRET: 'only-for-tests-cron',
+  BACKUP_WEBHOOK: 'http://localhost:4330/api/webhooks/1/test',
 };
 const site = (port: number, env: Record<string, string>) => ({
   command: 'node dist/server/entry.mjs',

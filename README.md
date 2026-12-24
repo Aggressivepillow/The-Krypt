@@ -62,6 +62,12 @@ $env:DATABASE_URL = 'the database address'
 node scripts/restore.ts krypt-ledger-2027-01-01.json
 ```
 
+## Daily copy, health check and "Forget me"
+
+- Once a day, between 14:00 and 15:00 UTC, the site can post the ledger copy to a private Discord channel. In Discord, open that channel's settings, then **Integrations**, **Webhooks**, **New Webhook**, **Copy Webhook URL**. In Vercel, add it as `BACKUP_WEBHOOK` and add `CRON_SECRET` (32 random characters or more), both for Production, then redeploy.
+- `/health` answers `ok` while the server side works. Point a free uptime monitor at it. It does not check the database; the daily copy does, and says so in the channel when it cannot read it.
+- A member can remove their own name from the board and claims from their dossier. `/privacy/` says what is kept.
+
 ## Change the wording
 
 Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.

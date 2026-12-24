@@ -21,6 +21,8 @@ const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
 const standings = await readStandings(visitor);
 const waiting = isArchitekt && boardIsOpen() ? (await countWaiting().catch(logFault)) ?? 0 : 0;
 const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
+const asked = Astro.url.searchParams.get('forget');
+const refused = asked === 'busy' || asked === 'broken' ? asked : undefined;
 ---
 <Page title="Your dossier | The Krypt" description="Your place in The Krypt.">
   <section class="room">
@@ -58,6 +60,14 @@ const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
       {isNew && !visitor.roles.includes(voidwalker.id) && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
+      {refused && <p class="problem" role="alert">{dossier.forget[refused]}</p>}
+      {boardIsOpen() && (
+        <details class="forget">
+          <summary>{dossier.forget.ask}</summary>
+          <p>{dossier.forget.text}</p>
+          <form method="post" action="/auth/forget"><button class="quiet" type="submit">{dossier.forget.sure}</button></form>
+        </details>
+      )}
     </div>
     {!held.length && <div class="arch"><Art name="architekt" now /></div>}
     {held.length > 0 && <ul class="held">
