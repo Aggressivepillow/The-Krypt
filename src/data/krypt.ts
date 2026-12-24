@@ -446,6 +446,7 @@ export const board = {
     carry: { button: 'Take the koffer', text: 'You learn where it lies once you take it.' },
     deliver: { button: 'I delivered it', text: 'Say so once the koffer is where it should be.' },
     close: { button: 'Koffer received', text: 'This ends the job. The details and places are erased.' },
+    'drop-price': { button: 'Give up the job', text: 'Your price is dropped, and another broker can name one. The seeker then has to agree to it.' },
     'drop-hunt': { button: 'Give up the hunt', text: 'Another harvester can take it.' },
     'drop-koffer': { button: 'Put the koffer down', text: 'Say where you leave it, so that another runner can take it.' },
     withdraw: { button: 'Withdraw the request', text: 'This cannot be undone. The details and places are erased.' },

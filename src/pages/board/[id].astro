@@ -56,7 +56,7 @@ const steps: Partial<Record<Shown['status'], number>> =
 const step = request ? steps[request.status] : undefined;
 
 // These end or undo something, so they take a second click.
-const guarded: Action[] = ['drop-hunt', 'drop-koffer', 'withdraw', 'call-off', 'strike'];
+const guarded: Action[] = ['drop-price', 'drop-hunt', 'drop-koffer', 'withdraw', 'call-off', 'strike'];
 const plain = request?.actions.filter((action) => !guarded.includes(action)) ?? [];
 const careful = request?.actions.filter((action) => guarded.includes(action)) ?? [];
 

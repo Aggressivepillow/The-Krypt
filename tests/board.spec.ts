@@ -519,3 +519,40 @@ test('pressing a button twice sends the form once', async ({ browser }) => {
   await expect(seeker).toHaveURL(/\/board\/\d+\/$/);
   expect(posts).toBe(1);
 });
+
+test('a broker can give up a job until a harvester takes it', async ({ browser }) => {
+  const seeker = await member(browser, 'Sal');
+  const first = await member(browser, 'Bo First', ['broker']);
+  const second = await member(browser, 'Bea Second', ['broker']);
+  const harvester = await member(browser, 'Hal', ['harvester']);
+  const url = await ask(seeker, 'Handed back');
+  const send = async (page: Page) => (await page.request.post(url, { form: { do: 'drop-price' }, headers: { origin: SITE }, maxRedirects: 0 })).status();
+
+  await price(first, url, ['100', '50', '20']);
+  await expect(standing(first)).toContainText('Priced');
+  // Only the broker who holds it.
+  expect(await send(seeker)).toBe(409);
+  expect(await send(second)).toBe(404);
+  await confirm(first, 'Give up the job');
+  await expect(standing(first)).toHaveText('Waiting for a broker');
+  await seeker.goto(url);
+  await expect(seeker.locator('main')).not.toContainText('Bo First');
+  await expect(seeker.locator('dl')).not.toContainText('aUEC');
+
+  // It can be handed back after the seeker agreed, and then they are asked again.
+  await price(second, url, ['300', '50', '20']);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await second.goto(url);
+  await confirm(second, 'Give up the job');
+  await expect(standing(second)).toHaveText('Waiting for a broker');
+
+  await price(first, url, ['200', '50', '20']);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await harvester.goto(url);
+  await press(harvester, 'Take the hunt');
+  await first.goto(url);
+  await expect(first.locator('summary', { hasText: 'Give up the job' })).toHaveCount(0);
+  expect(await send(first)).toBe(409);
+});
