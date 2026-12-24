@@ -18,6 +18,9 @@ test('the word in the light leads down to the first door', async ({ page }) => {
     await page.locator('#command').fill(command);
     await page.locator('#command').press('Enter');
   };
+  // The file that ls shows leads there too.
+  await run('cat .knox');
+  await expect(page.locator('#output > div').last()).toContainText('Type descend');
   await run('knox');
   await expect(page.locator('#output > div').last()).toContainText('Type descend');
   await run('descend');
@@ -111,6 +114,13 @@ test('a side route can be taken and left, and ends where the doors end', async (
   await say(page, 'sample turn');
   await say(page, 'sideways');
   await expect(title(page)).toHaveText('Sample end');
+});
+
+test('a touch screen is told at the first door that there is an easier way', async ({ page, isMobile }) => {
+  await page.goto('/knox/');
+  await expect(page.locator('.handheld')).toBeVisible({ visible: isMobile });
+  await say(page, 'uno');
+  await expect(page.locator('.handheld')).toHaveCount(0);
 });
 
 test('doors cannot be skipped', async ({ page, request }) => {

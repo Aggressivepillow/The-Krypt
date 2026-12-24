@@ -503,6 +503,7 @@ export const vault = {
   soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
   saveSound: 'Save the recording',
   back: 'Go back to the first way',
+  handheld: 'On a phone or tablet? Several of these doors need a computer. The other way, below, does not.',
   behind: 'Doors behind you',
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
@@ -529,6 +530,7 @@ export const asides = {
 export const whispers: Record<string, string[]> = {
   ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  .knox'],
   'cat ledger.sealed': ['Sealed means sealed.'],
+  'cat .knox': [knox[1]!],
   'cat blackbox.log': [
     '00:00  Undocked. One koffer aboard. Crew of two.',
     '00:41  Second heat signature behind us. It stops when we stop.',

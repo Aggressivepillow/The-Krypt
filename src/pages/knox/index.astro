@@ -63,6 +63,7 @@ const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).f
           <h1>{door.title}</h1>
           {door.comment && <Fragment set:html={`<!-- ${door.comment} -->`} />}
           {door.say.map((line) => <p>{line}</p>)}
+          {offers.length > 0 && <p class="handheld">{vault.handheld}</p>}
           {door.image && <img class="plate" src={`data:image/png;base64,${door.image}`} alt={vault.imageAlt} />}
           {door.sound && <audio class="signal" controls preload="none" src={`/knox/signal.wav?${opened + 1}`} aria-label={vault.soundLabel}></audio>}
           {door.sound && <p><a href={`/knox/signal.wav?${opened + 1}`} download="signal.wav">{vault.saveSound}</a></p>}
