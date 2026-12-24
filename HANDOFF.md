@@ -1,6 +1,6 @@
 # Handoff
 
-- **Objective:** put the newest pictures on the site and give the new ranks art. On `claude/project-thread-f55mo2`, started from `50c8b6a`, waiting for the owner's go-ahead. Seven redrawn scenes replace the old ones under the same names, each rank shows an insignia (`RankMark.astro`), and each ladder on `/ranks/` has its role's portrait. The trail's mark on the two hall pictures has to be checked against the new art before this goes live.
+- **Objective:** none open. The redrawn scenes and rank art (PR 19) are live. On 2026-12-23 the owner approved a new squad leader portrait (`squad-leader.webp`, a gruff military man in the suit). A change to a picture on `/`, `/ranks/`, `/lore/` or `/knox/` is followed by a check of the trail with the owner's private solver.
 - **Site:** it is on Vercel at https://enter-the-krypt.vercel.app. Sign-in is on, and the owner reports that their first real sign-in worked.
 - **Hosting:** Vercel project `the-krypt`. Every push to the default branch goes live by itself. Other branches get private previews.
 - **Branch:** `claude/project-thread-7nmfq9` is the default branch and the live site. Work is done on other branches and merged into it.
