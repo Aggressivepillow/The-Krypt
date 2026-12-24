@@ -71,6 +71,7 @@ const amounts = request ? [
   <section class="ledger">
     <a class="back" href="/board/">{board.title}</a>
     {problem && <p class="problem" role="alert">{board.problems[problem]}</p>}
+    {!request && <h1>{board.title}</h1>}
     {!request && !problem && <p role="alert">{broken ? board.broken : board.hidden}</p>}
     {request && (
       <>

@@ -121,3 +121,14 @@ test('the terminal leads to the enlist page, which fits the screen', async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   expect(problems).toEqual([]);
 });
+
+test('the roles on a dossier stay readable on a narrow screen', async ({ page }) => {
+  for (const width of [768, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.context().clearCookies();
+    await signIn(page, 'member');
+    const text = await page.locator('.held li > div').first().boundingBox();
+    expect(text!.width).toBeGreaterThan(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
+});
