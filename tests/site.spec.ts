@@ -156,6 +156,7 @@ for (const width of [360, 768, 1280]) {
 test('the fansite notice is on the page', async ({ page }) => {
   await page.goto('/#main');
   await expect(page.locator('footer')).toContainText('unofficial Star Citizen fansite');
+  await expect(page.locator('footer').getByRole('link', { name: 'Official Star Citizen site' })).toHaveAttribute('href', 'https://robertsspaceindustries.com/');
 });
 
 test('every picture loads, and a shared link has a preview', async ({ page, request }) => {
