@@ -67,8 +67,8 @@ createServer(async (req, res) => {
   if (url.pathname === '/ready') return json(200, { live: tokens.size });
 
   if (url.pathname === '/api/webhooks/1/test') {
-    if (req.method === 'POST') hooked = text;
-    return res.writeHead(200, { 'content-type': 'text/plain' }).end(hooked);
+    if (req.method === 'POST') posted = text;
+    return res.writeHead(200, { 'content-type': 'text/plain' }).end(posted);
   }
 
   if (url.pathname === '/oauth2/authorize') {
