@@ -8,11 +8,13 @@ import { query } from './db';
 const REQUESTS = `id, status, koffer, title, price, harvester_pay, runner_pay, seeker_id, seeker_name,
   broker_id, broker_name, harvester_id, harvester_name, runner_id, runner_name, dropped_by, created_at, updated_at`;
 const CLAIMS = 'id, kind, status, subject, member_id, member_name, created_at, updated_at';
+const MONEY = 'id, kind, member_id, member_name, amount::float8 AS amount, job, note, created_at';
 
 export async function readBackup() {
-  const [requests, claims] = await Promise.all([
+  const [requests, claims, money] = await Promise.all([
     query(`SELECT ${REQUESTS} FROM requests ORDER BY id`, []),
     query(`SELECT ${CLAIMS} FROM claims ORDER BY id`, []),
+    query(`SELECT ${MONEY} FROM money ORDER BY id`, []),
   ]);
-  return { requests, claims };
+  return { requests, claims, money };
 }

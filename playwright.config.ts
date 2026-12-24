@@ -44,6 +44,7 @@ export default defineConfig({
   ],
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // The ledger test talks to the server only, and its totals are shared, so it runs once.
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: 'money.spec.ts' },
   ],
 });

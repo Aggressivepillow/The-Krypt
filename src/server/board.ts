@@ -231,7 +231,7 @@ export function readText(form: FormData, name: string): string {
 export const readLine = (form: FormData, name: string) => readText(form, name).replace(/\s+/g, ' ');
 
 /** Whole aUEC, written with or without separators. */
-function readAmount(form: FormData, name: string): number | null {
+export function readAmount(form: FormData, name: string): number | null {
   const text = readText(form, name);
   // A separator counts only between thousands, so that "1.5" is refused and not read as 15.
   const grouped = /^\d{1,3}(?:([\s,.'])\d{3})(?:\1\d{3})*$/.test(text);

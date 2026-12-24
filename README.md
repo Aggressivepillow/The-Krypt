@@ -76,3 +76,13 @@ The board, claims and ranks also work inside the Discord server. Discord sends e
 4. Deploy. A live build on Vercel then sends Discord the list of commands.
 5. In the developer portal, set **Interactions Endpoint URL** to `<SITE_URL>/discord/interactions`.
 6. In `#seekers-hall`, type `/panel` once to put the buttons there.
+
+### The treasury ledger
+
+aUEC is moved by hand in the game; the ledger writes it down. Only the Architekt can use `/ledger`, and every member can use `/owed`.
+
+- `/ledger received` when aUEC arrives. Give the request number if a client paid for that job.
+- `/ledger settle` after delivery. The harvester and runner are owed their pay, the broker the rest, and the treasury keeps 15% (`TREASURY_PERCENT` in `src/server/money.ts`).
+- `/ledger owe` for a bonus, bounty or refund.
+- Payouts are Fridays at 5 pm US Eastern. `/ledger` and `/owed` show the next one in the reader's own time.
+- `/ledger show` to pay out: choose a name, send the aUEC in the game, press the button.

@@ -17,15 +17,17 @@ if (!file || !process.env.DATABASE_URL) {
 }
 const url = new URL(process.env.DATABASE_URL);
 if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') url.searchParams.set('sslmode', 'verify-full');
-const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[] };
+const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[]; money?: Row[] };
 
 const client = new pg.Client({ connectionString: url.href });
 await client.connect();
 try {
   await client.query('BEGIN');
-  for (const table of ['requests', 'claims'] as const) {
+  for (const table of ['requests', 'claims', 'money'] as const) {
     let added = 0;
-    for (let row of ledger[table]) {
+    // A file from before the treasury ledger has no money in it.
+    const rows = ledger[table] ?? [];
+    for (let row of rows) {
       // An unfinished job cannot go on: its places were never copied.
       if (table === 'requests') {
         const status = ended.includes(String(row.status)) ? row.status : 'called-off';
@@ -45,7 +47,7 @@ try {
     await client.query(
       "SELECT setval(pg_get_serial_sequence('" + table + "', 'id'), max(id)) FROM " + table + ' HAVING count(*) > 0',
     );
-    console.log(table + ': ' + added + ' added, ' + (ledger[table].length - added) + ' already there');
+    console.log(table + ': ' + added + ' added, ' + (rows.length - added) + ' already there');
   }
   await client.query('COMMIT');
 } finally {

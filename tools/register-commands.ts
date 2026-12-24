@@ -17,6 +17,10 @@ const where = [
   option('longitude', asks.longitude, { max_length: 20 }),
   option('showlocation', asks.showlocation, { max_length: 200 }),
 ];
+const sub = (name: string, description: string, options: object[] = []) => ({ type: 1, name, description, options });
+const member = { type: 6, name: 'member', description: asks.member, required: true };
+const amount = option('amount', asks.amount, { required: true, max_length: 16 });
+const job = (description: string, required: boolean) => ({ type: NUMBER, name: 'job', description, required, min_value: 1 });
 // "0" hides a command from all but the server's administrators. The site checks the role as well.
 const owner = { default_member_permissions: '0' };
 
@@ -51,6 +55,19 @@ const commands = [
     ],
   },
   { name: 'rank', description: does.rank },
+  { name: 'owed', description: does.owed },
+  {
+    name: 'ledger',
+    description: does.ledger,
+    ...owner,
+    options: [
+      sub('show', asks.show),
+      sub('received', asks.received, [member, amount, job(asks.forJob, false)]),
+      sub('settle', asks.settle, [job(asks.job, true)]),
+      sub('owe', asks.owe, [member, amount, option('note', asks.note, { required: true, max_length: 100 }), job(asks.forJob, false)]),
+      sub('undo', asks.undo, [{ type: NUMBER, name: 'entry', description: asks.entry, required: true, min_value: 1 }]),
+    ],
+  },
   { name: 'claims', description: does.claims, ...owner },
   { name: 'panel', description: does.panel, ...owner },
 ];

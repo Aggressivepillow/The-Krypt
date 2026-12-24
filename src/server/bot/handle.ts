@@ -7,6 +7,7 @@ import type { BotConfig } from '../config';
 import { boardIsOpen, logFault } from '../db';
 import { visitorFrom, type Visitor } from '../discord';
 import { readStandings } from '../rank';
+import { ledgerCommand, owedView, paidClick, payOne } from './money';
 import { announce, announceClaim } from './announce';
 import { discordCall } from './api';
 import { button, code, listView, quiet, requestView, rows, say, select, type Message } from './view';
@@ -17,7 +18,7 @@ import { button, code, listView, quiet, requestView, rows, say, select, type Mes
  * anything that needs the database is answered first and filled in afterwards.
  */
 
-interface Option { name: string; value: string | number; focused?: boolean }
+interface Option { name: string; value: string | number; focused?: boolean; options?: Option[] }
 interface Field { custom_id?: string; value?: string; values?: string[]; component?: Field; components?: Field[] }
 export interface Interaction {
   type: number;
@@ -27,7 +28,14 @@ export interface Interaction {
   member?: Record<string, unknown> & { user: Record<string, unknown> };
   user?: Record<string, unknown>;
   message?: { flags?: number };
-  data?: { name?: string; custom_id?: string; values?: string[]; options?: Option[]; components?: Field[] };
+  data?: {
+    name?: string;
+    custom_id?: string;
+    values?: string[];
+    options?: Option[];
+    components?: Field[];
+    resolved?: { users?: Record<string, Record<string, unknown>>; members?: Record<string, Record<string, unknown>> };
+  };
 }
 
 // The numbers are Discord's.
@@ -216,6 +224,8 @@ function command(config: BotConfig, i: Interaction) {
       return { type: 4, data: { content: `**${board.title}**\n${words.panel}\n${board.payment}\n-# ${words.kept}`, components: rows(buttons), allowed_mentions: quiet } };
     }
     case 'board': return later(config, i, list);
+    case 'owed': return later(config, i, owedView);
+    case 'ledger': return later(config, i, (v) => ledgerCommand(config, v, i));
     case 'rank': return later(config, i, rank);
     case 'claims': return later(config, i, (v) => waitingClaims(v));
     case 'claim':
@@ -249,6 +259,8 @@ function click(config: BotConfig, i: Interaction) {
     case 'mine': return later(config, i, list);
     case 'rank': return later(config, i, rank);
     case 'open': return later(config, i, (v) => open(v, first || chosen));
+    case 'paypick': return later(config, i, (v) => payOne(v, chosen));
+    case 'paid': return later(config, i, (v) => paidClick(v, first, second));
     case 'claimpick': return later(config, i, (v) => oneClaim(v, chosen));
     case 'judge':
       return later(config, i, async (v) => {

@@ -71,6 +71,29 @@ const SCHEMA = `
   -- A recruit counts once, whoever claims them.
   CREATE UNIQUE INDEX IF NOT EXISTS claims_one_recruit ON claims (lower(subject)) WHERE kind = 'recruit' AND status = 'confirmed';
   ALTER TABLE claims ENABLE ROW LEVEL SECURITY;
+  -- The treasury's ledger. It only writes down what moved by hand inside the game.
+  CREATE TABLE IF NOT EXISTS money (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind text NOT NULL CHECK (kind IN ('in', 'owe', 'out')),
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    amount bigint NOT NULL CHECK (amount > 0),
+    job integer,
+    note text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS money_member ON money (member_id, id);
+  -- A job is turned into each kind of debt once: one per part, or one refund.
+  CREATE UNIQUE INDEX IF NOT EXISTS money_once ON money (job, note) WHERE kind = 'owe' AND job IS NOT NULL;
+  -- What a member is owed, with the same kind of lock as seeker_load.
+  CREATE OR REPLACE FUNCTION money_due(member text, OUT owed bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('money ' || member, 0));
+    SELECT coalesce(sum(CASE kind WHEN 'owe' THEN amount WHEN 'out' THEN -amount END), 0)
+      INTO owed FROM money WHERE member_id = member;
+  END $$;
+  REVOKE ALL ON FUNCTION money_due(text) FROM PUBLIC;
+  ALTER TABLE money ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;
