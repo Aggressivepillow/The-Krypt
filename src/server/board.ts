@@ -192,7 +192,10 @@ export const readLine = (form: FormData, name: string) => readText(form, name).r
 
 /** Whole aUEC, written with or without separators. */
 function readAmount(form: FormData, name: string): number | null {
-  const digits = readText(form, name).replace(/[\s,.']/g, '');
+  const text = readText(form, name);
+  // A separator counts only between thousands, so that "1.5" is refused and not read as 15.
+  const grouped = /^\d{1,3}(?:([\s,.'])\d{3})(?:\1\d{3})*$/.test(text);
+  const digits = grouped ? text.replace(/\D/g, '') : text;
   const amount = /^\d{1,10}$/.test(digits) ? Number(digits) : NaN;
   return amount <= MAX_PRICE ? amount : null;
 }

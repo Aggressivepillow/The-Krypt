@@ -8,12 +8,14 @@ interface Props { request: Shown }
 const { request } = Astro.props;
 // Each side sees its own figure. A broker sees the price.
 const figure = request.price ?? request.harvesterPay ?? request.runnerPay;
+// The seeker may have chosen a place from the lists and written nothing.
+const to = request.destination ?? request.destinationSpot;
 ---
 <li>
   <Art name={request.koffer.art} />
   <div>
     <h3><a href={`/board/${request.id}/`}>{request.title ?? `${board.sealed} ${request.id}`}</a></h3>
-    <p>{request.koffer.name}{request.destination && `, to ${request.destination}`}</p>
+    <p>{request.koffer.name}{to && `, to ${to}`}</p>
   </div>
   <p class="standing">
     <span>{board.statuses[request.status]}</span>

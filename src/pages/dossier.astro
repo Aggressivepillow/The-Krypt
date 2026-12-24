@@ -1,7 +1,7 @@
 ---
 import Art from '../components/Art.astro';
 import RankMark from '../components/RankMark.astro';
-import { architekt, claims, dossier, hitSquad, ladder, roles } from '../data/krypt';
+import { architekt, claims, dossier, hitSquad, ladder, roles, voidwalker } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { claimKinds, countWaiting } from '../server/claims';
 import { readConfig } from '../server/config';
@@ -55,7 +55,7 @@ const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
       ))}
       {standings !== 'unknown' && standings.length > 0 && <p><a class="claim" href="/ranks/">{ladder.link}</a></p>}
       {mayClaim && <p><a class="claim" href="/claims/">{claims.link}</a></p>}
-      {isNew && <p>{dossier.seeker}</p>}
+      {isNew && !visitor.roles.includes(voidwalker.id) && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>
     </div>
