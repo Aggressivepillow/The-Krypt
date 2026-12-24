@@ -232,7 +232,8 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .room.side { grid-template-columns: minmax(0, 1fr); }
 .wall { font-size: 18px; line-height: 1.9; }
 .room .wall { color: var(--bone); max-width: none; }
-.wall span { display: block; }
+/* A line that wraps is set in, so that one line is told from the next. */
+.wall span { display: block; padding-left: 2ch; text-indent: -2ch; }
 .room .count { margin: 0 0 6px; color: var(--lilac); }
 .plate { margin-top: 24px; border: 1px solid var(--edge); }
 .signal { display: block; width: 100%; max-width: 52ch; margin-top: 24px; }
