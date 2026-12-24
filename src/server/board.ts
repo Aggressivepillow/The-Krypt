@@ -69,7 +69,7 @@ export type Problem = keyof typeof board.problems;
 export const MAX_OPEN = 5;
 export const MAX_A_DAY = 20;
 export const MAX_PRICE = 1_000_000_000;
-export const limits = { title: 80, details: 1000, destination: 120, pickup: 200 };
+export const limits = { title: 80, details: 1000, destination: 200, pickup: 200 };
 
 const LIVE = "('posted', 'priced', 'agreed', 'hunting', 'found', 'carrying', 'delivered')";
 
@@ -202,12 +202,14 @@ export async function post(visitor: Visitor, form: FormData): Promise<{ id: numb
   const title = readLine(form, 'title');
   const details = readText(form, 'details');
   const destination = readLine(form, 'destination');
-  if (!koffers.some((k) => k.id === koffer) || !title || !destination) return { problem: 'missing' };
+  if (!koffers.some((k) => k.id === koffer) || !title) return { problem: 'missing' };
   if (title.length > limits.title || details.length > limits.details || destination.length > limits.destination) {
     return { problem: 'long' };
   }
   const spot = readSpot((name) => readLine(form, name));
   if (spot === null) return { problem: 'spot' };
+  // The koffer must have somewhere to go: a place from the lists, or the seeker's own words.
+  if (!spot && !destination) return { problem: 'missing' };
   // Withdrawn requests count for the day, so that nobody can fill the table by posting and withdrawing.
   const [row] = await query<{ id: number | null; room: boolean }>(
     `WITH load AS MATERIALIZED (SELECT * FROM seeker_load($5)),
