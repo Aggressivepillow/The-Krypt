@@ -40,7 +40,7 @@ test('the health address answers', async ({ request }) => {
 });
 
 test('the daily task needs its secret, and posts the ledger without details or places', async ({ browser, request }) => {
-  for (const headers of [{}, { authorization: 'Bearer wrong' }]) {
+  for (const headers of [undefined, { authorization: 'Bearer wrong' }]) {
     expect((await request.get('/cron/daily', { headers })).status()).toBe(404);
   }
   const seeker = await member(browser, 'Sal');
