@@ -239,7 +239,7 @@ export const claims = {
     callout: { name: 'Callout', label: 'Which callout was settled?', hint: 'One line: what was broken, and when. One claim from each of you who was there.', button: 'Claim the callout' },
   },
   statuses: { waiting: 'Waiting for the Architekt', confirmed: 'Confirmed', refused: 'Refused' },
-  actions: { confirm: 'Confirm', refuse: 'Refuse', strike: 'Strike it' },
+  actions: { confirm: 'Confirm', refuse: 'Refuse', strike: 'Strike it', sure: 'Yes, strike it' },
   sections: {
     judge: 'Waiting for your word',
     nothingToJudge: 'No claim is waiting for you.',

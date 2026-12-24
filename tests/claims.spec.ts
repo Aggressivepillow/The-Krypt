@@ -23,6 +23,10 @@ const claim = async (page: Page, label: string, subject: string, button: string)
 const recruit = (page: Page, subject: string) => claim(page, 'Who did you recruit?', subject, 'Claim the recruit');
 const judge = async (page: Page, word: string, subject: string) => {
   await page.goto('/claims/');
+  if (word === 'Strike it') {
+    await page.locator('summary', { hasText: word }).and(page.getByLabel(`${word}: ${subject}`, { exact: true })).click();
+    word = 'Yes, strike it';
+  }
   await page.getByRole('button', { name: `${word}: ${subject}`, exact: true }).click();
 };
 const send = async (page: Page, form: Record<string, string>, origin = SITE) =>

@@ -222,7 +222,9 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .ledger.claims li:hover { background: none; }
 .claims h3 + p { margin-top: 6px; }
 .claims form.judge { display: flex; flex-wrap: wrap; gap: 0 8px; }
-.judge button { color: var(--lilac); text-decoration: underline; text-underline-offset: 5px; }
+.judge button, .judge summary { color: var(--lilac); text-decoration: underline; text-underline-offset: 5px; }
+/* Striking deletes for good, so it takes a second click. */
+.judge summary { padding: 0 14px; }
 
 /* Knox */
 .room:has(> .backdrop) { position: relative; isolation: isolate; }
