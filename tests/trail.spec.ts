@@ -18,6 +18,9 @@ test('the word in the light leads down to the first door', async ({ page }) => {
     await page.locator('#command').fill(command);
     await page.locator('#command').press('Enter');
   };
+  // The file that ls shows leads there too.
+  await run('cat .knox');
+  await expect(page.locator('#output > div').last()).toContainText('Type descend');
   await run('knox');
   await expect(page.locator('#output > div').last()).toContainText('Type descend');
   await run('descend');
@@ -113,6 +116,13 @@ test('a side route can be taken and left, and ends where the doors end', async (
   await expect(title(page)).toHaveText('Sample end');
 });
 
+test('a touch screen is told at the first door that there is an easier way', async ({ page, isMobile }) => {
+  await page.goto('/knox/');
+  await expect(page.locator('.handheld')).toBeVisible({ visible: isMobile });
+  await say(page, 'uno');
+  await expect(page.locator('.handheld')).toHaveCount(0);
+});
+
 test('doors cannot be skipped', async ({ page, request }) => {
   await page.goto('/knox/');
   await say(page, 'three');
@@ -140,7 +150,7 @@ test('doors cannot be skipped', async ({ page, request }) => {
 
 test('a form without a word, or from another site, opens nothing', async ({ request }) => {
   const empty = await request.post('/knox/', { headers: { origin: 'http://localhost:4321' }, form: { door: '1' }, maxRedirects: 0 });
-  expect(empty.headers().location).toBe('/knox/?wrong');
+  expect(empty.headers().location).toBe('/knox/?wrong#say');
   const foreign = await request.post('/knox/', { headers: { origin: 'https://example.com' }, form: { door: '1', word: 'uno' }, maxRedirects: 0 });
   expect(foreign.status()).toBe(403);
 });
@@ -217,11 +227,14 @@ test('the hatch is welded shut until the trail is set up', async ({ page, reques
 });
 
 test('the trail works without JavaScript and fits a small screen', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 700 } });
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 360, height: 700 } });
   const page = await context.newPage();
   await page.goto('http://localhost:4321/knox/');
   await page.getByText('Ask the crew for a hint').click();
   await expect(page.getByText('Sample hint.')).toBeVisible();
+  await say(page, 'nonsense');
+  // On a small screen the reason has to be in view, not somewhere below the drawing.
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
   await say(page, 'uno');
   await expect(title(page)).toHaveText('Second sample');
   await context.close();

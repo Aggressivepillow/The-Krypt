@@ -31,7 +31,7 @@ if (Astro.request.method === 'POST') {
     if (form?.get('door') === String(opened + 1)) {
       const turn = at.route ? undefined : turnsTo(trail, guess);
       if (turn) await saveProgress(config, Astro.cookies, trail, { main: at.main, route: turn, side: 0 });
-      else if (!opens(door, guess)) return Astro.redirect('/knox/?wrong', 303);
+      else if (!opens(door, guess)) return Astro.redirect('/knox/?wrong#say', 303);
       else await saveProgress(config, Astro.cookies, trail, at.route ? { ...at, side: opened + 1 } : { ...at, main: opened + 1 });
     }
   }
@@ -63,10 +63,11 @@ const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).f
           <h1>{door.title}</h1>
           {door.comment && <Fragment set:html={`<!-- ${door.comment} -->`} />}
           {door.say.map((line) => <p>{line}</p>)}
+          {offers.length > 0 && <p class="handheld">{vault.handheld}</p>}
           {door.image && <img class="plate" src={`data:image/png;base64,${door.image}`} alt={vault.imageAlt} />}
           {door.sound && <audio class="signal" controls preload="none" src={`/knox/signal.wav?${opened + 1}`} aria-label={vault.soundLabel}></audio>}
           {door.sound && <p><a href={`/knox/signal.wav?${opened + 1}`} download="signal.wav">{vault.saveSound}</a></p>}
-          <form method="post" action="/knox/" autocomplete="off">
+          <form id="say" method="post" action="/knox/" autocomplete="off">
             {wrong && <p class="problem" role="alert">{vault.wrong}</p>}
             <input type="hidden" name="door" value={opened + 1} />
             <label for="word">{vault.label}</label>

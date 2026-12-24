@@ -36,6 +36,7 @@ interface Row {
   runner_id: string | null;
   runner_name: string | null;
   dropped_by: string;
+  pickup_by_harvester: boolean;
   created_at: Date;
 }
 
@@ -93,6 +94,8 @@ function show(row: Row, visitor: Visitor): Shown | null {
   if (!(all || seeker || broker || harvester || runner || mayPrice || mayHunt || mayCarry)) return null;
 
   const dealer = all || broker || mayPrice;
+  // A job with no runner on its record has its pickup from a harvester, also in rows older than the column.
+  const ownPickup = harvester && (row.pickup_by_harvester || !row.dropped_by);
   const insider = all || seeker || broker || runner;
   const names: Shown['names'] = [];
   const add = (part: Part, name: string | null, allowed: boolean) => { if (name && allowed) names.push({ part, name }); };
@@ -132,8 +135,8 @@ function show(row: Row, visitor: Visitor): Shown | null {
     destination: text(row.destination, dealer || seeker || runner || mayCarry),
     // Only the runner who took the koffer learns where it lies. The harvester knows where they
     // left it themselves, but not where a runner put it down later.
-    pickup: text(row.pickup, dealer || runner || (harvester && !row.dropped_by)),
-    pickupSpot: text(row.pickup_spot, dealer || runner || (harvester && !row.dropped_by)),
+    pickup: text(row.pickup, dealer || runner || ownPickup),
+    pickupSpot: text(row.pickup_spot, dealer || runner || ownPickup),
     droppedBy: text(row.dropped_by, all || broker),
     // Looking for work is not enough to learn an exact spot. It takes being on the job.
     destinationSpot: text(row.destination_spot, insider),
@@ -325,8 +328,8 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
       const spot = readSpot((name) => readLine(form, name));
       if (spot === null) return 'spot';
       return action === 'found'
-        ? change("status = 'found', pickup = $3, pickup_spot = $4", "harvester_id = $2 AND status = 'hunting'", [pickup, spot])
-        : change("status = 'found', pickup = $3, pickup_spot = $4, runner_id = NULL, runner_name = NULL, dropped_by = CASE WHEN dropped_by = '' THEN runner_name ELSE left(dropped_by || ', ' || runner_name, 400) END", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
+        ? change("status = 'found', pickup = $3, pickup_spot = $4, pickup_by_harvester = true", "harvester_id = $2 AND status = 'hunting'", [pickup, spot])
+        : change("status = 'found', pickup = $3, pickup_spot = $4, pickup_by_harvester = false, runner_id = NULL, runner_name = NULL, dropped_by = CASE WHEN dropped_by = '' THEN runner_name ELSE left(dropped_by || ', ' || runner_name, 400) END", "runner_id = $2 AND status = 'carrying'", [pickup, spot]);
     }
     case 'drop-price':
       return change(

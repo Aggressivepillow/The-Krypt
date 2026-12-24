@@ -87,6 +87,9 @@ test('a job that is left alone moves on by itself', async ({ browser }) => {
   // A delivered koffer closes without the seeker, and not too soon.
   await hunt();
   await carry('Fourth crate');
+  // The new harvester still sees where they themselves left it, although a runner once lost this job.
+  await harvester.goto(url);
+  await expect(harvester.locator('dl')).toContainText('Fourth crate');
   await press(runner, 'I delivered it');
   await age(url, 2);
   await seeker.goto(url);
@@ -135,6 +138,10 @@ test('only the Architekt can download the ledger, and it can be put back', async
   await boss.goto(url);
   await expect(standing(boss)).toHaveText('Called off');
   await expect(boss.getByRole('heading', { level: 1 })).toHaveText(title);
+
+  // A newer entry under the same number is left alone, and the old one is reported as not restored.
+  writeFileSync(file, JSON.stringify({ requests: requests.map((row) => ({ ...row, created_at: '2020-01-01T00:00:00.000Z' })), claims: [] }));
+  expect(execFileSync('node', ['scripts/restore.ts', file], { env, encoding: 'utf8' })).toContain('NOT restored');
 });
 
 test('a broker sees the price guide beside the form, and the seeker does not', async ({ browser }) => {

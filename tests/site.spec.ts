@@ -156,6 +156,7 @@ for (const width of [360, 768, 1280]) {
 test('the fansite notice is on the page', async ({ page }) => {
   await page.goto('/#main');
   await expect(page.locator('footer')).toContainText('unofficial Star Citizen fansite');
+  await expect(page.locator('footer').getByRole('link', { name: 'Official Star Citizen site' })).toHaveAttribute('href', 'https://robertsspaceindustries.com/');
 });
 
 test('every picture loads, and a shared link has a preview', async ({ page, request }) => {
@@ -190,4 +191,10 @@ test('the terminal keeps its quick commands on one line on an upright tablet', a
   await page.goto('/#main');
   const tops = await page.locator('.quick button').evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
+});
+
+test('the command buttons show on the first screen of a tall phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#main');
+  await expect(page.locator('.quick button').first()).toBeInViewport({ ratio: 1 });
 });

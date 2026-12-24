@@ -164,6 +164,9 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; min-height: calc(100svh - 260px); padding: 56px var(--side); }
 .room h1 { overflow-wrap: anywhere; }
 .room p { margin-top: 18px; color: var(--ash); max-width: 52ch; }
+/* Said only where the main input is a finger. */
+.room .handheld { display: none; }
+@media (pointer: coarse) { .room .handheld { display: block; } }
 .room .problem { padding: 12px 16px; border: 1px solid var(--lilac); color: var(--bone); }
 .room .arch { justify-self: center; width: min(100%, 400px); aspect-ratio: 4 / 5; border-radius: 200px 200px 0 0; overflow: hidden; border: 10px solid var(--edge); border-bottom-width: 0; }
 .arch > * { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -232,7 +235,8 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .room.side { grid-template-columns: minmax(0, 1fr); }
 .wall { font-size: 18px; line-height: 1.9; }
 .room .wall { color: var(--bone); max-width: none; }
-.wall span { display: block; }
+/* A line that wraps is set in, so that one line is told from the next. */
+.wall span { display: block; padding-left: 2ch; text-indent: -2ch; }
 .room .count { margin: 0 0 6px; color: var(--lilac); }
 .plate { margin-top: 24px; border: 1px solid var(--edge); }
 .signal { display: block; width: 100%; max-width: 52ch; margin-top: 24px; }
@@ -347,6 +351,8 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .hero::after { display: none; }
   .hall { position: static; height: 290px; object-position: center 74%; }
   .pitch { width: auto; padding: 26px var(--gutter) 0; }
+  /* Short enough that the command buttons show on the first screen of a tall phone. */
+  #output { height: 140px; }
   .koffers ul, dl { grid-template-columns: minmax(0, 1fr); }
   .job ol { grid-template-columns: minmax(0, 1fr); gap: 20px; border-top: 0; border-left: 3px solid; }
   .job li { padding: 0 0 0 26px; }

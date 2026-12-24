@@ -27,6 +27,8 @@ try {
     let added = 0;
     // A file from before the treasury ledger has no money in it.
     const rows = ledger[table] ?? [];
+    // Entries whose number was given to a newer one after the loss. They are not put back.
+    const taken: unknown[] = [];
     for (let row of rows) {
       // An unfinished job cannot go on: its places were never copied.
       if (table === 'requests') {
@@ -42,12 +44,18 @@ try {
         Object.values(row),
       );
       added += done.rowCount ?? 0;
+      if (done.rowCount) continue;
+      const there = await client.query('SELECT created_at FROM ' + table + ' WHERE id = $1', [row.id]);
+      // Also no row when the insert met another rule, such as a recruit who is already counted.
+      const made = there.rows[0]?.created_at as Date | undefined;
+      if (made && made.getTime() !== Date.parse(String(row.created_at))) taken.push(row.id);
     }
     // New entries must be numbered after the restored ones.
     await client.query(
       "SELECT setval(pg_get_serial_sequence('" + table + "', 'id'), max(id)) FROM " + table + ' HAVING count(*) > 0',
     );
-    console.log(table + ': ' + added + ' added, ' + (rows.length - added) + ' already there');
+    console.log(table + ': ' + added + ' added, ' + (rows.length - added - taken.length) + ' already there');
+    if (taken.length) console.log(table + ': NOT restored, a newer entry has the number: ' + taken.join(', '));
   }
   await client.query('COMMIT');
 } finally {
