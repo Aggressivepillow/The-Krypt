@@ -1,26 +1,33 @@
 ---
-import { architekt, ladder, lore, ranks } from '../data/krypt';
+import RankCard from '../components/RankCard.astro';
+import { architekt, hitSquad, ladder, ladders, lore, roles, voidwalker } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 
-const needs = (jobs?: number) => (jobs === undefined ? ladder.byHand : jobs === 0 ? ladder.first : `${jobs} jobs finished`);
+const needs = (jobs: number) => (jobs === 0 ? ladder.first : jobs === 1 ? '1 job finished' : `${jobs} jobs finished`);
+const groups = ladders.map(({ id, ranks }) => ({ id, ranks, name: [...roles, hitSquad].find((role) => role.id === id)!.name }));
 ---
 <Page title="The ranks | The Krypt" description={ladder.text}>
   <section class="scroll">
     <h1>{ladder.title}</h1>
     <p>{ladder.text}</p>
-    <ol class="rungs" reversed>
-      <li class="above">
+    <p class="ladder-links">
+      {groups.map(({ id, name }) => <a href={`#${id}`}>{name}</a>)}
+    </p>
+    <ul class="cards above">
+      <li class="card">
         <h2>{architekt.name}</h2>
         <p>{architekt.tagline}</p>
       </li>
-      {[...ranks].reverse().map((rank) => (
-        <li>
-          <h2>{rank.name}</h2>
-          <span>{needs(rank.jobs)}</span>
-          <p>{rank.line}</p>
-        </li>
-      ))}
-    </ol>
+      <RankCard rank={voidwalker} needs={ladder.byHand} />
+    </ul>
+    {groups.map(({ id, name, ranks }) => (
+      <section class="ladder" id={id}>
+        <h2>{name}</h2>
+        <ol class="cards">
+          {ranks.map((rank) => <RankCard rank={rank} needs={needs(rank.jobs!)} />)}
+        </ol>
+      </section>
+    ))}
     <div class="how">
       <h2>{ladder.how}</h2>
       <ul>{ladder.rules.map((rule) => <li>{rule}</li>)}</ul>

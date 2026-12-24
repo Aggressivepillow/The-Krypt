@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
-import { lore, ranks } from '../src/data/krypt';
+import { ladders, lore, voidwalker } from '../src/data/krypt';
 
 const SITE = 'http://localhost:4321';
 let count = 0;
@@ -36,41 +36,50 @@ async function addJobs(id: string, status: string, columns: string[], amount: nu
 }
 const title = (page: Page) => page.locator('.title');
 
-test('the ladder climbs', () => {
-  const needs = ranks.flatMap((rank) => rank.jobs ?? []);
-  expect(needs[0]).toBe(0);
-  expect(needs).toEqual([...new Set(needs)].sort((a, b) => a - b));
-  expect(new Set(ranks.map((rank) => rank.id)).size).toBe(ranks.length);
+const ladder = (role: string) => ladders.find(({ id }) => id === role)!.ranks;
+
+test('every ladder climbs, and every rank has its own name', () => {
+  for (const { ranks } of ladders) {
+    const needs = ranks.map((rank) => rank.jobs!);
+    expect(needs[0]).toBe(0);
+    expect(needs).toEqual([...new Set(needs)].sort((a, b) => a - b));
+  }
+  const all = [...ladders.flatMap(({ ranks }) => ranks), voidwalker];
+  expect(new Set(all.map((rank) => rank.id)).size).toBe(all.length);
 });
 
-test('finished jobs raise a rank, and nothing else does', async ({ browser }) => {
+test('finished jobs raise the rank of the role they were done in, and nothing else does', async ({ browser }) => {
   const { id, page } = await member(browser, ['harvester', 'runner']);
-  const [first, second, third] = ranks as [typeof ranks[0], typeof ranks[0], typeof ranks[0]];
+  const [harvester, runner] = [ladder('harvester'), ladder('runner')];
+  const own = (role: string) => page.locator('.title', { has: page.locator('.of', { hasText: role }) });
   await page.goto('/dossier/');
-  await expect(title(page).getByRole('heading')).toHaveText(first.name);
-  await expect(title(page)).toContainText(`0 jobs finished. ${second.jobs} more to ${second.name}.`);
+  await expect(own('Harvester').getByRole('heading')).toHaveText(harvester[0]!.name);
+  await expect(own('Runner').getByRole('heading')).toHaveText(runner[0]!.name);
+  await expect(own('Runner')).toContainText(`0 jobs finished. ${runner[1]!.jobs} more to ${runner[1]!.name}.`);
+  await expect(own('Runner').locator('blockquote')).toContainText(runner[0]!.lore.quote);
 
-  // Jobs that are under way or were called off do not count. One done in two parts counts once.
+  // Jobs that are under way or were called off do not count. One done in two parts counts for both.
   await addJobs(id, 'delivered', ['runner_id'], 5);
-  await addJobs(id, 'called-off', ['broker_id'], 5);
+  await addJobs(id, 'called-off', ['harvester_id'], 5);
   await addJobs(id, 'closed', ['harvester_id', 'runner_id'], 1);
   await page.reload();
-  await expect(title(page)).toContainText(`1 job finished. ${second.jobs! - 1} more to ${second.name}.`);
+  await expect(own('Harvester')).toContainText('1 job finished.');
+  await expect(own('Runner')).toContainText('1 job finished.');
 
   // A job that one member did alone does not count at all.
   await addJobs(id, 'closed', parts, 5);
   await page.reload();
-  await expect(title(page)).toContainText('1 job finished.');
+  await expect(own('Runner')).toContainText('1 job finished.');
 
-  await addJobs(id, 'closed', ['harvester_id'], second.jobs! - 1);
+  await addJobs(id, 'closed', ['runner_id'], runner[1]!.jobs! - 1);
   await page.reload();
-  await expect(title(page).getByRole('heading')).toHaveText(second.name);
-  await expect(title(page)).toContainText(`${third.jobs! - second.jobs!} more to ${third.name}.`);
+  await expect(own('Runner').getByRole('heading')).toHaveText(runner[1]!.name);
+  await expect(own('Harvester').getByRole('heading')).toHaveText(harvester[0]!.name);
 
-  await addJobs(id, 'closed', ['broker_id'], 500);
+  await addJobs(id, 'closed', ['runner_id'], 500);
   await page.reload();
-  await expect(title(page).getByRole('heading')).toHaveText(ranks.findLast((rank) => rank.jobs !== undefined)!.name);
-  await expect(title(page)).not.toContainText('more to');
+  await expect(own('Runner').getByRole('heading')).toHaveText(runner.at(-1)!.name);
+  await expect(own('Runner')).not.toContainText('more to');
 });
 
 test('a seeker has no rank, and the last one is given by hand', async ({ browser }) => {
@@ -96,7 +105,8 @@ test('the dossier still opens without a database', async ({ browser }) => {
 test('the ranks and the stories can be reached and read', async ({ page }) => {
   await page.goto('/#main');
   await page.getByRole('link', { name: 'See the ranks' }).click();
-  await expect(page.locator('.rungs h2')).toHaveText(['The Architekt', ...ranks.map((rank) => rank.name).reverse()]);
+  await expect(page.locator('.card :is(h2, h3)')).toHaveText(['The Architekt', voidwalker.name, ...ladders.flatMap(({ ranks }) => ranks.map((rank) => rank.name))]);
+  await expect(page.locator('.card blockquote')).toHaveCount(31);
   await page.getByRole('link', { name: 'Read the stories' }).click();
   await expect(page.locator('article h2')).toHaveText(lore.stories.map((story) => story.title));
   // The vault is for those who find it.

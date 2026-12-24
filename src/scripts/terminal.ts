@@ -1,4 +1,4 @@
-import { hitSquad, job, knox, koffers, joinText, ladder, motto, ranks, roles, tome, whispers, type Role } from '../data/krypt';
+import { hitSquad, job, knox, koffers, joinText, ladder, ladders, motto, roles, tome, voidwalker, whispers, type Role } from '../data/krypt';
 import { answerExtra } from './extras';
 
 const form = document.querySelector<HTMLFormElement>('#terminal')!;
@@ -32,7 +32,12 @@ const commands: Record<string, () => Line[]> = {
   koffers: () => koffers.map(({ name, text }) => ({ name, text })),
   job: () => job.map(({ who, step }) => ({ name: who, text: step })),
   roles: () => [...roles, hitSquad].map((r) => ({ name: r.name, text: r.does })),
-  ranks: () => [ladder.text, ...ranks.map(({ name, line }) => ({ name, text: line }))],
+  ranks: () => [
+    ladder.text,
+    ...ladders.map(({ id, ranks }) => ({ name: [...roles, hitSquad].find((r) => r.id === id)!.name, text: `${ranks.map((rank) => rank.name).join(', ')}.` })),
+    { name: voidwalker.name, text: 'above them all.' },
+    'Type a rank to read about it.',
+  ],
   tome: () => tome.map(({ name, text }) => ({ name, text })),
   join: () => [joinText, 'Type enlist to go and sign in.'],
   seek: () => ['And ye shall find. There was a light before the doors opened. Did you read it?'],
@@ -40,7 +45,7 @@ const commands: Record<string, () => Line[]> = {
 };
 
 for (const [word, lines] of Object.entries(whispers)) commands[word] = () => lines;
-for (const { id, name, line } of ranks) commands[id] = () => [{ name, text: line }];
+for (const { id, name, line } of [...ladders.flatMap((l) => l.ranks), voidwalker]) commands[id] = () => [{ name, text: line }];
 for (const role of [...roles, hitSquad]) commands[role.id] = () => describe(role);
 
 const aliases: Record<string, string> = {

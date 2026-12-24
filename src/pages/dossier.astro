@@ -5,7 +5,7 @@ import Page from '../layouts/Page.astro';
 import { claimKinds, countWaiting } from '../server/claims';
 import { readConfig } from '../server/config';
 import { boardIsOpen, logFault } from '../server/db';
-import { readStanding } from '../server/rank';
+import { readStandings } from '../server/rank';
 import { readSession } from '../server/session';
 
 export const prerender = false;
@@ -17,7 +17,7 @@ const given = [...roles, hitSquad].filter((role) => visitor.roles.includes(role.
 const isArchitekt = visitor.roles.includes(architekt.id);
 const isNew = !given.length && !isArchitekt;
 const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
-const standing = await readStanding(visitor);
+const standings = await readStandings(visitor);
 const waiting = isArchitekt && boardIsOpen() ? (await countWaiting().catch(logFault)) ?? 0 : 0;
 const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
 ---
@@ -33,20 +33,25 @@ const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
           {boardIsOpen() && <a href="/claims/">{waiting ? `${waiting} ${waiting === 1 ? claims.oneWaiting : claims.waiting}` : claims.title}</a>}
         </div>
       )}
-      {standing === 'unknown' && <p role="alert">{ladder.unknown}</p>}
-      {standing && standing !== 'unknown' && (
+      {standings === 'unknown' && <p role="alert">{ladder.unknown}</p>}
+      {standings !== 'unknown' && standings.map((standing) => (
         <div class="title">
+          {standing.role && <p class="of">{standing.role.name}</p>}
           <h2>{standing.rank.name}</h2>
           <p>{standing.rank.line}</p>
+          <blockquote class="flavor">
+            <p>{standing.rank.lore.quote}</p>
+            <cite>{standing.rank.lore.by}</cite>
+          </blockquote>
           {standing.jobs !== undefined && (
             <p>
               {standing.jobs === 1 ? '1 job finished.' : `${standing.jobs} jobs finished.`}
               {standing.next && ` ${standing.next.left} more to ${standing.next.name}.`}
             </p>
           )}
-          <a href="/ranks/">{ladder.link}</a>
         </div>
-      )}
+      ))}
+      {standings !== 'unknown' && standings.length > 0 && <p><a class="claim" href="/ranks/">{ladder.link}</a></p>}
       {mayClaim && <p><a class="claim" href="/claims/">{claims.link}</a></p>}
       {isNew && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
