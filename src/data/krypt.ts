@@ -148,7 +148,7 @@ export const ladders: { id: string; ranks: Rank[] }[] = [
     id: 'broker',
     ranks: climb(often, [
       ['Mare', 'People sleep badly after agreeing to your price.', 'It was a fair number. I\'ve checked it every night since.', 'salvage captain'],
-      ['Witch', 'You knew what they would pay before they did.', 'I hadn\'t opened my mouth. The figure was already on the slate.', 'mining foreman'],
+      ['Trickster', 'You knew what they would pay before they did.', 'I hadn\'t opened my mouth. The figure was already on the slate.', 'mining foreman'],
       ['Jinn', 'They got exactly what they asked for.', 'Next time, ask for your crew back alive AND speaking to you.', 'overheard at a bar'],
       ['Sorcerer', 'Both sides think they won.', 'Two captains bought each other a drink. Neither knows what for.', 'bartender'],
       ['Magus', 'You sold a rumor in the morning. By night it was true.', 'Fuel prices doubled by second shift. There had been no shortage at first shift.', 'refinery clerk'],
@@ -162,7 +162,7 @@ export const ladders: { id: string; ranks: Rank[] }[] = [
       ['Yokai', 'People tell you things, then wonder who you were.', 'Nice kid. Asked about my route. Why did I give them my route?', 'hauler'],
       ['Phantasm', 'Your tips arrive before the thing has happened.', 'The message was about the ambush. It was stamped an hour before anyone planned one.', 'convoy lead'],
       ['Hantu', 'Dead terminals answer you.', 'That console has had no power since the hull breach. It asked them how they\'d been.', 'salvage diver'],
-      ['Dybbuk', 'You have been inside their systems so long they call you by a staff number.', 'Ask 4471, they\'ve been here longest. Who hired them? No idea.', 'corporate new-hire briefing'],
+      ['Doppelganger', 'You have been inside their systems so long they call you by a staff number.', 'Ask 4471, they\'ve been here longest. Who hired them? No idea.', 'corporate new-hire briefing'],
       ['Mistspeaker', 'They remember talking to you, but not what they said.', 'Lovely conversation. I woke up with a headache and new access codes to change.', 'dock officer'],
     ]),
   },
