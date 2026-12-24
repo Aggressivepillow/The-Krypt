@@ -363,8 +363,9 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   .job li { padding: 0 0 0 26px; }
   .job li::before { top: 9px; left: -9px; }
   .roles li { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
-  .room { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 48px; padding-block: 40px; }
-  .room .arch { width: 240px; order: -1; }
+  .room { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; padding-block: 28px; }
+  /* Small enough that the words under it start on the first screen. */
+  .room .arch { width: 170px; order: -1; }
   .held li { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
   .held img { width: 112px; }
   .squad { grid-template-columns: minmax(0, 1fr); }
