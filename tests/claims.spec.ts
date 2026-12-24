@@ -133,7 +133,7 @@ test('the claims table is closed to other database users', async ({ browser }) =
 
 test('claims need a session and a database, and fit a narrow screen', async ({ page, browser }) => {
   await page.goto('/claims/');
-  await expect(page).toHaveURL(/\/enlist\/$/);
+  await expect(page).toHaveURL(`${SITE}/enlist/?next=%2Fclaims%2F`);
   const both = await member(browser, 'Both', ['ambassador', 'hit-squad']);
   await both.goto('http://localhost:4323/claims/');
   await expect(both).toHaveURL(/\/dossier\/$/);

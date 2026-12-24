@@ -6,12 +6,12 @@ import { act, claimKinds, MAX_LENGTH, readAll, readMine, type Claim, type Proble
 import { readConfig } from '../server/config';
 import { boardIsOpen, logFault } from '../server/db';
 import { date } from '../server/format';
-import { readSession } from '../server/session';
+import { enlistFor, readSession } from '../server/session';
 
 export const prerender = false;
 
 const visitor = await readSession(readConfig(), Astro.cookies);
-if (!visitor) return Astro.redirect('/enlist/');
+if (!visitor) return Astro.redirect(enlistFor(Astro.url.pathname));
 if (!boardIsOpen()) return Astro.redirect('/dossier/');
 
 const judge = isArchitekt(visitor);

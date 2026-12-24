@@ -129,7 +129,7 @@ test('the menu fits every phone and leads to the board and the ranks', async ({ 
   expect(await menu.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBeLessThanOrEqual(0);
   await expect(menu.getByRole('link', { name: 'Ranks' })).toHaveAttribute('aria-current', 'page');
   await menu.getByRole('link', { name: 'Board' }).click();
-  await expect(page).toHaveURL(/\/enlist\/$/); // Not signed in.
+  await expect(page).toHaveURL(/\/enlist\/\?next=%2Fboard%2F$/); // Not signed in.
 });
 
 test('seal closes the doors again', async ({ page }) => {

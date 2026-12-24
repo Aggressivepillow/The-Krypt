@@ -46,15 +46,21 @@ export function endSession(config: Config, cookies: AstroCookies): void {
   cookies.delete(cookieName(config, 'krypt'), cookieOptions(config, 0));
 }
 
+// The pages that sign-in may lead back to. A list, so that no link can send a member elsewhere.
+const BACK = /^\/(board\/(new\/|[1-9]\d{0,8}\/)?|claims\/)$/;
+export const backTo = (path: string | null | undefined): string | undefined => (path && BACK.test(path) ? path : undefined);
+/** Where to send someone who has to sign in before they can see a page. */
+export const enlistFor = (path: string) => (backTo(path) ? `/enlist/?next=${encodeURIComponent(path)}` : '/enlist/');
+
 /** Ties the answer from Discord to the browser that asked, for ten minutes. */
-export function saveAttempt(config: Config, cookies: AstroCookies, state: string, verifier: string): void {
-  cookies.set(cookieName(config, 'krypt-attempt'), `${state}.${verifier}`, cookieOptions(config, 600));
+export function saveAttempt(config: Config, cookies: AstroCookies, state: string, verifier: string, next?: string): void {
+  cookies.set(cookieName(config, 'krypt-attempt'), `${state}.${verifier}.${next ?? ''}`, cookieOptions(config, 600));
 }
 
 /** An attempt can be used once. */
-export function takeAttempt(config: Config, cookies: AstroCookies): { state: string; verifier: string } | null {
+export function takeAttempt(config: Config, cookies: AstroCookies): { state: string; verifier: string; next?: string } | null {
   const name = cookieName(config, 'krypt-attempt');
-  const [state, verifier] = (cookies.get(name)?.value ?? '').split('.');
+  const [state, verifier, next] = (cookies.get(name)?.value ?? '').split('.');
   cookies.delete(name, cookieOptions(config, 0));
-  return state && verifier ? { state, verifier } : null;
+  return state && verifier ? { state, verifier, next: backTo(next) } : null;
 }

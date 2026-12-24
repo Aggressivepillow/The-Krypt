@@ -4,12 +4,13 @@ import { enlist } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { readConfig } from '../server/config';
 import { boardIsOpen } from '../server/db';
-import { readSession } from '../server/session';
+import { backTo, readSession } from '../server/session';
 
 export const prerender = false;
 
 const config = readConfig();
-if (await readSession(config, Astro.cookies)) return Astro.redirect('/dossier/');
+const next = backTo(Astro.url.searchParams.get('next'));
+if (await readSession(config, Astro.cookies)) return Astro.redirect(next ?? '/dossier/');
 
 const asked = Astro.url.searchParams.get('problem') ?? '';
 const problem = Object.hasOwn(enlist.problems, asked) ? enlist.problems[asked] : undefined;
@@ -22,7 +23,7 @@ const problem = Object.hasOwn(enlist.problems, asked) ? enlist.problems[asked] :
         <>
           {problem && <p class="problem" role="alert">{problem}</p>}
           <p>{enlist.text}</p>
-          <a class="button" href="/auth/discord">Sign in with Discord</a>
+          <a class="button" href={next ? `/auth/discord?next=${encodeURIComponent(next)}` : '/auth/discord'}>Sign in with Discord</a>
           <p>{enlist.kept}</p>
           {boardIsOpen() && <p>{enlist.keptByBoard}</p>}
         </>

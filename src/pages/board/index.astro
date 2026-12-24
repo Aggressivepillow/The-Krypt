@@ -6,12 +6,12 @@ import Page from '../../layouts/Page.astro';
 import { holds, isArchitekt, readBoard } from '../../server/board';
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
-import { readSession } from '../../server/session';
+import { enlistFor, readSession } from '../../server/session';
 
 export const prerender = false;
 
 const visitor = await readSession(readConfig(), Astro.cookies);
-if (!visitor) return Astro.redirect('/enlist/');
+if (!visitor) return Astro.redirect(enlistFor(Astro.url.pathname));
 
 const open = boardIsOpen();
 const lists = open ? await readBoard(visitor).catch(logFault) : undefined;

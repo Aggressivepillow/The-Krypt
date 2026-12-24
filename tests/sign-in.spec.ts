@@ -132,3 +132,27 @@ test('the roles on a dossier stay readable on a narrow screen', async ({ page })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
 });
+
+test('sign-in leads back to the page that asked for it', async ({ page }) => {
+  await page.goto('/board/new/');
+  await expect(page).toHaveURL(/\/enlist\/\?next=%2Fboard%2Fnew%2F$/);
+  await page.getByRole('link', { name: 'Sign in with Discord' }).click();
+  await page.getByRole('link', { name: 'member' }).click();
+  await expect(page).toHaveURL('http://localhost:4321/board/new/');
+  // A signed-in member who follows the same link goes straight there.
+  await page.goto('/enlist/?next=%2Fclaims%2F');
+  await expect(page).toHaveURL('http://localhost:4321/claims/');
+});
+
+test('sign-in cannot be made to lead anywhere else', async ({ page }) => {
+  for (const next of ['https://example.com/', '//example.com/', '/\\example.com', '/board/../auth/leave', '/knox/']) {
+    await page.context().clearCookies();
+    await page.goto(`/enlist/?next=${encodeURIComponent(next)}`);
+    const link = page.getByRole('link', { name: 'Sign in with Discord' });
+    await expect(link).toHaveAttribute('href', '/auth/discord');
+    // Asking the sign-in address directly gets no further.
+    await page.goto(`/auth/discord?next=${encodeURIComponent(next)}`);
+    await page.getByRole('link', { name: 'member' }).click();
+    await expect(page).toHaveURL('http://localhost:4321/dossier/');
+  }
+});

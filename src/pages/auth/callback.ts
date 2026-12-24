@@ -18,5 +18,5 @@ export const GET: APIRoute = async ({ cookies, redirect, url }) => {
     console.error('Sign-in failed:', error instanceof Error ? error.message : 'unknown error');
     return redirect('/enlist/?problem=discord');
   }
-  return redirect('/dossier/');
+  return redirect(attempt.next ?? '/dossier/');
 };
