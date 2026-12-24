@@ -51,7 +51,7 @@ The board needs sign-in and a Postgres database. It stays closed without them.
 
 To try it on your own computer, run `npm run db` in a second window and set `DATABASE_URL=postgres://postgres@localhost:4331/postgres` in `.env`. That database is kept in memory, so it is empty each time it starts.
 
-For the live site, `DATABASE_URL` must be in the Vercel project for Production, followed by a redeploy. The board creates its table by itself.
+For the live site, `DATABASE_URL` must be in the Vercel project for Production, followed by a redeploy. The board and the claims create their tables by themselves.
 
 ## Change the wording
 

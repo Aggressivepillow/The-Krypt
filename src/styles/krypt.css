@@ -247,8 +247,7 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 
 /* Terminal toys, see src/scripts/extras.ts. */
 .jump, .blackout { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
-.title .of { font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
-.ladder-links { width: 100%; height: 100%; }
+.jump { width: 100%; height: 100%; }
 .blackout { background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 60px, color-mix(in srgb, var(--night) 97%, transparent) 210px); }
 @media print { .jump, .blackout { display: none; } }
 
@@ -327,6 +326,10 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
   /* A tablet held upright: the terminal and the longer text need the width. */
   .pitch { width: min(560px, 68%); }
   .room { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
+}
+/* A member's roles sit beside their ranks only where both have room to be read. */
+@media (max-width: 1100px) {
+  .room:has(> .held) { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
 @media (max-width: 760px) {
   header { gap: 10px; }
