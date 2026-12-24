@@ -87,6 +87,7 @@ test('a job goes from hand to hand inside Discord, and each side learns only its
   await expect.poll(async () => (await posts(request)).filter((p) => p.content.endsWith(notice)))
     .toEqual([expect.objectContaining({ channel: '700', content: `<@&90001> ${notice}` })]);
 
+  expect(textOf(await broker.click(`open:${id}`))).toContain('Price guide');
   const modal = await broker.opens(`do:price:${id}`);
   expect(modal.type).toBe(9);
   expect(textOf(await broker.fill(`modal:price:${id}`, { price: '100', 'harvester-pay': '90', 'runner-pay': '20' })))

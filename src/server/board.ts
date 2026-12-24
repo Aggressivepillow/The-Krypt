@@ -70,6 +70,9 @@ export const MAX_OPEN = 5;
 export const MAX_A_DAY = 20;
 export const MAX_PRICE = 1_000_000_000;
 export const limits = { title: 80, details: 1000, destination: 200, pickup: 200 };
+/** Days before a job that nobody has touched moves on by itself. The wording in krypt.ts names both. */
+export const CLOSE_AFTER_DAYS = 3;
+export const REOPEN_AFTER_DAYS = 7;
 
 const LIVE = "('posted', 'priced', 'agreed', 'hunting', 'found', 'carrying', 'delivered')";
 
@@ -145,7 +148,32 @@ function show(row: Row, visitor: Visitor): Shown | null {
 
 const showAll = (rows: Row[], visitor: Visitor) => rows.flatMap((row) => show(row, visitor) ?? []);
 
+/**
+ * Moves stuck jobs on. It runs before the board or a rank is read or changed, so there is nothing
+ * to schedule: until somebody looks, nobody can tell whether it has happened.
+ * - A delivered koffer that nobody marks as received is closed, so that the work counts.
+ * - A hunt that goes quiet is offered again.
+ * - A koffer that stays in one runner's hands counts as lost, and has to be found again.
+ */
+export async function tidy(): Promise<void> {
+  await query(
+    `UPDATE requests SET status = 'closed', ${ERASE}, updated_at = now()
+     WHERE status = 'delivered' AND updated_at < now() - make_interval(days => $1)`,
+    [CLOSE_AFTER_DAYS],
+  );
+  await query(
+    `UPDATE requests SET status = 'agreed', harvester_id = NULL, harvester_name = NULL,
+       runner_id = NULL, runner_name = NULL, pickup = '', pickup_spot = '',
+       dropped_by = CASE WHEN runner_name IS NULL THEN dropped_by WHEN dropped_by = '' THEN runner_name
+         ELSE left(dropped_by || ', ' || runner_name, 400) END,
+       updated_at = now()
+     WHERE status IN ('hunting', 'carrying') AND updated_at < now() - make_interval(days => $1)`,
+    [REOPEN_AFTER_DAYS],
+  );
+}
+
 export async function readBoard(visitor: Visitor) {
+  await tidy();
   const mine = await query<Row>(
     `SELECT * FROM requests WHERE $1 IN (seeker_id, broker_id, harvester_id, runner_id)
      ORDER BY status IN ${LIVE} DESC, updated_at DESC LIMIT 50`,
@@ -190,6 +218,7 @@ export async function readRow(id: number) {
 export async function readRequest(visitor: Visitor, idText: string | undefined): Promise<Shown | null> {
   const id = readId(idText);
   if (!id) return null;
+  await tidy();
   const [row] = await query<Row>('SELECT * FROM requests WHERE id = $1', [id]);
   return row ? show(row, visitor) : null;
 }
@@ -224,6 +253,8 @@ export async function post(visitor: Visitor, form: FormData): Promise<{ id: numb
   if (spot === null) return { problem: 'spot' };
   // The koffer must have somewhere to go: a place from the lists, or the seeker's own words.
   if (!spot && !destination) return { problem: 'missing' };
+  // A job that should have closed does not count as open.
+  await tidy();
   // Withdrawn requests count for the day, so that nobody can fill the table by posting and withdrawing.
   const [row] = await query<{ id: number | null; room: boolean }>(
     `WITH load AS MATERIALIZED (SELECT * FROM seeker_load($5)),
@@ -247,6 +278,9 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
   const id = readId(idText);
   const action = readLine(form, 'do');
   if (!id || !isAction(action)) return 'late';
+
+  // Nobody acts on a job that has already moved on.
+  await tidy();
 
   const change = async (set: string, where: string, extra: unknown[] = []): Promise<Problem | null> => {
     const rows = await query(

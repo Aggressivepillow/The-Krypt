@@ -53,6 +53,15 @@ To try it on your own computer, run `npm run db` in a second window and set `DAT
 
 For the live site, `DATABASE_URL` must be in the Vercel project for Production, followed by a redeploy. The board and the claims create their tables by themselves.
 
+## Keep a copy of the ledger
+
+Signed in as The Architekt, open the board and choose **Download a copy of the ledger**. Keep the file private. To put it back into a database, after the board has been opened once on it:
+
+```powershell
+$env:DATABASE_URL = 'the database address'
+node scripts/restore.ts krypt-ledger-2027-01-01.json
+```
+
 ## Change the wording
 
 Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.

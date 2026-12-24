@@ -33,6 +33,13 @@ export const say = (content: string, components: unknown[] = []): Message =>
 const short = (text: string, length: number) => [...text].slice(0, length).join('');
 export const titleOf = (request: Shown) => request.title ?? `${board.sealed} ${request.id}`;
 
+function guide({ koffer }: Shown): string {
+  const range = board.guide.ranges[koffer.id];
+  if (!range) return '';
+  const goods = koffer.id === 'goods' ? ` ${board.guide.goods}` : '';
+  return `**${board.guide.title}:** ${koffer.name}, ${amount(range[0])} to ${amount(range[1])}. ${board.guide.text}${goods} ${board.guide.split}`;
+}
+
 export function requestView(request: Shown, note?: string): Message {
   const { id } = request;
   const lines = [
@@ -41,6 +48,8 @@ export function requestView(request: Shown, note?: string): Message {
     ...(request.details ? [block(request.details)] : []),
     ...facts(request).map(([name, value]) => `${name}: ${code(value)}`),
     ...request.actions.filter((a) => !guarded.includes(a)).map((a) => `*${board.actions[a].text}*`),
+    // Shown above the price button, since the form itself opens before anything can be looked up.
+    ...(request.actions.includes('price') ? [guide(request)].filter(Boolean) : []),
   ];
   const buttons = request.actions.map((action) => {
     if (guarded.includes(action)) return button(`ask:${action}:${id}`, board.actions[action].button, 4);

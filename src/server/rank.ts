@@ -1,5 +1,5 @@
 import { hitSquad, ladders, roles, voidwalker, type Rank, type Role } from '../data/krypt';
-import { isArchitekt } from './board';
+import { isArchitekt, tidy } from './board';
 import { boardIsOpen, logFault, query } from './db';
 import type { Visitor } from './discord';
 
@@ -29,6 +29,7 @@ export async function readStandings(visitor: Visitor): Promise<Standing[] | 'unk
   const held = ladders.filter((ladder) => visitor.roles.includes(ladder.id));
   if (!held.length || !boardIsOpen()) return [];
   try {
+    await tidy();
     // A job counts for each part the member did in it. A job that one member did alone does not
     // count: a rank stands for work with others. The column names are the ladder ids.
     const [row] = await query<Record<string, number>>(
