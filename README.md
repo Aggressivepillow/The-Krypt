@@ -36,6 +36,10 @@ For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/cal
 
 Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 
+## Turn on the hunt for lost koffers
+
+`/salvage/` is an optional hunt that opens nothing. The terminal command `salvage` leads there. Set `SALVAGE` to its clues, files and answers, as JSON in base64, and redeploy. The shape is in `src/server/salvage.ts`, and `tests/sample-salvage.ts` has a made-up example. Without it the page says nothing has been reported lost.
+
 ## Turn on the trail to the Discord invite
 
 The page `/knox/` holds a chain of puzzles that ends in the Discord invite. It needs sign-in to be set up, and stays closed without a trail.

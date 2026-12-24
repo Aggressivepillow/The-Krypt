@@ -95,6 +95,7 @@ function run(raw: string): void {
   else if (name === 'enlist') location.assign('/enlist/');
   else if (name === 'lore') location.assign('/lore/');
   else if (name === 'descend') location.assign('/knox/');
+  else if (name === 'salvage') location.assign('/salvage/');
   else if (Object.hasOwn(commands, name)) print(typed, commands[name]!());
   else print(typed, [`${motto} But that is not one we answer. Try help.`]);
 }

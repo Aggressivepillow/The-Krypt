@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SALVAGE } from './tests/sample-salvage';
 import { NEXT_TRAIL, TRAIL } from './tests/sample-trail';
 
 // Made-up values for the stand-in in tests/fake-discord.ts. None of them is a real credential.
@@ -11,6 +12,7 @@ const signIn = {
   DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003',
   DISCORD_URL: 'http://localhost:4330',
   TRAIL,
+  SALVAGE,
   DISCORD_INVITE: 'https://discord.gg/not-a-real-invite',
   DATABASE_URL: process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:4331/postgres',
   CRON_SECRET: 'only-for-tests-cron',
