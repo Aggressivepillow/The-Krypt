@@ -282,6 +282,14 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .ledger summary:hover { color: var(--bone); }
 .acts details .paper { padding: 8px 0 16px; }
 .bodies { display: grid; gap: 16px; }
+.where { gap: 16px; }
+.paper .where label { display: block; min-height: 0; }
+.where > legend { margin-bottom: 12px; }
+.combo { position: relative; }
+.combo ul { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; margin: 2px 0 0; padding: 0; list-style: none; background: var(--well); border: 1px solid var(--line); border-radius: 3px; }
+.ledger .combo li { display: block; margin: 0; border: 0; min-height: 44px; padding: 9px 14px; color: var(--bone); cursor: pointer; }
+.ledger .combo li:hover, .ledger .combo li[aria-selected=true] { background: var(--edge); }
+.ledger .combo li.group:hover, .ledger .combo li.group { min-height: 0; padding-top: 12px; color: var(--lilac); background: none; cursor: default; }
 .spot { border-left: 1px solid var(--line); padding-left: 18px; }
 .spot > .paper { padding: 4px 0 8px; }
 .spot fieldset { gap: 16px; }

@@ -56,12 +56,16 @@ const words = board.form;
         <label for="details">{words.details}</label>
         <textarea id="details" name="details" rows="5" maxlength={limits.details} set:text={typed('details')} />
       </div>
-      <div>
-        <label for="destination">{words.destination}</label>
-        <input id="destination" name="destination" value={typed('destination')} maxlength={limits.destination} required autocomplete="off" aria-describedby="destination-hint" />
-        <p id="destination-hint">{words.destinationHint}</p>
-      </div>
-      <SpotFields typed={typed} />
+      <fieldset class="where">
+        <legend>{words.destination}</legend>
+        <SpotFields typed={typed}>
+          <div>
+            <label for="destination">{words.extra}</label>
+            <textarea id="destination" name="destination" rows="3" maxlength={limits.destination} aria-describedby="destination-hint" set:text={typed('destination')} />
+            <p id="destination-hint">{words.destinationHint}</p>
+          </div>
+        </SpotFields>
+      </fieldset>
       <button class="button" type="submit">{words.submit}</button>
       <p>{board.payment}</p>
     </form>

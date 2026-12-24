@@ -1,35 +1,55 @@
 ---
 import { board } from '../data/krypt';
+import { places } from '../data/places';
 
 interface Props { typed: (name: string) => string }
 const { typed } = Astro.props;
 const words = board.spot;
 const system = typed('system');
 const body = typed('body');
+const place = typed('place');
 ---
 <div class="bodies">
-  <div class="search" hidden>
-    <label for="body-search">{words.search}</label>
-    <input id="body-search" type="search" autocomplete="off" />
-    <p role="status" data-one={words.found(1)} data-none={words.found(0)} data-many={words.found(2)}></p>
+  <div>
+    <label for="system">{words.system}</label>
+    <select id="system" name="system">
+      <option value="">{words.none}</option>
+      {words.systems.map((name) => <option selected={name === system}>{name}</option>)}
+    </select>
+  </div>
+  <div class="body">
+    <label for="body">{words.body}</label>
+    <div class="combo">
+      <select id="body" name="body">
+        <option value="">{words.none}</option>
+        {Object.entries(words.bodies).map(([name, planets]) => (
+          <optgroup label={name}>
+            {Object.entries(planets).flatMap(([planet, moons]) => [
+              <option value={planet} selected={planet === body}>{planet}</option>,
+              ...moons.map((moon) => <option value={moon} selected={moon === body}>{`${moon}, ${words.moonOf} ${planet}`}</option>),
+            ])}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+    <p class="search" hidden>{words.bodyHint}</p>
+    <p role="status" data-one={words.found(1)} data-none={words.found(0)} data-many={words.found(2)} data-unknown={words.unknown}></p>
   </div>
   <div>
-    <label for="body">{words.body}</label>
-    <select id="body" name="body" aria-describedby="body-hint">
+    <label for="place">{words.place}</label>
+    <select id="place" name="place">
       <option value="">{words.none}</option>
-      {Object.entries(words.bodies).map(([name, planets]) => (
-        <optgroup label={name}>
-          {Object.entries(planets).flatMap(([planet, moons]) => [
-            <option value={planet} selected={planet === body}>{planet}</option>,
-            ...moons.map((moon) => <option value={moon} selected={moon === body}>{`${moon}, ${words.moonOf} ${planet}`}</option>),
-          ])}
+      {Object.entries(places).map(([on, names]) => (
+        <optgroup label={on}>
+          {names.map((name) => <option value={`${on}: ${name}`} selected={`${on}: ${name}` === place}>{name}</option>)}
         </optgroup>
       ))}
     </select>
-    <p id="body-hint">{words.text}</p>
   </div>
+  <slot />
+  <p>{words.text}</p>
 </div>
-<details class="spot" open={['latitude', 'longitude', 'showlocation', 'system'].some((name) => typed(name))}>
+<details class="spot" open={['latitude', 'longitude', 'showlocation'].some((name) => typed(name))}>
   <summary>{words.title}</summary>
   <div class="paper">
     <fieldset>
@@ -49,13 +69,6 @@ const body = typed('body');
     <fieldset>
       <legend>{words.space}</legend>
       <div>
-        <label for="system">{words.system}</label>
-        <select id="system" name="system">
-          <option value="">{words.none}</option>
-          {words.systems.map((name) => <option selected={name === system}>{name}</option>)}
-        </select>
-      </div>
-      <div>
         <label for="showlocation">{words.showlocation}</label>
         <input id="showlocation" name="showlocation" value={typed('showlocation')} maxlength="120" autocomplete="off" aria-describedby="showlocation-hint" />
         <p id="showlocation-hint">{words.showlocationHint}</p>
@@ -65,38 +78,158 @@ const body = typed('body');
 </details>
 
 <script>
-  // A search box over the list of planets and moons. Without JavaScript the list stands alone.
-  for (const root of document.querySelectorAll('.bodies')) {
-    const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
-    const list = root.querySelector('select')!;
-    const status = search.parentElement!.querySelector<HTMLElement>('[role=status]')!;
-    const [blank, ...groups] = [...list.children] as [HTMLOptionElement, ...HTMLOptGroupElement[]];
-    const all = groups.map((group) => [group, [...group.querySelectorAll('option')]] as const);
+  // The planet or moon list becomes a box that can be typed in, and the three lists follow
+  // each other. Without JavaScript they stand alone, and the server checks that they agree.
+  document.querySelectorAll('.bodies').forEach((root, n) => {
+    const system = root.querySelector<HTMLSelectElement>('[name=system]')!;
+    const list = root.querySelector<HTMLSelectElement>('[name=body]')!;
+    const place = root.querySelector<HTMLSelectElement>('[name=place]')!;
+    const status = root.querySelector<HTMLElement>('[role=status]')!;
+    const groups = [...list.querySelectorAll('optgroup')];
+    const bodies = groups.flatMap((group) => [...group.querySelectorAll('option')].map((option) => ({ value: option.value, text: option.text, system: group.label })));
+    const [none, ...placeGroups] = [...place.children] as [HTMLOptionElement, ...HTMLOptGroupElement[]];
 
-    const narrow = () => {
-      const wanted = search.value.trim().toLowerCase();
-      const chosen = list.value;
-      const matches: string[] = [];
-      // The list is rebuilt, since some phones show options that are only marked hidden.
-      const shown = all.flatMap(([group, options]) => {
-        const kept = options.filter((option) => {
-          const match = `${option.text} ${group.label}`.toLowerCase().includes(wanted);
-          if (match) matches.push(option.value);
-          return match || option.value === chosen;
-        });
-        group.replaceChildren(...kept);
-        return kept.length ? [group] : [];
+    const input = document.createElement('input');
+    const menu = document.createElement('ul');
+    input.id = `body-box-${n}`;
+    menu.id = `body-menu-${n}`;
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.placeholder = list.options[0]!.text;
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', menu.id);
+    input.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    list.hidden = true;
+    list.after(input, menu);
+    root.querySelector<HTMLLabelElement>('.body label')!.htmlFor = input.id;
+    root.querySelector<HTMLElement>('.search')!.hidden = false;
+
+    let active = -1;
+    const items = () => [...menu.querySelectorAll<HTMLElement>('[role=option]')];
+    const nameOf = (value: string) => bodies.find((body) => body.value === value)?.value ?? '';
+
+    const places = () => {
+      const kept = placeGroups.filter((group) => {
+        if (list.value) return group.label === list.value;
+        return !system.value || bodies.some((body) => body.value === group.label && body.system === system.value);
       });
-      list.replaceChildren(blank, ...shown);
-      list.value = wanted && matches.length === 1 ? matches[0]! : chosen;
-      const { one, none, many } = status.dataset;
-      status.textContent = !wanted ? '' : matches.length === 0 ? none! : matches.length === 1 ? one! : many!.replace('2', String(matches.length));
+      const chosen = place.value;
+      place.replaceChildren(none, ...kept);
+      place.value = chosen;
+      if (place.selectedIndex < 0) place.value = '';
     };
 
-    search.addEventListener('input', narrow);
-    // Enter in the search box must not post the form.
-    search.addEventListener('keydown', (event) => event.key === 'Enter' && event.preventDefault());
-    search.parentElement!.hidden = false;
-    if (search.value) narrow();
-  }
+    const close = () => {
+      menu.hidden = true;
+      active = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    const choose = (value: string) => {
+      list.value = value;
+      input.value = nameOf(value);
+      input.setCustomValidity('');
+      const home = bodies.find((body) => body.value === value)?.system;
+      if (home) system.value = home;
+      status.textContent = '';
+      places();
+      close();
+    };
+
+    // Typing narrows the list. Opening it again on a chosen name shows the whole list.
+    const open = (typing = false) => {
+      const typed = input.value.trim().toLowerCase();
+      const wanted = !typing && typed === list.value.toLowerCase() ? '' : typed;
+      const found = bodies.filter((body) => (!system.value || body.system === system.value) && `${body.text} ${body.system}`.toLowerCase().includes(wanted));
+      let heading = '';
+      menu.replaceChildren(...found.flatMap((body, i) => {
+        const item = document.createElement('li');
+        item.id = `${menu.id}-${i}`;
+        item.setAttribute('role', 'option');
+        item.dataset.value = body.value;
+        item.textContent = body.text;
+        if (body.system === heading) return [item];
+        heading = body.system;
+        const title = document.createElement('li');
+        title.className = 'group';
+        title.setAttribute('role', 'presentation');
+        title.textContent = heading;
+        return [title, item];
+      }));
+      active = -1;
+      menu.hidden = found.length === 0;
+      input.setAttribute('aria-expanded', String(!menu.hidden));
+      input.removeAttribute('aria-activedescendant');
+      const { one, none: nothing, many } = status.dataset;
+      status.textContent = !wanted ? '' : found.length === 0 ? nothing! : found.length === 1 ? one! : many!.replace('2', String(found.length));
+    };
+
+    // Typed text becomes a choice if it names one body; otherwise the form will not post.
+    const settle = () => {
+      const typed = input.value.trim().toLowerCase();
+      if (!typed) return choose('');
+      const near = bodies.filter((body) => (!system.value || body.system === system.value) && body.text.toLowerCase().includes(typed));
+      const match = bodies.find((body) => body.value.toLowerCase() === typed) ?? (near.length === 1 ? near[0] : undefined);
+      if (match) return choose(match.value);
+      list.value = '';
+      input.setCustomValidity(status.dataset.unknown!);
+      status.textContent = status.dataset.unknown!;
+      places();
+      close();
+    };
+
+    // While typing, the choice is kept up to date, so that posting never sends an old one.
+    input.addEventListener('input', () => {
+      const typed = input.value.trim().toLowerCase();
+      const exact = bodies.find((body) => body.value.toLowerCase() === typed);
+      list.value = exact?.value ?? '';
+      input.setCustomValidity(!typed || exact ? '' : status.dataset.unknown!);
+      places();
+      open(true);
+    });
+    input.addEventListener('focus', () => { input.select(); open(); });
+    input.addEventListener('click', () => menu.hidden && open());
+    input.addEventListener('blur', settle);
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (menu.hidden) open();
+        const all = items();
+        if (!all.length) return;
+        active = event.key === 'ArrowDown' ? (active + 1) % all.length : (active <= 0 ? all.length : active) - 1;
+        all.forEach((item, i) => item.setAttribute('aria-selected', String(i === active)));
+        all[active]!.scrollIntoView({ block: 'nearest' });
+        input.setAttribute('aria-activedescendant', all[active]!.id);
+      } else if (event.key === 'Enter' && !menu.hidden) {
+        // Enter picks from the open list and must not post the form.
+        event.preventDefault();
+        const picked = items()[active] ?? (items().length === 1 ? items()[0] : undefined);
+        if (picked) choose(picked.dataset.value!);
+        else settle();
+      } else if (event.key === 'Escape') close();
+    });
+    // Pressing in the list must not take the focus from the box.
+    menu.addEventListener('mousedown', (event) => event.preventDefault());
+    menu.addEventListener('click', (event) => {
+      const item = (event.target as HTMLElement).closest<HTMLElement>('[role=option]');
+      if (item) choose(item.dataset.value!);
+    });
+
+    system.addEventListener('change', () => {
+      const home = bodies.find((body) => body.value === list.value)?.system;
+      if (system.value && home !== system.value) choose('');
+      else places();
+    });
+    place.addEventListener('change', () => {
+      if (place.value) choose(place.value.split(': ')[0]!);
+    });
+
+    // A mistake sends the form back with what was chosen.
+    input.value = nameOf(list.value);
+    places();
+  });
 </script>
