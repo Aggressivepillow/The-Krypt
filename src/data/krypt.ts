@@ -523,6 +523,19 @@ export const vault = {
   kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
+/** The frame around the hunt for lost koffers. The hunt itself is a private setting: see src/server/salvage.ts. */
+export const salvageText = {
+  title: 'Salvage',
+  closed: 'Nothing has been reported lost. Come back later.',
+  tally: (found: number, all: number) => `${found} of ${all} recovered.`,
+  label: 'What is the word?',
+  submit: 'Log it',
+  wrong: 'No koffer answers to that.',
+  hint: 'Ask the crew for a hint',
+  recovered: 'Recovered.',
+  kept: 'This is for the sport of it and opens nothing. What you have found is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in a free tool or on a public map.',
+};
+
 /** The page for an address that does not exist. */
 export const lost = {
   title: 'This grave is empty',
@@ -540,7 +553,17 @@ export const asides = {
 
 /** Terminal commands that help does not list. The ones that do more are in src/scripts/extras.ts. */
 export const whispers: Record<string, string[]> = {
-  ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  .knox'],
+  ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  lost.manifest  .knox'],
+  'cat lost.manifest': ['Not every koffer arrived. Somebody should go and look. Type salvage.'],
+  ping: ['Reply from the far end: 0 ms. Nothing is that close.'],
+  traceroute: [
+    '1  your helmet',
+    '2  the relay everybody knows about',
+    '3  * * *',
+    '4  * * *',
+    '5  here. You were always going to end up here.',
+  ],
+  netstat: ['1 connection open. Listening: more than one.'],
   'cat ledger.sealed': ['Sealed means sealed.'],
   'cat .knox': [knox[1]!],
   'cat blackbox.log': [
@@ -760,7 +783,7 @@ export const privacy = {
   sections: [
     { name: 'Signing in', text: [enlist.kept] },
     { name: 'The board and the claims', text: [enlist.keptByBoard] },
-    { name: 'The vault', text: ['The doors keep your place in cookies in your browser, and nowhere else.'] },
+    { name: 'The vault', text: ['The doors and the salvage list keep your place in cookies in your browser, and nowhere else.'] },
     {
       name: 'The host',
       text: ['The site runs on Vercel and its database on Neon. Like any web host, Vercel records technical details of visits, such as your IP address, for a while.'],
