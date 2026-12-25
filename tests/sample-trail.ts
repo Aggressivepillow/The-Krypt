@@ -12,7 +12,7 @@ export const sample = {
   // A white square of 8 by 8.
   marks: { 'hall-computer': { x: 4, y: 4, png: SQUARE }, 'hall-phone': { x: 4, y: 4, png: SQUARE } },
   doors: [
-    { title: 'First sample', say: ['Sample text one.'], comment: 'sample comment', hint: 'Sample hint.', answers: ['Sample One', 'uno'] },
+    { title: 'First sample', say: ['Sample text one.'], comment: 'sample comment', hint: 'Sample hint.', later: 'Sample second hint.', near: [{ answers: ['sample almost'], say: 'Sample close.' }], answers: ['Sample One', 'uno'] },
     { title: 'Second sample', say: ['Sample text two.'], header: { name: 'X-Sample', value: 'sample header' }, answers: ['two'], sound: ['f0', '0f', '00'] },
     {
       title: 'Third sample', say: ['Sample text three.'], cookie: { name: 'knox-sample', value: 'sample.cookie' }, answers: ['three'],

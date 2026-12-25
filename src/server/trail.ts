@@ -19,6 +19,10 @@ export interface Door {
   /** Any of these opens the door. Case, spaces and punctuation do not count. The first is shown afterwards. */
   answers: string[];
   hint?: string;
+  /** A second, plainer hint. It opens once a visitor has been at this door for LATER_SECONDS. */
+  later?: string;
+  /** Answers on the right track. Each gets its own words instead of the flat refusal. */
+  near?: { answers: string[]; say: string }[];
   comment?: string;
   header?: { name: string; value: string };
   cookie?: { name: string; value: string };
@@ -36,7 +40,13 @@ export interface Route {
   doors: Door[];
 }
 /** Where a visitor stands: the doors opened on the main way, and on a side route if they are on one. */
-export interface Progress { main: number; route?: string; side: number }
+export interface Progress {
+  main: number;
+  route?: string;
+  side: number;
+  /** When this place was reached, in seconds since 1970. */
+  since?: number;
+}
 export interface Room { title: string; say: string[]; comment?: string }
 /** A riddle in the code of a page that is built once, such as /ranks/. */
 export interface Riddle { as: 'comment' | 'meta' | 'attribute'; text: string }
@@ -61,6 +71,7 @@ export interface Trail {
 }
 
 const PROGRESS_SECONDS = 90 * 24 * 60 * 60;
+export const LATER_SECONDS = 30 * 60;
 const ISSUER = 'the-krypt-trail';
 
 const plain = (text: string) => text.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -83,7 +94,9 @@ function checkDoors(doors: Door[] | undefined, prefix: string): void {
     const where = `${prefix}door ${i + 1}`;
     checkPage(door, where);
     check(areTexts(door.answers) && door.answers.every((answer) => plain(answer) !== ''), `${where}, answers`);
-    const { header, cookie, image, sound } = door;
+    const { header, cookie, image, sound, near, later } = door;
+    check(later === undefined || isText(later), `${where}, later`);
+    check(near === undefined || (Array.isArray(near) && near.every((n) => isText(n?.say) && areTexts(n.answers) && n.answers.every((answer) => plain(answer) !== ''))), `${where}, near`);
     check(!header || (/^X-[\w-]+$/i.test(header.name) && /^[\x20-\x7e]+$/.test(header.value)), `${where}, header`);
     // Kept apart from the site's own cookies, which are called krypt and krypt-attempt.
     check(!cookie || (/^knox-[\w-]+$/.test(cookie.name) && isText(cookie.value)), `${where}, cookie`);
@@ -151,6 +164,9 @@ const matches = (answers: string[], guess: string): boolean => answers.some((ans
 
 export const opens = (door: Pick<Door, 'answers'>, guess: string): boolean => matches(door.answers, guess);
 
+/** What to say to a wrong answer that is on the right track. */
+export const nudge = (door: Door, guess: string): string | undefined => door.near?.find((n) => matches(n.answers, guess))?.say;
+
 /** The side route that a word leads to, if it leads anywhere. */
 export const turnsTo = (trail: Trail, guess: string): string | undefined =>
   Object.keys(trail.routes).find((name) => matches(trail.routes[name]!.words ?? [], guess));
@@ -169,18 +185,20 @@ export async function readProgress(config: Config, cookies: AstroCookies, trail:
       algorithms: ['HS256'], issuer: ISSUER, requiredClaims: ['exp'],
     });
     const { opened, season, route, side } = payload;
+    const since = Number.isInteger(payload.since) ? (payload.since as number) : undefined;
     if (season !== trail.season) return START;
     const main = within(opened, trail.doors);
     return typeof route === 'string' && Object.hasOwn(trail.routes, route)
-      ? { main, route, side: within(side, trail.routes[route]!.doors) }
-      : { main, side: 0 };
+      ? { main, route, side: within(side, trail.routes[route]!.doors), since }
+      : { main, side: 0, since };
   } catch {
     return START;
   }
 }
 
 export async function saveProgress(config: Config, cookies: AstroCookies, trail: Trail, { main, route, side }: Progress): Promise<void> {
-  const token = await new SignJWT({ opened: main, season: trail.season, route, side })
+  const since = Math.floor(Date.now() / 1000);
+  const token = await new SignJWT({ opened: main, season: trail.season, route, side, since })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(ISSUER)
     .setExpirationTime(`${PROGRESS_SECONDS}s`)

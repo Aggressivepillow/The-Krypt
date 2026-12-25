@@ -2,7 +2,7 @@ import { attachDatabasePool } from '@vercel/functions';
 import { getSecret } from 'astro:env/server';
 import pg from 'pg';
 
-/** The database of the request board and of the claims that count toward a rank. */
+/** The database of the request board, the claims that count toward a rank and the wall of keyholders. */
 
 // Safe to run again: it changes nothing once the table is there. The lock stops two servers
 // that start at the same moment from both creating it.
@@ -73,6 +73,17 @@ const SCHEMA = `
   -- A recruit counts once, whoever claims them.
   CREATE UNIQUE INDEX IF NOT EXISTS claims_one_recruit ON claims (lower(subject)) WHERE kind = 'recruit' AND status = 'confirmed';
   ALTER TABLE claims ENABLE ROW LEVEL SECURITY;
+  -- Members who finished the trail and chose to say so.
+  CREATE TABLE IF NOT EXISTS keyholders (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    season text NOT NULL,
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    finished_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (season, member_id)
+  );
+  ALTER TABLE keyholders ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;
