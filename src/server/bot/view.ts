@@ -9,14 +9,14 @@ export interface Message {
   content?: string;
   embeds?: { title?: string; description: string; color: number }[];
   components?: unknown[];
-  allowed_mentions?: { parse: never[]; roles?: string[] };
+  allowed_mentions?: { parse: never[]; roles?: string[]; users?: string[] };
 }
 
 const LILAC = 0xb9a0e6;
 export const quiet = { parse: [] as never[] };
 
 export const code = (text: string) => `\`${text.replace(/`/g, "'").replace(/\s+/g, ' ')}\``;
-const block = (text: string) => `\`\`\`\n${text.replace(/`/g, "'")}\n\`\`\``;
+export const block = (text: string) => `\`\`\`\n${text.replace(/`/g, "'")}\n\`\`\``;
 
 export const button = (custom_id: string, label: string, style: 1 | 2 | 4 = 2) => ({ type: 2, style, custom_id, label });
 /** Discord takes five buttons in a row. */

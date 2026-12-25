@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { botTasks } from '../../server/bot/daily';
 import { backUpLedger } from '../../server/daily-backup';
 
 export const prerender = false;
@@ -11,6 +12,7 @@ export const prerender = false;
  */
 const tasks: { name: string; run: () => Promise<unknown> }[] = [
   { name: 'ledger copy', run: backUpLedger },
+  ...botTasks,
 ];
 
 const digest = (text: string) => createHash('sha256').update(text).digest();

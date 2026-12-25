@@ -6,7 +6,7 @@ import type { Visitor } from './discord';
 /**
  * Takes a member out of the database. Finished jobs stay, because the others who worked on them
  * earn rank from them, but the member's ID and name are swapped for a random mark and the
- * seeker's titles are erased. Their claims and their place on the wall are deleted. A table that gains a member's ID or name
+ * seeker's titles are erased. Their claims, their place on the wall and their wish for shout-outs are deleted. A table that gains a member's ID or name
  * has to be added here.
  */
 export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
@@ -49,6 +49,8 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
        UPDATE money SET member_id = $3, member_name = $4,
          note = CASE WHEN kind = 'owe' AND job IS NOT NULL THEN note ELSE '' END
        WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
+     ), wishes AS (
+       DELETE FROM shoutouts WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), told AS (
        DELETE FROM notices WHERE what LIKE '% ' || $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), seats AS (
