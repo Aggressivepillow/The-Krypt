@@ -17,17 +17,19 @@ if (!file || !process.env.DATABASE_URL) {
 }
 const url = new URL(process.env.DATABASE_URL);
 if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') url.searchParams.set('sslmode', 'verify-full');
-const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[] };
+const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[]; keyholders?: Row[] };
 
 const client = new pg.Client({ connectionString: url.href });
 await client.connect();
 try {
   await client.query('BEGIN');
-  for (const table of ['requests', 'claims'] as const) {
+  for (const table of ['requests', 'claims', 'keyholders'] as const) {
+    // A ledger copied before there was a wall has no list of keyholders.
+    const rows = ledger[table] ?? [];
     let added = 0;
     // Entries whose number was given to a newer one after the loss. They are not put back.
     const taken: unknown[] = [];
-    for (let row of ledger[table]) {
+    for (let row of rows) {
       // An unfinished job cannot go on: its places were never copied.
       if (table === 'requests') {
         const status = ended.includes(String(row.status)) ? row.status : 'called-off';
@@ -52,7 +54,7 @@ try {
     await client.query(
       "SELECT setval(pg_get_serial_sequence('" + table + "', 'id'), max(id)) FROM " + table + ' HAVING count(*) > 0',
     );
-    console.log(table + ': ' + added + ' added, ' + (ledger[table].length - added - taken.length) + ' already there');
+    console.log(table + ': ' + added + ' added, ' + (rows.length - added - taken.length) + ' already there');
     if (taken.length) console.log(table + ': NOT restored, a newer entry has the number: ' + taken.join(', '));
   }
   await client.query('COMMIT');

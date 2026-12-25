@@ -1,0 +1,71 @@
+---
+import { wall } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+import { isArchitekt } from '../server/board';
+import { readConfig } from '../server/config';
+import { boardIsOpen, logFault } from '../server/db';
+import { readSession } from '../server/session';
+import { doorsOf, readProgress, readTrail } from '../server/trail';
+import { readWall, sign, strike, type Keyholder } from '../server/wall';
+
+export const prerender = false;
+
+const config = readConfig();
+if (!config || !boardIsOpen()) return new Response(null, { status: 404 });
+const visitor = await readSession(config, Astro.cookies);
+if (!visitor) return Astro.redirect('/enlist/?next=/wall/');
+const trail = readTrail();
+const at = trail && (await readProgress(config, Astro.cookies, trail));
+// Through means that no door is left on the way they took.
+const through = Boolean(trail && at && !doorsOf(trail, at)[at.route ? at.side : at.main]);
+
+let entries: Keyholder[] | undefined;
+try {
+  if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData().catch(() => null);
+    const off = form?.get('strike');
+    if (typeof off === 'string') await strike(visitor, off);
+    else if (through) await sign(visitor, trail!.season, at!.since);
+    return Astro.redirect('/wall/', 303);
+  }
+  entries = await readWall();
+} catch (error) {
+  logFault(error);
+}
+const listed = entries?.some((e) => e.member_id === visitor.id && e.season === trail?.season);
+const seasons = [...new Set(entries?.map((e) => e.season))];
+---
+<Page title="The wall of keyholders | The Krypt" description={wall.text}>
+  <section class="scroll">
+    <h1>{wall.title}</h1>
+    <p>{wall.text}</p>
+    {!entries && <p class="problem" role="alert">{wall.broken}</p>}
+    {entries && through && !listed && (
+      <form method="post" action="/wall/">
+        <p>{wall.signText}</p>
+        <button class="quiet" type="submit">{wall.sign}</button>
+      </form>
+    )}
+    {entries && !entries.length && <p>{wall.empty}</p>}
+    {seasons.map((season) => (
+      <article>
+        <h2>{wall.season(season)}</h2>
+        <ol class="keyholders">
+          {entries!.filter((e) => e.season === season).map((entry, i) => (
+            <li>
+              <span>{entry.member_name}</span>
+              {i === 0 && <span class="first">{wall.first}</span>}
+              {(entry.member_id === visitor.id || isArchitekt(visitor)) && (
+                <form method="post" action="/wall/">
+                  <button class="quiet" type="submit" name="strike" value={entry.id} aria-label={`${entry.member_id === visitor.id ? wall.leave : wall.strike}: ${entry.member_name}`}>
+                    {entry.member_id === visitor.id ? wall.leave : wall.strike}
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ol>
+      </article>
+    ))}
+  </section>
+</Page>

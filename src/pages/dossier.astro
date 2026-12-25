@@ -1,13 +1,14 @@
 ---
 import Art from '../components/Art.astro';
 import RankMark from '../components/RankMark.astro';
-import { architekt, claims, dossier, hitSquad, ladder, roles, voidwalker } from '../data/krypt';
+import { architekt, claims, dossier, hitSquad, ladder, roles, voidwalker, wall } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { claimKinds, countWaiting } from '../server/claims';
 import { readConfig } from '../server/config';
 import { boardIsOpen, logFault } from '../server/db';
 import { readStandings } from '../server/rank';
 import { readSession } from '../server/session';
+import { isFirst } from '../server/wall';
 
 export const prerender = false;
 
@@ -21,6 +22,7 @@ const held = isNew ? roles.filter((role) => role.id === 'seeker') : given;
 const standings = await readStandings(visitor);
 const waiting = isArchitekt && boardIsOpen() ? (await countWaiting().catch(logFault)) ?? 0 : 0;
 const mayClaim = boardIsOpen() && claimKinds(visitor).length > 0;
+const first = boardIsOpen() && ((await isFirst(visitor).catch(logFault)) ?? false);
 const asked = Astro.url.searchParams.get('forget');
 const refused = asked === 'busy' || asked === 'broken' ? asked : undefined;
 ---
@@ -36,6 +38,7 @@ const refused = asked === 'busy' || asked === 'broken' ? asked : undefined;
           {boardIsOpen() && <a href="/claims/">{waiting ? `${waiting} ${waiting === 1 ? claims.oneWaiting : claims.waiting}` : claims.title}</a>}
         </div>
       )}
+      {first && <p class="first">{wall.first}</p>}
       {standings === 'unknown' && <p role="alert">{ladder.unknown}</p>}
       {standings !== 'unknown' && standings.map((standing) => (
         <div class="title">
@@ -57,6 +60,7 @@ const refused = asked === 'busy' || asked === 'broken' ? asked : undefined;
       ))}
       {standings !== 'unknown' && standings.length > 0 && <p><a class="claim" href="/ranks/">{ladder.link}</a></p>}
       {mayClaim && <p><a class="claim" href="/claims/">{claims.link}</a></p>}
+      {boardIsOpen() && <p><a class="claim" href="/wall/">{wall.link}</a></p>}
       {isNew && !visitor.roles.includes(voidwalker.id) && <p>{dossier.seeker}</p>}
       {boardIsOpen() && <a class="button" href="/board/">Go to the board</a>}
       <form method="post" action="/auth/leave"><button class="quiet" type="submit">Sign out</button></form>

@@ -6,7 +6,7 @@ import type { Visitor } from './discord';
 /**
  * Takes a member out of the database. Finished jobs stay, because the others who worked on them
  * earn rank from them, but the member's ID and name are swapped for a random mark and the
- * seeker's titles are erased. Their claims are deleted. A table that gains a member's ID or name
+ * seeker's titles are erased. Their claims and their place on the wall are deleted. A table that gains a member's ID or name
  * has to be added here.
  */
 export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
@@ -36,6 +36,8 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
          AND ($1 IN (seeker_id, broker_id, harvester_id, runner_id) OR $2 = ANY (string_to_array(dropped_by, ', ')))
      ), gone AS (
        DELETE FROM claims WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
+     ), unlisted AS (
+       DELETE FROM keyholders WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      )
      SELECT EXISTS (SELECT 1 FROM busy) AS busy`,
     [visitor.id, visitor.name, mark, dossier.forget.name, dossier.forget.title],
