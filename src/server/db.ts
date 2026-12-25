@@ -37,7 +37,13 @@ const SCHEMA = `
     ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '',
     -- True while the pickup is where the harvester left it, and not where a runner moved it.
-    ADD COLUMN IF NOT EXISTS pickup_by_harvester boolean NOT NULL DEFAULT false;
+    ADD COLUMN IF NOT EXISTS pickup_by_harvester boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS needed_by timestamptz,
+    ADD COLUMN IF NOT EXISTS escort boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS delivered_at timestamptz,
+    -- The seeker's word on a delivered job: one to three, and a line.
+    ADD COLUMN IF NOT EXISTS thanks smallint CHECK (thanks BETWEEN 1 AND 3),
+    ADD COLUMN IF NOT EXISTS thanks_note text NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
   -- How many requests a seeker has open, and how many they posted in a day. The lock makes requests
   -- sent at the same moment wait for each other, so that each one counts the one before it.
@@ -52,6 +58,17 @@ const SCHEMA = `
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.
   ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
+  -- Said between the people on one job. Erased when the job ends.
+  CREATE TABLE IF NOT EXISTS job_messages (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    job integer NOT NULL,
+    sender_id text NOT NULL,
+    part text NOT NULL,
+    body text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS job_messages_job ON job_messages (job, id);
+  ALTER TABLE job_messages ENABLE ROW LEVEL SECURITY;
   CREATE TABLE IF NOT EXISTS claims (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     kind text NOT NULL CHECK (kind IN ('recruit', 'callout')),
@@ -73,6 +90,78 @@ const SCHEMA = `
   -- A recruit counts once, whoever claims them.
   CREATE UNIQUE INDEX IF NOT EXISTS claims_one_recruit ON claims (lower(subject)) WHERE kind = 'recruit' AND status = 'confirmed';
   ALTER TABLE claims ENABLE ROW LEVEL SECURITY;
+  -- The treasury's ledger. It only writes down what moved by hand inside the game.
+  CREATE TABLE IF NOT EXISTS money (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind text NOT NULL CHECK (kind IN ('in', 'owe', 'out')),
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    amount bigint NOT NULL CHECK (amount > 0),
+    job integer,
+    note text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS money_member ON money (member_id, id);
+  -- A job is turned into each kind of debt once: one per part, or one refund.
+  CREATE UNIQUE INDEX IF NOT EXISTS money_once ON money (job, note) WHERE kind = 'owe' AND job IS NOT NULL;
+  -- What a member is owed, with the same kind of lock as seeker_load.
+  CREATE OR REPLACE FUNCTION money_due(member text, OUT owed bigint) LANGUAGE plpgsql VOLATILE AS $$
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended('money ' || member, 0));
+    SELECT coalesce(sum(CASE kind WHEN 'owe' THEN amount WHEN 'out' THEN -amount END), 0)
+      INTO owed FROM money WHERE member_id = member;
+  END $$;
+  REVOKE ALL ON FUNCTION money_due(text) FROM PUBLIC;
+  ALTER TABLE money ENABLE ROW LEVEL SECURITY;
+  -- Which Discord notices went out lately, so that doing and undoing cannot ping a role all day.
+  CREATE TABLE IF NOT EXISTS notices (
+    job integer NOT NULL,
+    what text NOT NULL,
+    sent_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (job, what)
+  );
+  ALTER TABLE notices ENABLE ROW LEVEL SECURITY;
+  -- Members who asked for their new ranks to be called out, and the highest already seen.
+  CREATE TABLE IF NOT EXISTS shoutouts (
+    member_id text PRIMARY KEY,
+    seen jsonb NOT NULL
+  );
+  ALTER TABLE shoutouts ENABLE ROW LEVEL SECURITY;
+  -- Operations and who has taken a seat. Old ones are removed when a new one is posted.
+  CREATE TABLE IF NOT EXISTS ops (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title text NOT NULL,
+    starts_at timestamptz NOT NULL,
+    closed boolean NOT NULL DEFAULT false
+  );
+  CREATE TABLE IF NOT EXISTS op_seats (
+    op_id integer NOT NULL REFERENCES ops ON DELETE CASCADE,
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    seat text NOT NULL,
+    joined_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (op_id, member_id)
+  );
+  ALTER TABLE ops ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE op_seats ENABLE ROW LEVEL SECURITY;
+  -- Who says they are on, and until when.
+  CREATE TABLE IF NOT EXISTS ready (
+    member_id text PRIMARY KEY,
+    member_name text NOT NULL,
+    parts text NOT NULL,
+    until timestamptz NOT NULL
+  );
+  ALTER TABLE ready ENABLE ROW LEVEL SECURITY;
+  -- A crew split while the Architekt is still choosing the crew. What it wrote stays in money.
+  CREATE TABLE IF NOT EXISTS splits (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    total bigint NOT NULL CHECK (total > 0),
+    percent integer NOT NULL CHECK (percent BETWEEN 0 AND 100),
+    crew jsonb NOT NULL DEFAULT '[]',
+    recorded boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  ALTER TABLE splits ENABLE ROW LEVEL SECURITY;
   -- Members who finished the trail and chose to say so.
   CREATE TABLE IF NOT EXISTS keyholders (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

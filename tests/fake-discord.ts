@@ -19,16 +19,60 @@ const people: Record<string, { user: object; roles: string[] | null; nick?: stri
 const codes = new Map<string, { who: string; challenge: string }>();
 const tokens = new Map<string, string>();
 let count = 0;
+const answers = new Map<string, unknown>();
+const notices: object[] = [];
 // What the site last posted through the webhook.
 let posted = '';
+/** The members that the daily shout-outs look up, as a test sets them. */
+const members = new Map<string, unknown>();
+const followups = new Map<string, unknown>();
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
   let text = '';
   for await (const chunk of req) text += chunk;
-  const body = new URLSearchParams(text);
   const json = (status: number, value: unknown) =>
     res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
+  // What the Krypt's bot sends, kept so that a test can read it.
+  if (req.headers.authorization === 'Bot test-bot-token') {
+    const sent = text ? JSON.parse(text) : undefined;
+    const path = url.pathname.replace('/api/v10', '');
+    const answer = /^\/webhooks\/10001\/([\w.-]+)\/messages\/@original$/.exec(path);
+    const followup = /^\/webhooks\/10001\/([\w.-]+)$/.exec(path);
+    if (answer && req.method === 'PATCH') answers.set(answer[1]!, sent);
+    else if (followup && req.method === 'POST') followups.set(followup[1]!, sent);
+    else if (path === '/guilds/50005/channels') return json(200, [{ id: '700', name: 'brokers-table', type: 0 }, { id: '701', name: 'jobs', type: 0 },
+      { id: '702', name: 'seekers-hall', type: 0 },
+      // Closed to everyone, as the real one must be.
+      { id: '703', name: 'reports', type: 0, permission_overwrites: [{ id: '50005', deny: '1024' }] },
+    ]);
+    else if (path === '/users/@me/channels') return json(200, { id: `dm-${sent.recipient_id}` });
+    else if (/^\/channels\/[\w-]+\/messages$/.test(path)) notices.push({ channel: path.split('/')[2]!, ...sent });
+    else if (path.startsWith('/guilds/50005/members/')) {
+      const found = members.get(path.split('/').pop()!);
+      return found ? json(200, found) : json(404, {});
+    } else if (path === '/guilds/50005') return json(200, { owner_id: '4' });
+    else if (path === '/guilds/50005/scheduled-events') return json(200, []);
+    else return json(404, {});
+    return json(200, {});
+  }
+  if (url.pathname === '/answer') return json(200, answers.get(url.searchParams.get('token')!) ?? null);
+  if (url.pathname === '/followup') return json(200, followups.get(url.searchParams.get('token')!) ?? null);
+  // Stands in for the UEX price list.
+  if (url.pathname === '/2.0/commodities') {
+    return json(200, { status: 'ok', data: [
+      { id: 1, name: 'Laranite', price_buy: 2700.4, price_sell: 3100, is_illegal: 0 },
+      { id: 2, name: 'WiDoW', price_buy: 0, price_sell: 25000, is_illegal: 1 },
+    ] });
+  }
+  if (url.pathname === '/posted') return json(200, notices);
+  if (url.pathname === '/member' && req.method === 'POST') {
+    const member = JSON.parse(text);
+    members.set(member.user.id, member);
+    return json(200, {});
+  }
+
+  const body = new URLSearchParams(text);
   const who = tokens.get((req.headers.authorization ?? '').replace('Bearer ', ''));
 
   if (url.pathname === '/ready') return json(200, { live: tokens.size });

@@ -17,14 +17,14 @@ if (!file || !process.env.DATABASE_URL) {
 }
 const url = new URL(process.env.DATABASE_URL);
 if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') url.searchParams.set('sslmode', 'verify-full');
-const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[]; keyholders?: Row[] };
+const ledger = JSON.parse(readFileSync(file, 'utf8')) as { requests: Row[]; claims: Row[]; money?: Row[]; keyholders?: Row[] };
 
 const client = new pg.Client({ connectionString: url.href });
 await client.connect();
 try {
   await client.query('BEGIN');
-  for (const table of ['requests', 'claims', 'keyholders'] as const) {
-    // A ledger copied before there was a wall has no list of keyholders.
+  for (const table of ['requests', 'claims', 'money', 'keyholders'] as const) {
+    // A file from before the treasury ledger or the wall has no list of them.
     const rows = ledger[table] ?? [];
     let added = 0;
     // Entries whose number was given to a newer one after the loss. They are not put back.

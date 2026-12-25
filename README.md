@@ -75,3 +75,36 @@ node scripts/restore.ts krypt-ledger-2027-01-01.json
 ## Change the wording
 
 Everything the organization says is in `src/data/krypt.ts`. The page and the terminal both read it. Pictures are in `src/assets/art/`; replace a file under the same name to update it.
+
+## The Krypt inside Discord
+
+The board, claims and ranks also work inside the Discord server. Discord sends each click to `/discord/interactions` on this site, so no bot has to stay running. It needs sign-in, `DISCORD_SERVER_ID`, `DISCORD_ROLES` and the database, all set up as above.
+
+1. In the [developer portal](https://discord.com/developers/applications), open the site's application. Copy the **Public Key** (General Information) into `DISCORD_PUBLIC_KEY`, and make a token on the **Bot** page for `DISCORD_BOT_TOKEN`. Keep the token secret.
+2. Add the bot to the server with `https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=17592186178560`. It may view channels, send messages, ping a role and create events.
+3. In the server, give the bot the Broker role, so that it can post in `#brokers-table` and `#jobs`. New work is announced there.
+4. Deploy. A live build on Vercel then sends Discord the list of commands.
+5. In the developer portal, set **Interactions Endpoint URL** to `<SITE_URL>/discord/interactions`.
+6. In `#seekers-hall`, type `/panel` once to put the buttons there.
+7. In the private channel `#reports`, add the bot with View Channel and Send Messages. Member reports and the payday reminder go there. Nothing is posted if the channel is open to everyone.
+
+### Once a day
+
+The daily run reminds people of jobs that have sat still, says in the hall what starts within a day, puts the next monthly night (the Saturday closest to the 15th, 7 pm US Eastern) into the server's events, reminds the Architekt on payday, and calls out new ranks for members who ran `/shoutouts on`. The tasks are in `src/server/bot/daily.ts`.
+
+### Operations, availability and prices
+
+- `/op` (Architekt) posts an operation with its start time in US Eastern. Members press a seat, up to 25 of them.
+- `/split` (Architekt) shares the take of a group run. Give the total, and an operation to start from its crew. It writes the total as received and each share as owed; the treasury keeps 15% unless another percent is given.
+- `/tonight` lets harvesters and runners list themselves for four hours. Brokers and the Architekt see the list.
+- `/price` shows brokers what a cargo trades for, from the public [UEX API](https://uexcorp.space/api). It needs no setting.
+
+### The treasury ledger
+
+aUEC is moved by hand in the game; the ledger writes it down. Only the Architekt can use `/ledger`, and every member can use `/owed`.
+
+- `/ledger received` when aUEC arrives. Give the request number if a client paid for that job.
+- `/ledger settle` after delivery. The harvester and runner are owed their pay, the broker the rest, and the treasury keeps 15% (`TREASURY_PERCENT` in `src/server/money.ts`).
+- `/ledger owe` for a bonus, bounty or refund.
+- Payouts are Fridays at 5 pm US Eastern. `/ledger` and `/owed` show the next one in the reader's own time.
+- `/ledger show` to pay out: choose a name, send the aUEC in the game, press the button.

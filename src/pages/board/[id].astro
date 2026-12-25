@@ -1,11 +1,13 @@
 ---
 import SpotFields from '../../components/SpotFields.astro';
-import { board, job, roles } from '../../data/krypt';
+import { board, job } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
-import { act, limits, readRequest, type Action, type Problem, type Shown } from '../../server/board';
+import { act, limits, readRequest, type Problem, type Shown } from '../../server/board';
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
-import { amount, date } from '../../server/format';
+import { announce } from '../../server/bot/announce';
+import { facts, guarded, partName } from '../../server/facts';
+import { amount } from '../../server/format';
 import { enlistFor, readSession } from '../../server/session';
 
 export const prerender = false;
@@ -23,6 +25,7 @@ try {
   if (Astro.request.method === 'POST') {
     form = await Astro.request.formData().catch(() => form);
     problem = await act(visitor, id, form);
+    if (!problem) announce(visitor, Number(id), String(form.get('do')));
     if (!problem) return Astro.redirect(form.get('do') === 'strike' ? '/board/' : `/board/${id}/`, 303);
     Astro.response.status = problem === 'late' ? 409 : 400;
   }
@@ -35,29 +38,17 @@ try {
 }
 
 const title = request?.title ?? `${board.sealed} ${request?.id ?? ''}`;
-const nameOf = (part: string) => roles.find((role) => role.id === part)!.name;
-const facts = request ? [
-  ['Koffer', request.koffer.name],
-  ['Posted', date(request.posted)],
-  ['Goes to', request.destination],
-  ['Exact spot', request.destinationSpot ?? (request.spotSealed && board.spot.sealed)],
-  ['Lies at', request.pickup],
-  ['Exactly at', request.pickupSpot],
-  ['Price', request.price !== undefined && amount(request.price)],
-  ['Harvester is paid', request.harvesterPay !== undefined && amount(request.harvesterPay)],
-  ['Runner is paid', request.runnerPay !== undefined && amount(request.runnerPay)],
-  ['Put down before by', request.droppedBy],
-  ...request.names.map(({ part, name }) => [nameOf(part), name]),
-].filter(([, value]) => value) : [];
+const lines = request ? facts(request) : [];
 
 // Which of the five steps in `job` the request has reached. An ended one has none.
 const steps: Partial<Record<Shown['status'], number>> =
   { posted: 1, priced: 1, agreed: 2, hunting: 2, found: 3, carrying: 3, delivered: 4 };
 const step = request ? steps[request.status] : undefined;
 
-// These end or undo something, so they take a second click.
-const guarded: Action[] = ['drop-price', 'drop-hunt', 'drop-koffer', 'withdraw', 'call-off', 'strike'];
+// Guarded actions end or undo something, so they take a second click.
 const plain = request?.actions.filter((action) => !guarded.includes(action)) ?? [];
+// The newest thing to do comes first, and talking comes last.
+plain.sort((a, b) => Number(a === 'say') - Number(b === 'say'));
 const careful = request?.actions.filter((action) => guarded.includes(action)) ?? [];
 
 const guide = request ? board.guide.ranges[request.koffer.id] : undefined;
@@ -82,7 +73,16 @@ const amounts = request ? [
       <div class="deal">
         <div>
           {request.details && <p class="details">{request.details}</p>}
-          <dl>{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          <dl>{lines.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          {request.messages && request.actions.includes('say') && (
+            <div class="said">
+              <h2>{board.messages.title}</h2>
+              {request.messages.length
+                ? <ul>{request.messages.map((m) => <li><b>{partName(m.from)}</b> {m.text}</li>)}</ul>
+                : <p>{board.messages.none}</p>}
+            </div>
+          )}
+          {request.again && <a class="button" href={`/board/new/?again=${request.id}`}>{board.form.again}</a>}
         </div>
         {request.actions.length > 0 && <div class="acts">
           {plain.map((action) => (
@@ -108,6 +108,26 @@ const amounts = request ? [
                 </div>
               )}
               {action === 'found' && <SpotFields typed={typed} />}
+              {action === 'say' && (
+                <div>
+                  <label for="message">{board.messages.yours}</label>
+                  <textarea id="message" name="message" rows="3" maxlength={limits.message} required set:text={problem ? typed('message') : ''} />
+                </div>
+              )}
+              {action === 'thank' && (
+                <div>
+                  <label for="stars">{board.form.stars}</label>
+                  <select id="stars" name="stars">
+                    {Object.entries(board.stars).reverse().map(([value, label]) => <option value={value} selected={typed('stars') === value}>{label}</option>)}
+                  </select>
+                </div>
+              )}
+              {action === 'thank' && (
+                <div>
+                  <label for="note">{board.form.note}</label>
+                  <input id="note" name="note" value={typed('note')} maxlength={limits.thanks} autocomplete="off" />
+                </div>
+              )}
               <button class="button" name="do" value={action}>{board.actions[action].button}</button>
             </form>
           ))}

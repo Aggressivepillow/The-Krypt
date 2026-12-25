@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { BOT_TOKEN, PUBLIC_KEY } from './tests/bot-keys';
 import { SALVAGE, sample as plainSalvage } from './tests/sample-salvage';
 import { NEXT_TRAIL, TRAIL, TRAIL_EXTRAS } from './tests/sample-trail';
 
@@ -9,8 +10,11 @@ const signIn = {
   DISCORD_CLIENT_SECRET: 'test-client-secret',
   SESSION_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
   DISCORD_SERVER_ID: '50005',
-  DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003',
+  DISCORD_ROLES: 'broker:90001, runner:90002, architekt:90003, harvester:90004, ambassador:90005',
+  DISCORD_PUBLIC_KEY: PUBLIC_KEY,
+  DISCORD_BOT_TOKEN: BOT_TOKEN,
   DISCORD_URL: 'http://localhost:4330',
+  UEX_URL: 'http://localhost:4330',
   TRAIL,
   TRAIL_EXTRAS,
   SALVAGE,
@@ -46,6 +50,7 @@ export default defineConfig({
   ],
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // The ledger test talks to the server only, and its totals are shared, so it runs once.
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: 'money.spec.ts' },
   ],
 });

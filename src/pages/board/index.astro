@@ -1,7 +1,7 @@
 ---
 import Art from '../../components/Art.astro';
 import RequestRow from '../../components/RequestRow.astro';
-import { board, goal } from '../../data/krypt';
+import { board, goal, tally } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { goalCount, holds, isArchitekt, readBoard } from '../../server/board';
 import { readConfig } from '../../server/config';
@@ -62,6 +62,7 @@ const busy = waiting.filter(({ requests }) => requests.length);
         {waiting.length > 0 && !busy.length && <p class="gap">{board.sections.nothingWaiting}</p>}
         {!lists.mine.length && !busy.length && <Art class="scene" name="empty-board" />}
         <p class="gap">{board.payment}</p>
+        <p><a href="/tally/">{tally.link}</a></p>
         {isArchitekt(visitor) && (
           <p><a href="/board/backup.json" download>{board.backup.link}</a>. {board.backup.text}</p>
         )}
