@@ -636,6 +636,68 @@ export const extras = {
   },
 };
 
+/** The monthly night, said on the front page. src/scripts/night.ts works out the date of the next one. */
+export const nights = {
+  text: 'One night a month we all turn out: the Saturday closest to the 15th, at 7 pm Eastern.',
+  next: 'Next',
+  /** The day of the first one, and what it is called. */
+  first: '2027-01-16',
+  firstName: 'The first koffer',
+};
+
+/**
+ * What a client can count on, and common questions, at /clients/. It states how the board works,
+ * so check it against src/server/board.ts when a rule changes.
+ */
+export const clients = {
+  title: 'What to expect',
+  link: 'What to expect',
+  text: 'Read this before you ask us for something.',
+  sections: [
+    {
+      name: 'Who sees your request',
+      text: [
+        'Only brokers and the Architekt see who is asking.',
+        'What you want, and your notes for the harvester, are read by brokers and harvesters. Where it goes is told to your broker, your runner and the Architekt.',
+        'Details and places are erased when the request ends.',
+      ],
+    },
+    {
+      name: 'What it costs',
+      text: [
+        'A broker names a price. Nothing starts until you agree to it.',
+        'Every price is in aUEC and paid inside the game. Never pay or accept real money.',
+      ],
+    },
+    {
+      name: 'How to cancel',
+      text: [
+        'You can withdraw a request until a harvester takes it. After that, ask your broker to call the deal off.',
+        'When the koffer reaches you, press "Koffer received". Left alone, a delivered job closes after three days, so speak up before then if it is not there.',
+      ],
+    },
+    {
+      name: 'What we will not take',
+      text: [
+        'Anything outside the game: real names, addresses or accounts, real hacking, or anything paid in real money.',
+        'Exploits, cheats or duping.',
+        'Harassment, or griefing dressed up as roleplay.',
+      ],
+    },
+  ],
+  faqTitle: 'Questions people ask',
+  faq: [
+    { ask: 'Does it cost anything to join?', answer: 'No. There are no dues and nothing is sold for real money.' },
+    { ask: 'Do I have to join to ask for something?', answer: 'No. Sign in with Discord and post it on the board.' },
+    { ask: 'How long does a job take?', answer: 'We promise no time. A hunt or a delivery that goes quiet for seven days is offered to someone else.' },
+    { ask: 'How many requests can I have open?', answer: 'Five at once.' },
+    { ask: 'Do I need a ship?', answer: 'Not to ask for something. Carrying koffers is the runner’s work.' },
+    { ask: 'How often do I have to play?', answer: 'There is no minimum. Play when you can, and do what you said you would.' },
+    { ask: 'Can I be in another organization too?', answer: 'Yes. Keep what you hear in one out of the other.' },
+    { ask: 'How old do I have to be?', answer: 'At least 13, which is Discord’s own minimum.' },
+  ],
+};
+
 /** What the site keeps about people, at /privacy/. Change it whenever what is stored changes. */
 export const privacy = {
   title: 'What we keep',
