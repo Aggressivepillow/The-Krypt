@@ -369,6 +369,21 @@ export const dossier = {
   },
 };
 
+/**
+ * One goal for the whole Krypt, shown on the board until it ends. It counts koffers delivered and
+ * received between the two times, each worked by at least two members. The story it unlocks is
+ * told in Discord and is not kept here.
+ */
+export const goal = {
+  title: 'The shared goal',
+  text: 'Every koffer counts, whoever carried it. Reach the mark by the end of March 31, US Eastern time, and a new story is told.',
+  target: 20,
+  from: '2026-12-25T00:00:00Z',
+  until: '2027-04-01T04:00:00Z',
+  reached: 'The mark is reached. Listen for the story.',
+  count: (done: number, target: number) => `${done} of ${target} koffers delivered`,
+};
+
 /** The request board. The keys are used by src/server/board.ts, so change only the wording. */
 export const board = {
   title: 'The board',
