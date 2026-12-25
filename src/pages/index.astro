@@ -2,7 +2,7 @@
 import Airlock from '../components/Airlock.astro';
 import Art from '../components/Art.astro';
 import { art } from '../data/art';
-import { asides, hitSquad, job, koffers, joinText, ladder, lore, motto, roles, tagline, tome, trailText } from '../data/krypt';
+import { asides, hitSquad, job, koffers, joinText, clients, ladder, lore, motto, nights, roles, tagline, tome, trailText } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 import { markedArt } from '../server/trail';
 
@@ -108,7 +108,10 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
     <h2>Membership</h2>
     <p>{joinText}</p>
     <p>{trailText}</p>
+    <p>{nights.text}</p>
+    <p id="next-night" data-first={nights.first} data-first-name={nights.firstName} data-next={nights.next} hidden></p>
     <a class="button" href="/enlist/">Enlist</a>
+    <p><a class="onward" href="/clients/">{clients.link}</a></p>
   </section>
 
   <p class="on-paper">{asides.print}</p>
@@ -116,5 +119,6 @@ const quick = ['help', 'koffers', 'roles', 'tome', 'join'];
   <script>
     import '../scripts/terminal';
     import '../scripts/threshold';
+    import '../scripts/night';
   </script>
 </Page>
