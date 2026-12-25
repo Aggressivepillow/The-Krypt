@@ -7,7 +7,7 @@ import titleFont from '@fontsource/pirata-one/files/pirata-one-latin-400-normal.
 import textFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import Keeper from '../components/Keeper.astro';
 import { look } from '../data/art';
-import { menu, privacy, skipLink } from '../data/krypt';
+import { clients, menu, privacy, skipLink } from '../data/krypt';
 import { readTrail } from '../server/trail';
 
 interface Props { title: string; description: string }
@@ -65,6 +65,7 @@ const address = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astr
       <footer>
         <nav aria-label="All pages">
           {menu.map(({ name, href }) => <a href={href}>{name}</a>)}
+          <a href="/clients/">{clients.link}</a>
           <a href="/enlist/">Your dossier</a>
           <a href="/privacy/">{privacy.link}</a>
         </nav>
