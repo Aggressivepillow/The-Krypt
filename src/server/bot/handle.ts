@@ -34,7 +34,7 @@ export interface Interaction {
   guild_id?: string;
   member?: Record<string, unknown> & { user: Record<string, unknown> };
   user?: Record<string, unknown>;
-  message?: { flags?: number };
+  message?: { flags?: number; embeds?: { description?: string }[] };
   data?: {
     name?: string;
     custom_id?: string;
@@ -212,26 +212,40 @@ async function oneClaim(visitor: Visitor, id: string): Promise<Message> {
   ]));
 }
 
-const text = (custom_id: string, label: string, max: number, required = true, description?: string, long = false) => ({
+const text = (custom_id: string, label: string, max: number, required = true, description?: string, long = false, value?: string) => ({
   type: 18,
   label,
   description,
-  component: { type: 4, custom_id, style: long ? 2 : 1, max_length: max, required },
+  component: { type: 4, custom_id, style: long ? 2 : 1, max_length: max, required, value },
 });
 const modal = (custom_id: string, title: string, components: unknown[]) =>
   ({ type: 9, data: { custom_id, title: title.slice(0, 45), components } });
 
-const postModal = () => modal('post', board.form.title, [
-  // 10 is a line of text.
-  { type: 10, content: board.form.warning },
+// A form holds five parts, so the warning sits under the first.
+const postModal = (again: { koffer?: string; title?: string } = {}) => modal('post', board.form.title, [
   {
     type: 18,
     label: board.form.koffer,
-    component: { type: 3, custom_id: 'koffer', required: true, options: koffers.map((k) => ({ label: k.name, value: k.id })) },
+    description: board.form.warning,
+    component: {
+      type: 3, custom_id: 'koffer', required: true,
+      options: koffers.map((k) => ({ label: k.name, value: k.id, default: k.id === again.koffer })),
+    },
   },
-  text('title', board.form.what, limits.title, true, board.form.whatHint),
+  text('title', board.form.what, limits.title, true, board.form.whatHint, false, again.title),
   text('details', board.form.details, limits.details, false, undefined, true),
   text('destination', board.form.destination, limits.destination, true, undefined, true),
+  {
+    type: 18,
+    label: board.form.extras,
+    component: {
+      type: 3, custom_id: 'soon', required: false, min_values: 0, max_values: Object.keys(board.soon).length + 1,
+      options: [
+        ...Object.entries(board.soon).map(([value, label]) => ({ label, value })),
+        { label: board.form.escort, value: 'escort' },
+      ],
+    },
+  },
 ]);
 
 /** The actions that need something typed first. */
@@ -245,16 +259,26 @@ function ask(action: string, id: string) {
       text('runner-pay', forms.runnerPay, 16),
     ]);
   }
+  if (action === 'say') {
+    return modal(`modal:say:${id}`, title, [text('message', board.messages.yours, limits.message, true, undefined, true)]);
+  }
+  if (action === 'thank') {
+    const options = Object.entries(board.stars).reverse().map(([value, label]) => ({ label, value }));
+    return modal(`modal:thank:${id}`, title, [
+      { type: 18, label: board.form.stars, component: { type: 3, custom_id: 'stars', required: true, options } },
+      text('note', board.form.note, limits.thanks, false),
+    ]);
+  }
   return modal(`modal:${action}:${id}`, title, [text('pickup', action === 'found' ? forms.found : forms.left, limits.pickup)]);
 }
-const typed = ['price', 'found', 'drop-koffer'];
+const typed = ['price', 'found', 'drop-koffer', 'say', 'thank'];
 
 /** The values of a filled form, by field. */
 function fields(list: Field[] = [], into: Record<string, string> = {}): Record<string, string> {
   for (const field of list) {
     if (field.component) fields([field.component], into);
     if (field.components) fields(field.components, into);
-    const value = field.value ?? field.values?.[0];
+    const value = field.value ?? field.values?.join(',');
     if (field.custom_id && value !== undefined) into[field.custom_id] = value;
   }
   return into;
@@ -312,6 +336,7 @@ function command(config: BotConfig, i: Interaction) {
     case 'request':
       return later(config, i, (v) => make(v, {
         koffer: options.koffer, title: options.what, details: options.details, destination: options.to, ...spot(options),
+        soon: options.soon, escort: options.escort,
       }));
     case 'leave':
       // Says where a koffer was left, with a place from the lists: for the harvester or the runner.
@@ -340,6 +365,11 @@ function click(config: BotConfig, i: Interaction) {
     case 'splitdo': return later(config, i, (v) => splitRecord(v, first, second, third ?? ''));
     case 'ready': return later(config, i, (v) => tonight(v, first));
     case 'mine': return later(config, i, list);
+    case 'again': {
+      // The form has to be the answer itself, so the title is read back from the message that was clicked.
+      const title = /^`(.+)`$/m.exec(i.message?.embeds?.[0]?.description ?? '')?.[1];
+      return postModal({ koffer: first, title: title && short(title, limits.title) });
+    }
     case 'rank': return later(config, i, rank);
     case 'open': return later(config, i, (v) => open(v, first || chosen));
     case 'paypick': return later(config, i, (v) => payOne(v, chosen));

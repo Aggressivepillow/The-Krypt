@@ -31,6 +31,7 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
      ), jobs AS (
        UPDATE requests SET
          title = CASE WHEN seeker_id = $1 THEN $5 ELSE title END,
+         thanks_note = CASE WHEN seeker_id = $1 THEN '' ELSE thanks_note END,
          seeker_id = CASE WHEN seeker_id = $1 THEN $3 ELSE seeker_id END,
          seeker_name = CASE WHEN seeker_id = $1 THEN $4 ELSE seeker_name END,
          broker_id = CASE WHEN broker_id = $1 THEN $3 ELSE broker_id END,
@@ -42,6 +43,8 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
          dropped_by = array_to_string(array_remove(string_to_array(dropped_by, ', '), $2), ', ')
        WHERE NOT EXISTS (SELECT 1 FROM busy)
          AND ($1 IN (seeker_id, broker_id, harvester_id, runner_id) OR $2 = ANY (string_to_array(dropped_by, ', ')))
+     ), said AS (
+       DELETE FROM job_messages WHERE sender_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), gone AS (
        DELETE FROM claims WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), ledger AS (

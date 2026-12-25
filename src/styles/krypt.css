@@ -306,14 +306,19 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .deal dt { font: inherit; margin: 0; color: var(--ash); }
 .deal dd { color: var(--bone); }
 .acts { display: grid; gap: 22px; }
+.said { margin-top: 32px; }
+.said h2 { margin: 0 0 12px; font-size: 1.75rem; }
+.said ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.said li { color: var(--bone); overflow-wrap: anywhere; }
+.said b { margin-right: 8px; color: var(--ash); font-weight: 600; }
 .paper { display: grid; gap: 22px; max-width: 640px; }
 .ledger > .paper { margin-top: 32px; }
 .paper fieldset { display: grid; margin: 0; padding: 0; border: 0; }
 .paper legend, .paper div > label { padding: 0; margin-bottom: 8px; color: var(--bone); font-weight: 600; }
 .paper div > label { display: block; }
 .paper fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.paper [type=radio] { width: 20px; height: 20px; margin: 0; accent-color: var(--lilac); }
-.paper input:not([type=radio]), .paper textarea, .paper select { display: block; width: 100%; min-height: 48px; padding: 11px 14px; font: inherit; color: var(--bone); background: var(--well); border: 1px solid var(--line); border-radius: 3px; }
+.paper [type=radio], .paper [type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--lilac); }
+.paper input:not([type=radio], [type=checkbox]), .paper textarea, .paper select { display: block; width: 100%; min-height: 48px; padding: 11px 14px; font: inherit; color: var(--bone); background: var(--well); border: 1px solid var(--line); border-radius: 3px; }
 .paper textarea { resize: vertical; }
 .paper div p { margin-top: 8px; font-size: 15px; }
 .paper .button { justify-self: start; margin-top: 0; }

@@ -1,5 +1,5 @@
 import { waitUntil } from '@vercel/functions';
-import { architekt, board, discord as words } from '../../data/krypt';
+import { architekt, board, hitSquad, discord as words } from '../../data/krypt';
 import { readRow } from '../board';
 import { readBotConfig, type BotConfig } from '../config';
 import { query } from '../db';
@@ -68,11 +68,22 @@ async function tell(config: BotConfig, visitor: Visitor, id: number, action: str
   if (!row) return;
   const { notices } = words;
   const jobs: Promise<unknown>[] = [];
+  const people = new Set([row.seeker_id, row.broker_id, row.harvester_id, row.runner_id]);
+  // Neither moves the job: only the others on it hear of it.
+  if (action === 'say' || action === 'thank') {
+    for (const person of people) {
+      if (!person || person === visitor.id) continue;
+      const [what, line] = action === 'say' ? ['message', notices.message(id)] : ['thanks', notices.thanked(id)];
+      jobs.push(toMember(config, person, id, what!, line!));
+    }
+    await Promise.all(jobs);
+    return;
+  }
   if (row.status === 'posted') jobs.push(toChannel(config, BROKERS, 'broker', notices.posted(id), id));
   if (row.status === 'agreed') jobs.push(toChannel(config, WORK, 'harvester', notices.agreed(id), id));
   if (row.status === 'found') jobs.push(toChannel(config, WORK, 'runner', notices.found(id), id));
+  if (row.status === 'found' && row.escort) jobs.push(toChannel(config, WORK, hitSquad.id, notices.escort(id), id));
   // Everyone on the job hears where it stands, except whoever just moved it. A new request has nobody.
-  const people = new Set([row.seeker_id, row.broker_id, row.harvester_id, row.runner_id]);
   for (const person of people) {
     if (person && person !== visitor.id && action !== 'post') {
       jobs.push(toMember(config, person, id, row.status, notices.yours(id, board.statuses[row.status])));

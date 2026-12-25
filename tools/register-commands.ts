@@ -2,7 +2,7 @@
  * Tells Discord which commands the Krypt has. Runs after each live build on Vercel, and does
  * nothing anywhere else. A failure is reported and does not stop the build.
  */
-import { claims, discord as words, koffers } from '../src/data/krypt.ts';
+import { board, claims, discord as words, koffers } from '../src/data/krypt.ts';
 
 const { VERCEL_ENV, DISCORD_BOT_TOKEN: token, DISCORD_CLIENT_ID: app, DISCORD_SERVER_ID: server } = process.env;
 if (VERCEL_ENV !== 'production' || !token || !app || !server) process.exit(0);
@@ -35,6 +35,9 @@ const commands = [
       ...where,
       option('to', asks.to, { max_length: 200 }),
       option('details', asks.details, { max_length: 1000 }),
+      { type: NUMBER, name: 'soon', description: asks.soon, choices: Object.entries(board.soon).map(([value, name]) => ({ name, value: Number(value) })) },
+      // 5 is a yes or no.
+      { type: 5, name: 'escort', description: asks.escort },
     ],
   },
   {

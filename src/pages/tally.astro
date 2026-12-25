@@ -1,0 +1,26 @@
+---
+import { board, tally } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+import { readTally } from '../server/board';
+import { boardIsOpen, logFault } from '../server/db';
+
+export const prerender = false;
+
+const open = boardIsOpen();
+const count = open ? await readTally().catch(logFault) : undefined;
+if (!count) Astro.response.status = 503;
+// Anyone can open this page, so the answer is kept for a while rather than asked for each time.
+else Astro.response.headers.set('cache-control', 'public, max-age=0, s-maxage=300');
+---
+<Page title="The tally | The Krypt" description={tally.text}>
+  <section class="ledger">
+    <h1>{tally.title}</h1>
+    {count ? (
+      <>
+        <p>{tally.text}</p>
+        <p class="does">{tally.done(count.done)}</p>
+        {count.hours !== undefined && <p>{tally.usual(count.hours)}</p>}
+      </>
+    ) : <p role="alert">{open ? board.broken : board.closed}</p>}
+  </section>
+</Page>

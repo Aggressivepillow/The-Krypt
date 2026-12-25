@@ -1,7 +1,7 @@
 ---
 import Art from '../components/Art.astro';
 import RankCard from '../components/RankCard.astro';
-import { architekt, hitSquad, ladder, ladders, lore, roles, voidwalker } from '../data/krypt';
+import { architekt, hitSquad, ladder, ladders, lore, roles, tally, voidwalker } from '../data/krypt';
 import Page from '../layouts/Page.astro';
 
 const needs = (jobs: number) => (jobs === 0 ? ladder.first : jobs === 1 ? '1 job finished' : `${jobs} jobs finished`);
@@ -41,5 +41,6 @@ const groups = ladders.map(({ id, ranks }) => ({ id, ranks, role: [...roles, hit
       {ladder.cost.text.map((text) => <p>{text}</p>)}
     </article>
     <a class="onward" href="/lore/">{lore.link}</a>
+    <a class="onward" href="/tally/">{tally.link}</a>
   </section>
 </Page>
