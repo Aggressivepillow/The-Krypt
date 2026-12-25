@@ -16,6 +16,18 @@ test('a close answer gets its own words and opens nothing', async ({ page }) => 
   expect(await page.content()).not.toContain('Sample close.');
 });
 
+test('close answers can be added apart from the trail, for its season only', async ({ page }) => {
+  await page.goto('/knox/');
+  await say(page, 'uno');
+  await say(page, 'twoish');
+  await expect(page.getByRole('alert')).toHaveText('Added close.');
+  // The same words are set for another season, so the next one does not use them.
+  await page.goto('http://localhost:4326/knox/');
+  await say(page, 'uno');
+  await say(page, 'twoish');
+  await expect(page.getByRole('alert')).toContainText('not the word');
+});
+
 test('the second hint waits half an hour', async ({ page }) => {
   await page.goto('/knox/');
   expect(await page.content()).not.toContain('Sample second hint.');

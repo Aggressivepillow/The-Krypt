@@ -148,10 +148,40 @@ function readInvite(): string | undefined {
   return text;
 }
 
+/**
+ * TRAIL_EXTRAS: `later` and `near` for doors of TRAIL, in plain JSON, so that they can be changed
+ * without pasting the whole trail again. Doors are named by number, from 1. Words for another season
+ * are left alone.
+ */
+function addExtras(trail: Trail): Trail {
+  const text = getSecret('TRAIL_EXTRAS')?.trim();
+  if (!text) return trail;
+  type Extras = Record<string, Pick<Door, 'later' | 'near'>>;
+  let extras: { season: string; doors?: Extras; routes?: Record<string, Extras> };
+  try {
+    extras = JSON.parse(text) as typeof extras;
+  } catch {
+    throw new Error('TRAIL_EXTRAS is not JSON. It may have been cut off when it was pasted');
+  }
+  if (extras?.season !== trail.season) return trail;
+  const add = (doors: Door[] | undefined, added: Extras, prefix: string) => {
+    for (const [number, { later, near }] of Object.entries(added)) {
+      const door = doors?.[Number(number) - 1];
+      check(!!door, `${prefix}door ${number} of TRAIL_EXTRAS`);
+      Object.assign(door, { later, near });
+    }
+  };
+  add(trail.doors, extras.doors ?? {}, '');
+  for (const [name, added] of Object.entries(extras.routes ?? {})) add(trail.routes[name]?.doors, added, `route ${name}, `);
+  checkDoors(trail.doors, '');
+  for (const [name, route] of Object.entries(trail.routes)) checkDoors(route.doors, `route ${name}, `);
+  return trail;
+}
+
 /** Returns null while the trail is not set up. Throws when it is set up wrongly. */
 export function readTrail(): Trail | null {
   const text = getSecret('TRAIL')?.trim();
-  return text ? { ...parse(text), invite: readInvite() } : null;
+  return text ? { ...addExtras(parse(text)), invite: readInvite() } : null;
 }
 
 /** The address of a picture that carries a mark. It changes with the mark, so no browser shows an old one. */

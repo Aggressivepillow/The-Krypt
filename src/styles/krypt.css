@@ -191,6 +191,7 @@ dt { font: 30px/1.1 var(--display); margin-bottom: 8px; }
 .scroll article, .scroll .how { margin-top: 64px; scroll-margin-top: 90px; }
 .scroll article p, .scroll .how li { margin-top: 16px; max-width: 66ch; }
 .scroll article h2, .scroll .how h2 { font-size: clamp(32px, 4.5vw, 44px); }
+.scroll article h3 { margin-top: 28px; font-size: 26px; }
 .how li { color: var(--ash); }
 .title .of { font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
 .ladder-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 28px; }
@@ -410,3 +411,7 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
 .keyholders .quiet { margin: 0; }
 .keyholders li > * { margin-right: 14px; }
 .room p.first, .keyholders .first { color: var(--lilac); }
+
+.goal { margin-top: 40px; }
+.goal progress { display: block; width: min(100%, 420px); margin: 12px 0 6px; accent-color: var(--lilac); }
+.goal h2 { margin-bottom: 10px; }

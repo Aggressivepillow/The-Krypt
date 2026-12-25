@@ -29,5 +29,6 @@ export const sample = {
 };
 const pack = (trail: object) => Buffer.from(JSON.stringify(trail)).toString('base64');
 export const TRAIL = pack(sample);
+export const TRAIL_EXTRAS = JSON.stringify({ season: 'sample', doors: { 2: { near: [{ answers: ['twoish'], say: 'Added close.' }] } } });
 /** The next set of puzzles. Its day has passed, so the vault announces nothing. */
 export const NEXT_TRAIL = pack({ ...sample, season: 'next sample', until: '2020-01-01' });
