@@ -81,6 +81,29 @@ test('the treasury records what it holds, owes and pays, and each member sees on
   const bonus = await ledger('owe', { amount: '50', note: 'bonus' }, runner);
   const entry = Number(new RegExp(`#(\\d+) Owed to \`user${runner.id}\`: 50 aUEC`).exec(bonus.content)![1]);
   expect((await ledger('undo', { entry })).content).toContain('Done.');
+
+  // A group run: 1000 less the treasury's 15 percent, between two, after the crew is chosen.
+  expect((await command(broker, 'split', { total: '1000' })).content).toContain('not yours to do');
+  const draft = await command(owner, 'split', { total: '1,000' });
+  expect(draft.content).toContain('Choose who was on the run');
+  const id = draft.components[0]!.components[0]!.custom_id.split(':')[1]!;
+  const chosen = await send(request, owner, 3, {
+    custom_id: `crew:${id}`,
+    values: [harvester.id, runner.id, 'a-bot'],
+    resolved: { users: {
+      [harvester.id]: { id: harvester.id, username: `user${harvester.id}` },
+      [runner.id]: { id: runner.id, username: `user${runner.id}` },
+      'a-bot': { id: 'a-bot', username: 'helper', bot: true },
+    } },
+  });
+  expect(chosen.content).toContain('2 on the run, 425 aUEC each');
+  const record = chosen.components.at(-1)!.components[0]!.custom_id;
+  expect((await click(harvester, record)).content).toContain('not yours to do');
+  expect((await click(owner, record)).content).toContain('Recorded');
+  // A second press writes nothing.
+  expect((await click(owner, record)).content).toContain('already recorded');
+  expect((await command(harvester, 'owed')).content).toContain('You are owed: 425 aUEC');
+  expect((await ledger('show')).content).toContain('On the treasury account: 1,600 aUEC');
 });
 
 test('payouts fall on Friday at 5 pm Eastern, in winter and in summer', () => {
@@ -94,7 +117,7 @@ test('payouts fall on Friday at 5 pm Eastern, in winter and in summer', () => {
 
 test('"Forget me" waits for money on its way, then takes the name out of the treasury', async ({ request, browser }) => {
   const owner = { id: unique(), roles: ['90003'] };
-  const member = { id: unique(), roles: [] };
+  const member = { id: unique(), roles: ['90002'] };
   const name = `Gone ${member.id}`;
   const ledger = (sub: string, values: Record<string, string | number>) =>
     send(request, owner, 2, {
@@ -103,6 +126,15 @@ test('"Forget me" waits for money on its way, then takes the name out of the tre
       resolved: { users: { [member.id]: { id: member.id, username: name } } },
     });
   await ledger('owe', { amount: '70', note: 'bonus' });
+
+  // A seat on an operation, a place on the "on tonight" list and in a split not yet recorded.
+  const day = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+  const posted = await send(request, owner, 2, { name: 'op', options: options({ title: 'Run', time: `${day} 20:00` }) });
+  const op = Number(posted.components[0]!.components[0]!.custom_id.split(':')[1]);
+  await send(request, member, 3, { custom_id: `opsit:${op}:runner` });
+  await send(request, member, 3, { custom_id: 'ready:on' });
+  const draft = await send(request, owner, 2, { name: 'split', options: options({ total: '100', op }) });
+  const record = draft.components.at(-1)!.components[0]!.custom_id;
 
   const value = await new SignJWT({ name, roles: [] })
     .setProtectedHeader({ alg: 'HS256' }).setIssuer('the-krypt').setSubject(member.id).setExpirationTime('1h')
@@ -124,4 +156,8 @@ test('"Forget me" waits for money on its way, then takes the name out of the tre
   const shown = (await send(request, owner, 2, { name: 'ledger', options: [{ name: 'show', options: [] }] })).content;
   expect(shown).not.toContain(name);
   expect(shown).toContain('Forgotten member');
+  const seats = await send(request, owner, 2, { name: 'split', options: options({ total: '100', op }) });
+  expect(seats.content).toContain('Nobody has a seat');
+  expect((await send(request, owner, 2, { name: 'tonight', options: [] })).content).not.toContain(member.id);
+  expect((await send(request, owner, 3, { custom_id: record })).content).toContain('already recorded');
 });

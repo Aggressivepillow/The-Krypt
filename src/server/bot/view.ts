@@ -36,7 +36,7 @@ export const titleOf = (request: Shown) => request.title ?? `${board.sealed} ${r
 function guide({ koffer }: Shown): string {
   const range = board.guide.ranges[koffer.id];
   if (!range) return '';
-  const goods = koffer.id === 'goods' ? ` ${board.guide.goods}` : '';
+  const goods = koffer.id === 'goods' ? ` ${board.guide.goods} ${words.price.hint}` : '';
   return `**${board.guide.title}:** ${koffer.name}, ${amount(range[0])} to ${amount(range[1])}. ${board.guide.text}${goods} ${board.guide.split}`;
 }
 

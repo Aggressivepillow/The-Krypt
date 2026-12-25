@@ -343,7 +343,7 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, with your Discord ID and name. Messages about a job go to the others on it. Details, places and messages are erased when a request ends. A thank-you stays with the job. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until you take your name out from your dossier, or the Architekt strikes them. A private copy of this, without details or places, is kept in case the database is lost.',
+  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, the operations you sign up for and when you say you are on, with your Discord ID and name. Messages about a job go to the others on it. Details, places and messages are erased when a request ends. A thank-you stays with the job. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until you take your name out from your dossier, or the Architekt strikes them. A private copy of this, without details or places, is kept in case the database is lost.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
@@ -359,7 +359,7 @@ export const dossier = {
   /** Taking a member out of the database. See src/server/forget.ts. */
   forget: {
     ask: 'Forget me',
-    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. The titles of your own requests are erased. This cannot be undone.',
+    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. Takes you off operations and the list of who is on. The titles of your own requests are erased. This cannot be undone.',
     sure: 'Yes, forget me',
     busy: 'You are still on a job that is not finished, or the treasury still owes or holds money of yours. Finish the job or hand it back, or ask the Architekt. Then try again.',
     broken: 'The ledger does not answer, so nothing was changed. Try again in a minute.',
@@ -547,6 +547,19 @@ export const vault = {
   kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
+/** The frame around the hunt for lost koffers. The hunt itself is a private setting: see src/server/salvage.ts. */
+export const salvageText = {
+  title: 'Salvage',
+  closed: 'Nothing has been reported lost. Come back later.',
+  tally: (found: number, all: number) => `${found} of ${all} recovered.`,
+  label: 'What is the word?',
+  submit: 'Log it',
+  wrong: 'No koffer answers to that.',
+  hint: 'Ask the crew for a hint',
+  recovered: 'Recovered.',
+  kept: 'This is for the sport of it and opens nothing. What you have found is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in a free tool or on a public map.',
+};
+
 /** The page for an address that does not exist. */
 export const lost = {
   title: 'This grave is empty',
@@ -564,7 +577,17 @@ export const asides = {
 
 /** Terminal commands that help does not list. The ones that do more are in src/scripts/extras.ts. */
 export const whispers: Record<string, string[]> = {
-  ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  .knox'],
+  ls: ['koffers  dead-drops  ledger.sealed  blackbox.log  spare.koffer  lost.manifest  .knox'],
+  'cat lost.manifest': ['Not every koffer arrived. Somebody should go and look. Type salvage.'],
+  ping: ['Reply from the far end: 0 ms. Nothing is that close.'],
+  traceroute: [
+    '1  your helmet',
+    '2  the relay everybody knows about',
+    '3  * * *',
+    '4  * * *',
+    '5  here. You were always going to end up here.',
+  ],
+  netstat: ['1 connection open. Listening: more than one.'],
   'cat ledger.sealed': ['Sealed means sealed.'],
   'cat .knox': [knox[1]!],
   'cat blackbox.log': [
@@ -625,7 +648,7 @@ export const extras = {
 /** What the Krypt says inside Discord. Requests, claims and ranks use the wording above as well. */
 export const discord = {
   panel: 'Bring what you want found, or take up work. Only you see what opens.',
-  kept: 'The Krypt keeps what you write in a request or a claim, and what the treasury owes and pays you, with your Discord ID and name. Details, places and messages are erased when a request ends.',
+  kept: 'The Krypt keeps what you write in a request or a claim, the operations you sign up for, when you say you are on, and what the treasury owes and pays you, with your Discord ID and name. Details, places and messages are erased when a request ends.',
   buttons: { post: 'Post a request', mine: 'My jobs and open work', rank: 'My rank', back: 'Yes, do it' },
   pick: 'Open a request',
   more: (count: number) => `The first 25 of ${count} are listed.`,
@@ -664,6 +687,53 @@ export const discord = {
       amount: 'Write the amount as a whole number of aUEC, one billion at most.',
     },
   },
+  /** Operation sign-ups. The seat keys are kept in the database, so change only the wording. */
+  ops: {
+    seats: { pilot: 'Pilot', gunner: 'Gunner', runner: 'Runner', guard: 'Guard', medic: 'Medic', any: 'Anywhere' },
+    heading: (id: number) => `Operation ${id}`,
+    when: (seconds: number) => `<t:${seconds}:F> (<t:${seconds}:R>)`,
+    empty: 'Nobody has taken a seat yet. Press one below.',
+    leave: 'Stand down',
+    close: 'Close sign-ups',
+    closed: 'Sign-ups are closed.',
+    full: 'Every place on this operation is taken.',
+    gone: 'This operation is closed or gone.',
+    badTime: 'Write the time as 2027-01-31 20:00, in US Eastern time, within the next 90 days.',
+    badTitle: 'Give the operation a name.',
+  },
+  split: {
+    heading: (total: string) => `Crew split of ${total}`,
+    pick: 'Who was on the run?',
+    nobody: 'Choose who was on the run.',
+    each: (count: number, share: string, percent: number) => `${count} on the run, ${share} each. The treasury keeps ${percent}% and what does not divide.`,
+    warning: (total: string) => `Press only once all ${total} is on the treasury account. It is written down as received.`,
+    record: 'Record it',
+    recorded: 'Recorded. Pay it out from /ledger show.',
+    small: 'That is too little to share among this crew.',
+    gone: 'That split was already recorded, or is too old. Start again with /split.',
+    badTotal: 'Write the total as a whole number of aUEC, one billion at most.',
+    noCrew: 'Nobody has a seat on that operation. Choose the crew below.',
+    note: (id: number) => `crew split ${id}`,
+  },
+  tonight: {
+    title: 'On tonight',
+    nobody: 'No harvester or runner has said they are on.',
+    line: (member: string, parts: string, seconds: number) => `${member}: ${parts}, until <t:${seconds}:t>`,
+    you: (seconds: number) => `You are listed until <t:${seconds}:t>.`,
+    youNot: 'You are not listed.',
+    on: 'I am on for 4 hours',
+    off: 'Take me off',
+  },
+  price: {
+    buy: (value: string) => `Bought at about ${value} a SCU`,
+    sell: (value: string) => `Sold at about ${value} a SCU`,
+    none: 'No trade price is known for that.',
+    illegal: 'It is illegal cargo.',
+    unknown: 'No cargo by that name. Start typing and pick one from the list.',
+    broken: 'The price list does not answer. Try again in a minute.',
+    source: 'Averages from uexcorp.space.',
+    hint: 'Use /price to see what the cargo trades for.',
+  },
   outsider: 'This is only for members of the Krypt server.',
   notYours: 'That is not yours to do.',
   open: (id: number) => `Open #${id}`,
@@ -688,6 +758,10 @@ export const discord = {
     leave: 'Say where a koffer lies, with a place from the lists',
     ledger: 'The treasury’s ledger',
     owed: 'What the treasury owes you',
+    op: 'Post an operation that members can sign up for',
+    split: 'Share the take of a group run among its crew',
+    tonight: 'Who is on to take a job',
+    price: 'What a cargo is trading for',
   },
   forms: {
     price: 'Price for the seeker',
@@ -721,7 +795,75 @@ export const discord = {
     forJob: 'The request this money is for, if any',
     note: 'A few words',
     entry: 'The number of the entry',
+    title: 'What the operation is',
+    time: 'US Eastern, as 2027-01-31 20:00',
+    total: 'All the aUEC the run brought in',
+    op: 'Take the crew from this operation',
+    percent: 'The treasury’s share in percent',
+    commodity: 'Type to search',
   },
+};
+
+/** The monthly night, said on the front page. src/scripts/night.ts works out the date of the next one. */
+export const nights = {
+  text: 'One night a month we all turn out: the Saturday closest to the 15th, at 7 pm Eastern.',
+  next: 'Next',
+  /** The day of the first one, and what it is called. */
+  first: '2027-01-16',
+  firstName: 'The first koffer',
+};
+
+/**
+ * What a client can count on, and common questions, at /clients/. It states how the board works,
+ * so check it against src/server/board.ts when a rule changes.
+ */
+export const clients = {
+  title: 'What to expect',
+  link: 'What to expect',
+  text: 'Read this before you ask us for something.',
+  sections: [
+    {
+      name: 'Who sees your request',
+      text: [
+        'Only brokers and the Architekt see who is asking.',
+        'What you want, and your notes for the harvester, are read by brokers and harvesters. Where it goes is told to your broker, your runner and the Architekt.',
+        'Details and places are erased when the request ends.',
+      ],
+    },
+    {
+      name: 'What it costs',
+      text: [
+        'A broker names a price. Nothing starts until you agree to it.',
+        'Every price is in aUEC and paid inside the game. Never pay or accept real money.',
+      ],
+    },
+    {
+      name: 'How to cancel',
+      text: [
+        'You can withdraw a request until a harvester takes it. After that, ask your broker to call the deal off.',
+        'When the koffer reaches you, press "Koffer received". Left alone, a delivered job closes after three days, so speak up before then if it is not there.',
+      ],
+    },
+    {
+      name: 'What we will not take',
+      text: [
+        'Anything outside the game: real names, addresses or accounts, real hacking, or anything paid in real money.',
+        'Exploits, cheats or duping.',
+        'Harassment, or griefing dressed up as roleplay.',
+      ],
+    },
+  ],
+  faqTitle: 'Questions people ask',
+  faq: [
+    { ask: 'Does it cost anything to join?', answer: 'No. There are no dues and nothing is sold for real money.' },
+    { ask: 'Do I have to join to ask for something?', answer: 'No. Sign in with Discord and post it on the board.' },
+    { ask: 'How long does a job take?', answer: 'We promise no time. A hunt or a delivery that goes quiet for seven days is offered to someone else.' },
+    { ask: 'How many requests can I have open?', answer: 'Five at once.' },
+    { ask: 'Do I need a ship?', answer: 'Not to ask for something. Carrying koffers is the runner’s work.' },
+    { ask: 'How often do I have to play?', answer: 'There is no minimum. Play when you can, and do what you said you would.' },
+    { ask: 'Can I be in another organization too?', answer: 'Yes. Keep what you hear in one out of the other.' },
+    { ask: 'How old do I have to be?', answer: 'At least 13, which is Discord’s own minimum.' },
+  ],
 };
 
 /** What the site keeps about people, at /privacy/. Change it whenever what is stored changes. */
@@ -732,7 +874,7 @@ export const privacy = {
   sections: [
     { name: 'Signing in', text: [enlist.kept] },
     { name: 'The board and the claims', text: [enlist.keptByBoard] },
-    { name: 'The vault', text: ['The doors keep your place in cookies in your browser, and nowhere else.'] },
+    { name: 'The vault', text: ['The doors and the salvage list keep your place in cookies in your browser, and nowhere else.'] },
     {
       name: 'The host',
       text: ['The site runs on Vercel and its database on Neon. Like any web host, Vercel records technical details of visits, such as your IP address, for a while.'],

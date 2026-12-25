@@ -25,5 +25,5 @@ export const POST: APIRoute = async ({ request }) => {
   if (interaction.type !== 1 && (interaction.application_id !== config.clientId || !/^[\w.-]+$/.test(interaction.token ?? ''))) {
     return new Response(null, { status: 401 });
   }
-  return Response.json(handle(config, interaction));
+  return Response.json(await handle(config, interaction));
 };

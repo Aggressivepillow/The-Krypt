@@ -121,6 +121,41 @@ const SCHEMA = `
     PRIMARY KEY (job, what)
   );
   ALTER TABLE notices ENABLE ROW LEVEL SECURITY;
+  -- Operations and who has taken a seat. Old ones are removed when a new one is posted.
+  CREATE TABLE IF NOT EXISTS ops (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title text NOT NULL,
+    starts_at timestamptz NOT NULL,
+    closed boolean NOT NULL DEFAULT false
+  );
+  CREATE TABLE IF NOT EXISTS op_seats (
+    op_id integer NOT NULL REFERENCES ops ON DELETE CASCADE,
+    member_id text NOT NULL,
+    member_name text NOT NULL,
+    seat text NOT NULL,
+    joined_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (op_id, member_id)
+  );
+  ALTER TABLE ops ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE op_seats ENABLE ROW LEVEL SECURITY;
+  -- Who says they are on, and until when.
+  CREATE TABLE IF NOT EXISTS ready (
+    member_id text PRIMARY KEY,
+    member_name text NOT NULL,
+    parts text NOT NULL,
+    until timestamptz NOT NULL
+  );
+  ALTER TABLE ready ENABLE ROW LEVEL SECURITY;
+  -- A crew split while the Architekt is still choosing the crew. What it wrote stays in money.
+  CREATE TABLE IF NOT EXISTS splits (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    total bigint NOT NULL CHECK (total > 0),
+    percent integer NOT NULL CHECK (percent BETWEEN 0 AND 100),
+    crew jsonb NOT NULL DEFAULT '[]',
+    recorded boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  ALTER TABLE splits ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool: pg.Pool | undefined;

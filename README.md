@@ -36,6 +36,10 @@ For the live site, add the redirect `https://enter-the-krypt.vercel.app/auth/cal
 
 Never commit `.env` or paste the client secret into a chat. If it leaks, reset it in the developer portal.
 
+## Turn on the hunt for lost koffers
+
+`/salvage/` is an optional hunt that opens nothing. The terminal command `salvage` leads there. Set `SALVAGE` to its clues, files and answers, as JSON (plain or in base64), and redeploy. The shape is in `src/server/salvage.ts`, and `tests/sample-salvage.ts` has a made-up example. Without it the page says nothing has been reported lost.
+
 ## Turn on the trail to the Discord invite
 
 The page `/knox/` holds a chain of puzzles that ends in the Discord invite. It needs sign-in to be set up, and stays closed without a trail.
@@ -82,6 +86,13 @@ The board, claims and ranks also work inside the Discord server. Discord sends e
 4. Deploy. A live build on Vercel then sends Discord the list of commands.
 5. In the developer portal, set **Interactions Endpoint URL** to `<SITE_URL>/discord/interactions`.
 6. In `#seekers-hall`, type `/panel` once to put the buttons there.
+
+### Operations, availability and prices
+
+- `/op` (Architekt) posts an operation with its start time in US Eastern. Members press a seat, up to 25 of them.
+- `/split` (Architekt) shares the take of a group run. Give the total, and an operation to start from its crew. It writes the total as received and each share as owed; the treasury keeps 15% unless another percent is given.
+- `/tonight` lets harvesters and runners list themselves for four hours. Brokers and the Architekt see the list.
+- `/price` shows brokers what a cargo trades for, from the public [UEX API](https://uexcorp.space/api). It needs no setting.
 
 ### The treasury ledger
 

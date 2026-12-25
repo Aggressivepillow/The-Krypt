@@ -1,0 +1,72 @@
+---
+import Art from '../../components/Art.astro';
+import { salvageText } from '../../data/krypt';
+import Page from '../../layouts/Page.astro';
+import { readConfig } from '../../server/config';
+import { readFound, readSalvage, saveFound } from '../../server/salvage';
+import { opens } from '../../server/trail';
+
+export const prerender = false;
+
+const config = readConfig();
+const salvage = config && readSalvage();
+const found = salvage ? await readFound(config, Astro.cookies, salvage) : [];
+
+if (Astro.request.method === 'POST') {
+  if (config && salvage) {
+    const form = await Astro.request.formData().catch(() => null);
+    const guess = String(form?.get('word') ?? '').slice(0, 200);
+    const at = salvage.koffers.findIndex((koffer) => opens(koffer, guess));
+    if (at < 0) return Astro.redirect('/salvage/?wrong#say', 303);
+    if (!found.includes(at)) await saveFound(config, Astro.cookies, salvage, [...found, at]);
+    return Astro.redirect(`/salvage/?got=${at + 1}#say`, 303);
+  }
+  return Astro.redirect('/salvage/', 303);
+}
+
+const wrong = Astro.url.searchParams.has('wrong');
+const got = Number(Astro.url.searchParams.get('got')) - 1;
+const latest = found.includes(got) ? salvage?.koffers[got] : undefined;
+const all = !!salvage && found.length === salvage.koffers.length;
+---
+<Page title="Salvage | The Krypt" description="What never arrived.">
+  <section class="room side salvage">
+    <Art class="backdrop" name="knox-background" now />
+    <div>
+      {!salvage && <><h1>{salvageText.title}</h1><p>{salvageText.closed}</p></>}
+      {salvage && (
+        <>
+          <h1>{salvage.title}</h1>
+          {salvage.say.map((line) => <p>{line}</p>)}
+          <p class="count">{salvageText.tally(found.length, salvage.koffers.length)}</p>
+          {all && <h2>{salvage.end.title}</h2>}
+          {all && salvage.end.say.map((line) => <p>{line}</p>)}
+          <form id="say" method="post" action="/salvage/" autocomplete="off">
+            {wrong && <p class="problem" role="alert">{salvageText.wrong}</p>}
+            {latest && <p class="problem" role="status">{latest.found}</p>}
+            <label for="word">{salvageText.label}</label>
+            <div class="answer">
+              <input id="word" name="word" type="text" required maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" />
+              <button type="submit">{salvageText.submit}</button>
+            </div>
+          </form>
+          <ol class="lost">
+            {salvage.koffers.map((koffer, i) => (
+              <li>
+                <h2>{koffer.name}</h2>
+                {found.includes(i)
+                  ? <p class="recovered">{salvageText.recovered}</p>
+                  : <>
+                      {koffer.say.map((line) => <p>{line}</p>)}
+                      {koffer.file && <p><a href={`/salvage/${koffer.file}`}>{koffer.file}</a></p>}
+                      {koffer.hint && <details><summary>{salvageText.hint}</summary><p>{koffer.hint}</p></details>}
+                    </>}
+              </li>
+            ))}
+          </ol>
+          <p class="kept">{salvageText.kept}</p>
+        </>
+      )}
+    </div>
+  </section>
+</Page>
