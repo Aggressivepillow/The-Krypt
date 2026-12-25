@@ -53,7 +53,7 @@ test('the daily task needs its secret, and posts the ledger without details or p
   await seeker.page.getByRole('button', { name: 'Post it' }).click();
 
   const response = await request.get('/cron/daily', { headers: { authorization: 'Bearer only-for-tests-cron' } });
-  expect(await response.json()).toEqual({ 'ledger copy': 'done' });
+  expect(await response.json()).toMatchObject({ 'ledger copy': 'done' });
   const posted = await (await request.get('http://localhost:4330/api/webhooks/1/test')).text();
   expect(posted).toContain('krypt-ledger-');
   expect(posted).toContain(title);

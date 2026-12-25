@@ -77,6 +77,12 @@ const commands = [
     ],
   },
   { name: 'owed', description: does.owed },
+  { name: 'report', description: does.report },
+  {
+    name: 'shoutouts',
+    description: does.shoutouts,
+    options: [option('setting', asks.setting, { required: true, choices: [{ name: 'on', value: 'on' }, { name: 'off', value: 'off' }] })],
+  },
   {
     name: 'ledger',
     description: does.ledger,

@@ -121,6 +121,12 @@ const SCHEMA = `
     PRIMARY KEY (job, what)
   );
   ALTER TABLE notices ENABLE ROW LEVEL SECURITY;
+  -- Members who asked for their new ranks to be called out, and the highest already seen.
+  CREATE TABLE IF NOT EXISTS shoutouts (
+    member_id text PRIMARY KEY,
+    seen jsonb NOT NULL
+  );
+  ALTER TABLE shoutouts ENABLE ROW LEVEL SECURITY;
   -- Operations and who has taken a seat. Old ones are removed when a new one is posted.
   CREATE TABLE IF NOT EXISTS ops (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

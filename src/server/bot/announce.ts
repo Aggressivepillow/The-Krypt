@@ -13,13 +13,13 @@ import { button, quiet, rows } from './view';
  */
 
 /** The channels of the Krypt server, found by name. */
-const BROKERS = 'brokers-table';
-const WORK = 'jobs';
+export const BROKERS = 'brokers-table';
+export const WORK = 'jobs';
 
-const roleId = (config: BotConfig, role: string) => [...config.server.roles].find(([, name]) => name === role)?.[0];
+export const roleId = (config: BotConfig, role: string) => [...config.server.roles].find(([, name]) => name === role)?.[0];
 
 /** True once an hour for each thing a request can be announced as. */
-async function fresh(job: number, what: string): Promise<boolean> {
+export async function fresh(job: number, what: string): Promise<boolean> {
   const rows = await query(
     `INSERT INTO notices (job, what) VALUES ($1, $2)
      ON CONFLICT (job, what) DO UPDATE SET sent_at = now() WHERE notices.sent_at < now() - interval '1 hour'
@@ -29,20 +29,25 @@ async function fresh(job: number, what: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-async function toChannel(config: BotConfig, name: string, role: string, text: string, id?: number): Promise<void> {
-  if (id && !(await fresh(id, role))) return;
+/** False when nothing was sent. */
+export async function toChannel(config: BotConfig, name: string, role: string, text: string, id?: number): Promise<boolean> {
+  if (id && !(await fresh(id, role))) return false;
   const channels = await discordCall<{ id: string; name: string; type: number }[]>(
     config, 'channel list', 'GET', `/guilds/${config.server.id}/channels`,
   );
   // 0 is a text channel.
   const channel = channels.find((c) => c.type === 0 && c.name === name);
-  if (!channel) return console.error(`The Discord server has no channel called ${name}`);
+  if (!channel) {
+    console.error(`The Discord server has no channel called ${name}`);
+    return false;
+  }
   const ping = roleId(config, role);
   await discordCall(config, 'notice', 'POST', `/channels/${channel.id}/messages`, {
     content: ping ? `<@&${ping}> ${text}` : text,
     allowed_mentions: ping ? { ...quiet, roles: [ping] } : quiet,
     components: id ? rows([button(`open:${id}`, words.open(id), 1)]) : [],
   });
+  return true;
 }
 
 async function toMember(config: BotConfig, member: string, id: number, status: string, text: string): Promise<void> {
@@ -62,7 +67,7 @@ async function tell(config: BotConfig, visitor: Visitor, id: number, action: str
   const row = await readRow(id);
   if (!row) return;
   const { notices } = words;
-  const jobs: Promise<void>[] = [];
+  const jobs: Promise<unknown>[] = [];
   const people = new Set([row.seeker_id, row.broker_id, row.harvester_id, row.runner_id]);
   // Neither moves the job: only the others on it hear of it.
   if (action === 'say' || action === 'thank') {
@@ -96,4 +101,6 @@ function later(work: (config: BotConfig) => Promise<void>): void {
 }
 
 export const announce = (visitor: Visitor, id: number, action: string) => later((config) => tell(config, visitor, id, action));
-export const announceClaim = () => later((config) => toChannel(config, WORK, architekt.id, words.notices.claim));
+export const announceClaim = () => later(async (config) => {
+  await toChannel(config, WORK, architekt.id, words.notices.claim);
+});

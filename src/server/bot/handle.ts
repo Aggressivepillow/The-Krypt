@@ -13,6 +13,9 @@ import { visitorFrom, type Visitor } from '../discord';
 import { readStandings } from '../rank';
 import { ledgerCommand, owedView, paidClick, payOne } from './money';
 import { announce, announceClaim } from './announce';
+import { fileReport, reportModal } from './report';
+import { setShoutouts } from './shoutouts';
+import { startHere } from './start';
 import { discordCall } from './api';
 import { button, code, listView, quiet, requestView, rows, say, select, short, type Message } from './view';
 
@@ -310,7 +313,7 @@ function command(config: BotConfig, i: Interaction) {
       // The one message that everybody sees. The buttons open private answers.
       const visitor = caller(config, i);
       if (!visitor || !isArchitekt(visitor)) return now(say(words.notYours));
-      const buttons = [button('post', words.buttons.post, 1), button('mine', words.buttons.mine), button('rank', words.buttons.rank)];
+      const buttons = [button('post', words.buttons.post, 1), button('mine', words.buttons.mine), button('rank', words.buttons.rank), button('start', words.buttons.start), button('report', words.buttons.report)];
       return { type: 4, data: { content: `**${board.title}**\n${words.panel}\n${board.payment}\n-# ${words.kept}`, components: rows(buttons), allowed_mentions: quiet } };
     }
     case 'board': return later(config, i, list);
@@ -342,6 +345,8 @@ function command(config: BotConfig, i: Interaction) {
         const action = request?.actions.find((a) => a === 'found' || a === 'drop-koffer');
         return action ? change(v, options.job!, action, { pickup: options.where, ...spot(options) }) : say(words.notYours);
       });
+    case 'report': return reportModal();
+    case 'shoutouts': return later(config, i, (v) => setShoutouts(v, options.setting === 'on'));
     default: return now(say(words.notYours));
   }
 }
@@ -351,6 +356,8 @@ function click(config: BotConfig, i: Interaction) {
   const chosen = i.data?.values?.[0] ?? '';
   switch (verb) {
     case 'post': return postModal();
+    case 'start': return now(startHere(config, i));
+    case 'report': return reportModal();
     case 'opsit':
     case 'opleave':
     case 'opclose': return redraw(config, i, (v) => opPress(v, verb, first, second));
@@ -403,6 +410,7 @@ export async function handle(config: BotConfig, i: Interaction): Promise<object>
     const values = fields(i.data?.components);
     const [verb, action = '', id = ''] = (i.data?.custom_id ?? '').split(':');
     if (verb === 'post') return later(config, i, (v) => make(v, values));
+    if (verb === 'report') return later(config, i, (v) => fileReport(config, v, values.what ?? ''));
     if (verb === 'modal' && typed.includes(action)) return later(config, i, (v) => change(v, id, action, values));
   }
   return now(say(words.notYours));
