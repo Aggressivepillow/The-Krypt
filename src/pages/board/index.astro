@@ -1,9 +1,9 @@
 ---
 import Art from '../../components/Art.astro';
 import RequestRow from '../../components/RequestRow.astro';
-import { board } from '../../data/krypt';
+import { board, goal } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
-import { holds, isArchitekt, readBoard } from '../../server/board';
+import { goalCount, holds, isArchitekt, readBoard } from '../../server/board';
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
 import { enlistFor, readSession } from '../../server/session';
@@ -16,6 +16,8 @@ if (!visitor) return Astro.redirect(enlistFor(Astro.url.pathname));
 const open = boardIsOpen();
 const lists = open ? await readBoard(visitor).catch(logFault) : undefined;
 if (!lists) Astro.response.status = 503;
+// Read after the lists, so that jobs they have just closed are counted.
+const done = lists ? await goalCount().catch(logFault) : undefined;
 
 const others = lists?.others ?? [];
 const waiting = [
@@ -35,6 +37,16 @@ const busy = waiting.filter(({ requests }) => requests.length);
       <>
         <p>{board.text}</p>
         <a class="button" href="/board/new/">{board.form.title}</a>
+
+        {typeof done === 'number' && (
+          <div class="goal">
+            <h2>{goal.title}</h2>
+            <p>{goal.text}</p>
+            <progress value={Math.min(done, goal.target)} max={goal.target} aria-label={goal.title}></progress>
+            <p>{goal.count(done, goal.target)}</p>
+            {done >= goal.target && <p>{goal.reached}</p>}
+          </div>
+        )}
 
         <h2>{board.sections.mine}</h2>
         {lists.mine.length
