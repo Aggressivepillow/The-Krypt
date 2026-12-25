@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
+import { goal } from '../src/data/krypt';
 
 const SITE = 'http://localhost:4321';
 let count = 0;
@@ -94,6 +95,34 @@ test('a job goes from hand to hand, and each side learns only its own part', asy
   const kept = await text(broker);
   expect(kept).toContain('Hal Harvester');
   for (const gone of ['Secret detail', 'Grim HEX', 'third crate']) expect(kept).not.toContain(gone);
+});
+
+test('a finished job moves the shared goal along', async ({ browser }) => {
+  test.skip(Date.now() >= Date.parse(goal.until), 'the goal has ended');
+  const seeker = await member(browser, 'Gus');
+  const broker = await member(browser, 'Gil', ['broker', 'harvester', 'runner']);
+  const runner = await member(browser, 'Gia', ['runner']);
+  // Other tests finish jobs at the same time, so the count is only known to grow.
+  const count = async () => {
+    await seeker.goto('/board/');
+    return Number((await seeker.locator('.goal').innerText()).match(/(\d+) of \d+ koffers/)![1]);
+  };
+  const before = await count();
+  const url = await ask(seeker, `Goal ${Date.now()}`);
+  await price(broker, url, ['100', '50', '20']);
+  await seeker.goto(url);
+  await press(seeker, 'Agree to the price');
+  await broker.goto(url);
+  await press(broker, 'Take the hunt');
+  await broker.getByLabel('Where does it lie?').fill('Adrift');
+  await press(broker, 'I found it');
+  await runner.goto(url);
+  await press(runner, 'Take the koffer');
+  await press(runner, 'I delivered it');
+  await seeker.goto(url);
+  await press(seeker, 'Koffer received');
+  await expect(standing(seeker)).toHaveText('Done');
+  expect(await count()).toBeGreaterThan(before);
 });
 
 test('an exact spot is told only to those on the job, and erased with it', async ({ browser }) => {
