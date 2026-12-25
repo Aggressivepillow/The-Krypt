@@ -75,6 +75,12 @@ test('a member can take themselves out, once none of their jobs are open', async
   );
   await sql(`INSERT INTO claims (kind, subject, member_id, member_name) VALUES ('recruit', $1, $2, 'Sam')`,
     [`Recruit ${seeker.id}`, seeker.id]);
+  // Finished long before anybody else, so the mark for coming first is theirs.
+  await sql(`INSERT INTO keyholders (season, member_id, member_name, finished_at) VALUES ('sample', $1, $2, '2000-01-01')`,
+    [seeker.id, seeker.name]);
+  const listed = async () => (await sql('SELECT 1 FROM keyholders WHERE member_id = $1', [seeker.id])).length;
+  await seeker.page.goto('/dossier/');
+  await expect(seeker.page.getByText('First through the door')).toBeVisible();
   const row = async () => (await sql('SELECT * FROM requests WHERE id = $1', [job!.id]))[0]!;
   const claimed = async () => (await sql('SELECT 1 FROM claims WHERE member_id = $1', [seeker.id])).length;
 
@@ -82,6 +88,7 @@ test('a member can take themselves out, once none of their jobs are open', async
   await expect(seeker.page.getByRole('alert')).toContainText('not finished');
   expect((await row()).seeker_name).toBe(seeker.name);
   expect(await claimed()).toBe(1);
+  expect(await listed()).toBe(1);
 
   await sql("UPDATE requests SET status = 'closed' WHERE id = $1", [job!.id]);
   await forgetMe(seeker.page);
@@ -91,6 +98,7 @@ test('a member can take themselves out, once none of their jobs are open', async
   expect(left).toMatchObject({ seeker_name: 'Forgotten member', title: 'Erased', dropped_by: 'Ola', broker_id: worker.id, broker_name: worker.name });
   expect(left.seeker_id).toMatch(/^gone:/);
   expect(await claimed()).toBe(0);
+  expect(await listed()).toBe(0);
   await seeker.page.goto('/dossier/');
   await expect(seeker.page).toHaveURL(/\/enlist\/$/);
 });

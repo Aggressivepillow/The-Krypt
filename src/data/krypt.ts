@@ -353,13 +353,28 @@ export const enlist = {
   } as Record<string, string>,
 };
 
+/** The wall of keyholders: members who finished the doors and chose to be listed. */
+export const wall = {
+  title: 'The wall of keyholders',
+  text: 'Those who opened every door and chose to say so. It runs on honour: keep the answers to yourself.',
+  offer: 'Put your name on the wall of keyholders',
+  link: 'The wall of keyholders',
+  sign: 'Add my name',
+  signText: 'You are through the doors. Your Discord name goes on the wall only if you add it.',
+  leave: 'Take my name off',
+  strike: 'Strike',
+  first: 'First through the door',
+  season: (name: string) => `Season ${name}`,
+  empty: 'No names yet.',
+  broken: 'The wall does not answer. Try again in a minute.',
+};
 export const dossier = {
   greeting: 'Your name is in the ledger.',
   seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
   /** Taking a member out of the database. See src/server/forget.ts. */
   forget: {
     ask: 'Forget me',
-    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. Takes you off operations and the list of who is on. The titles of your own requests are erased. This cannot be undone.',
+    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. Takes you off operations, the list of who is on and the wall of keyholders. The titles of your own requests are erased. This cannot be undone.',
     sure: 'Yes, forget me',
     busy: 'You are still on a job that is not finished, or the treasury still owes or holds money of yours. Finish the job or hand it back, or ask the Architekt. Then try again.',
     broken: 'The ledger does not answer, so nothing was changed. Try again in a minute.',
@@ -550,6 +565,8 @@ export const vault = {
   submit: 'Say it',
   wrong: 'The door stays shut. That is not the word.',
   hint: 'Ask the crew for a hint',
+  again: 'Ask the crew again',
+  waiting: 'Still stuck after half an hour at this door? Come back to this page and the crew will say more.',
   imageAlt: 'A camera frame that looks entirely black.',
   soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
   saveSound: 'Save the recording',
@@ -559,7 +576,7 @@ export const vault = {
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
   changes: (day: string) => `These doors change on ${day}. After that, everybody starts again at the first one.`,
-  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
+  kept: 'Your place, and when you got there, is kept in a cookie in this browser for 90 days, and nowhere else unless you add your name to the wall. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
 /** The frame around the hunt for lost koffers. The hunt itself is a private setting: see src/server/salvage.ts. */
@@ -889,7 +906,11 @@ export const privacy = {
   sections: [
     { name: 'Signing in', text: [enlist.kept] },
     { name: 'The board and the claims', text: [enlist.keptByBoard] },
-    { name: 'The vault', text: ['The doors and the salvage list keep your place in cookies in your browser, and nowhere else.'] },
+    { name: 'The vault', text: ['The doors and the salvage list keep your place, and the doors when you got there, in cookies in your browser, and nowhere else.'] },
+    {
+      name: 'The wall of keyholders',
+      text: ['Nobody is listed unless they ask. If you finish the doors and add your name, we store your Discord ID and name, which set of doors it was and when you finished. Members who are signed in can read the names. You can take yours off on the wall, the Architekt can take it off, and it is in the private copy of the ledger.'],
+    },
     {
       name: 'The host',
       text: ['The site runs on Vercel and its database on Neon. Like any web host, Vercel records technical details of visits, such as your IP address, for a while.'],

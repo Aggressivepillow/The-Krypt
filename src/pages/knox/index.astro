@@ -1,10 +1,11 @@
 ---
 import Art from '../../components/Art.astro';
 import Gate from '../../components/Gate.astro';
-import { vault } from '../../data/krypt';
+import { vault, wall } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
 import { readConfig } from '../../server/config';
-import { doorsOf, opens, readProgress, readTrail, saveProgress, turnsTo } from '../../server/trail';
+import { boardIsOpen } from '../../server/db';
+import { doorsOf, LATER_SECONDS, nudge, opens, readProgress, readTrail, saveProgress, turnsTo } from '../../server/trail';
 
 export const prerender = false;
 
@@ -14,6 +15,8 @@ const at = trail ? await readProgress(config, Astro.cookies, trail) : { main: 0,
 const doors = trail ? doorsOf(trail, at) : [];
 const opened = at.route ? at.side : at.main;
 const door = doors[opened];
+// Set by a wrong answer that is close. The page is then sent as it is, so that nobody can ask for these words by address.
+let close: string | undefined;
 
 if (Astro.request.method === 'POST') {
   if (config && trail && door) {
@@ -31,12 +34,19 @@ if (Astro.request.method === 'POST') {
     if (form?.get('door') === String(opened + 1)) {
       const turn = at.route ? undefined : turnsTo(trail, guess);
       if (turn) await saveProgress(config, Astro.cookies, trail, { main: at.main, route: turn, side: 0 });
-      else if (!opens(door, guess)) return Astro.redirect('/knox/?wrong#say', 303);
+      else if (!opens(door, guess)) {
+        close = nudge(door, guess);
+        if (!close) return Astro.redirect('/knox/?wrong#say', 303);
+      }
       else await saveProgress(config, Astro.cookies, trail, at.route ? { ...at, side: opened + 1 } : { ...at, main: opened + 1 });
     }
   }
-  return Astro.redirect('/knox/', 303);
+  if (!close) return Astro.redirect('/knox/', 303);
 }
+
+// The wait for a second hint starts when the door is first seen.
+if (door?.later && !at.since) await saveProgress(config!, Astro.cookies, trail!, at);
+const stuck = Boolean(door?.later && at.since && Date.now() / 1000 - at.since >= LATER_SECONDS);
 
 if (door?.header) Astro.response.headers.set(door.header.name, door.header.value);
 // Meant to be found and read, so scripts and the visitor may see it.
@@ -68,7 +78,7 @@ const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).f
           {door.sound && <audio class="signal" controls preload="none" src={`/knox/signal.wav?${opened + 1}`} aria-label={vault.soundLabel}></audio>}
           {door.sound && <p><a href={`/knox/signal.wav?${opened + 1}`} download="signal.wav">{vault.saveSound}</a></p>}
           <form id="say" method="post" action="/knox/" autocomplete="off">
-            {wrong && <p class="problem" role="alert">{vault.wrong}</p>}
+            {(wrong || close) && <p class="problem" role="alert">{close ?? vault.wrong}</p>}
             <input type="hidden" name="door" value={opened + 1} />
             <label for="word">{vault.label}</label>
             <div class="answer">
@@ -77,6 +87,9 @@ const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).f
             </div>
           </form>
           {door.hint && <details><summary>{vault.hint}</summary><p>{door.hint}</p></details>}
+          {door.later && (stuck
+            ? <details><summary>{vault.again}</summary><p>{door.later}</p></details>
+            : <p class="kept">{vault.waiting}</p>)}
           {offers.map(([name, route]) => (
             <form method="post" action="/knox/" class="way">
               <button type="submit" name="take" value={name}>{route.offer}</button>
@@ -97,6 +110,7 @@ const offers = !at.route && opened === 0 ? Object.entries(trail?.routes ?? {}).f
           {trail.invite
             ? <a class="button" href={trail.invite} rel="noreferrer">{vault.join}</a>
             : <p class="problem">{vault.notReady}</p>}
+          {boardIsOpen() && <p><a href="/wall/">{wall.offer}</a></p>}
         </>
       )}
       {behind.length > 0 && (

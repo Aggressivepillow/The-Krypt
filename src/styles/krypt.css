@@ -410,6 +410,13 @@ footer nav a { padding-block: 11px; text-decoration: underline; text-decoration-
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
+/* The wall of keyholders. */
+.keyholders li { overflow-wrap: anywhere; margin-top: 10px; }
+.keyholders form { display: inline; }
+.keyholders .quiet { margin: 0; }
+.keyholders li > * { margin-right: 14px; }
+.room p.first, .keyholders .first { color: var(--lilac); }
+
 .goal { margin-top: 40px; }
 .goal progress { display: block; width: min(100%, 420px); margin: 12px 0 6px; accent-color: var(--lilac); }
 .goal h2 { margin-bottom: 10px; }

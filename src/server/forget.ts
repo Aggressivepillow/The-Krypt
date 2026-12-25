@@ -6,7 +6,7 @@ import type { Visitor } from './discord';
 /**
  * Takes a member out of the database. Finished jobs stay, because the others who worked on them
  * earn rank from them, but the member's ID and name are swapped for a random mark and the
- * seeker's titles are erased. Their claims are deleted. A table that gains a member's ID or name
+ * seeker's titles are erased. Their claims and their place on the wall are deleted. A table that gains a member's ID or name
  * has to be added here.
  */
 export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
@@ -61,6 +61,8 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
      ), crews AS (
        -- A split is only the choosing of a crew. What it wrote is in the ledger, handled above.
        DELETE FROM splits WHERE crew @> jsonb_build_array(jsonb_build_object('id', $1::text)) AND NOT EXISTS (SELECT 1 FROM busy)
+     ), unlisted AS (
+       DELETE FROM keyholders WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      )
      SELECT EXISTS (SELECT 1 FROM busy) AS busy`,
     [visitor.id, visitor.name, mark, dossier.forget.name, dossier.forget.title],
