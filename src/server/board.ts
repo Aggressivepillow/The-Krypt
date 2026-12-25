@@ -1,4 +1,4 @@
-import { architekt, board, koffers } from '../data/krypt';
+import { architekt, board, goal, koffers } from '../data/krypt';
 import { query } from './db';
 import type { Visitor } from './discord';
 import { readSpot } from './spot';
@@ -447,4 +447,19 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
       await hush();
       return null;
   }
+}
+
+/**
+ * Koffers that count toward the shared goal so far, or nothing once it is over. The same rule as
+ * for rank: a job that one member did alone does not count.
+ */
+export async function goalCount(): Promise<number | undefined> {
+  if (Date.now() >= Date.parse(goal.until)) return undefined;
+  const [row] = await query<{ done: number }>(
+    `SELECT count(*)::int AS done FROM requests
+     WHERE status = 'closed' AND updated_at >= $1 AND updated_at < $2
+       AND (SELECT count(DISTINCT id) FROM unnest(ARRAY[broker_id, harvester_id, runner_id]) AS worker (id)) >= 2`,
+    [goal.from, goal.until],
+  );
+  return row!.done;
 }
