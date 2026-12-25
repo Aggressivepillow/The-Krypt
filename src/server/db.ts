@@ -37,7 +37,13 @@ const SCHEMA = `
     ADD COLUMN IF NOT EXISTS pickup_spot text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS dropped_by text NOT NULL DEFAULT '',
     -- True while the pickup is where the harvester left it, and not where a runner moved it.
-    ADD COLUMN IF NOT EXISTS pickup_by_harvester boolean NOT NULL DEFAULT false;
+    ADD COLUMN IF NOT EXISTS pickup_by_harvester boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS needed_by timestamptz,
+    ADD COLUMN IF NOT EXISTS escort boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS delivered_at timestamptz,
+    -- The seeker's word on a delivered job: one to three, and a line.
+    ADD COLUMN IF NOT EXISTS thanks smallint CHECK (thanks BETWEEN 1 AND 3),
+    ADD COLUMN IF NOT EXISTS thanks_note text NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS requests_status ON requests (status, id);
   -- How many requests a seeker has open, and how many they posted in a day. The lock makes requests
   -- sent at the same moment wait for each other, so that each one counts the one before it.
@@ -52,6 +58,17 @@ const SCHEMA = `
   -- The host can offer other ways in, such as a public web API. With no policy, only the
   -- table's owner, which is this site, can read or change a row.
   ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
+  -- Said between the people on one job. Erased when the job ends.
+  CREATE TABLE IF NOT EXISTS job_messages (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    job integer NOT NULL,
+    sender_id text NOT NULL,
+    part text NOT NULL,
+    body text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS job_messages_job ON job_messages (job, id);
+  ALTER TABLE job_messages ENABLE ROW LEVEL SECURITY;
   CREATE TABLE IF NOT EXISTS claims (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     kind text NOT NULL CHECK (kind IN ('recruit', 'callout')),

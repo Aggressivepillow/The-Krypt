@@ -6,7 +6,7 @@ import { act, limits, readRequest, type Problem, type Shown } from '../../server
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
 import { announce } from '../../server/bot/announce';
-import { facts, guarded } from '../../server/facts';
+import { facts, guarded, partName } from '../../server/facts';
 import { amount } from '../../server/format';
 import { enlistFor, readSession } from '../../server/session';
 
@@ -47,6 +47,8 @@ const step = request ? steps[request.status] : undefined;
 
 // Guarded actions end or undo something, so they take a second click.
 const plain = request?.actions.filter((action) => !guarded.includes(action)) ?? [];
+// The newest thing to do comes first, and talking comes last.
+plain.sort((a, b) => Number(a === 'say') - Number(b === 'say'));
 const careful = request?.actions.filter((action) => guarded.includes(action)) ?? [];
 
 const guide = request ? board.guide.ranges[request.koffer.id] : undefined;
@@ -72,6 +74,15 @@ const amounts = request ? [
         <div>
           {request.details && <p class="details">{request.details}</p>}
           <dl>{lines.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          {request.messages && request.actions.includes('say') && (
+            <div class="said">
+              <h2>{board.messages.title}</h2>
+              {request.messages.length
+                ? <ul>{request.messages.map((m) => <li><b>{partName(m.from)}</b> {m.text}</li>)}</ul>
+                : <p>{board.messages.none}</p>}
+            </div>
+          )}
+          {request.again && <a class="button" href={`/board/new/?again=${request.id}`}>{board.form.again}</a>}
         </div>
         {request.actions.length > 0 && <div class="acts">
           {plain.map((action) => (
@@ -97,6 +108,26 @@ const amounts = request ? [
                 </div>
               )}
               {action === 'found' && <SpotFields typed={typed} />}
+              {action === 'say' && (
+                <div>
+                  <label for="message">{board.messages.yours}</label>
+                  <textarea id="message" name="message" rows="3" maxlength={limits.message} required set:text={problem ? typed('message') : ''} />
+                </div>
+              )}
+              {action === 'thank' && (
+                <div>
+                  <label for="stars">{board.form.stars}</label>
+                  <select id="stars" name="stars">
+                    {Object.entries(board.stars).reverse().map(([value, label]) => <option value={value} selected={typed('stars') === value}>{label}</option>)}
+                  </select>
+                </div>
+              )}
+              {action === 'thank' && (
+                <div>
+                  <label for="note">{board.form.note}</label>
+                  <input id="note" name="note" value={typed('note')} maxlength={limits.thanks} autocomplete="off" />
+                </div>
+              )}
               <button class="button" name="do" value={action}>{board.actions[action].button}</button>
             </form>
           ))}

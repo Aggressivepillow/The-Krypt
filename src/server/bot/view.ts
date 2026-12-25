@@ -1,7 +1,7 @@
 import { board, discord as words } from '../../data/krypt';
 import type { Shown } from '../board';
-import { facts, guarded } from '../facts';
-import { amount } from '../format';
+import { facts, guarded, partName } from '../facts';
+import { amount, date } from '../format';
 
 /** What the Krypt's messages look like. Everything a member typed is shown as code: no links, no pings. */
 
@@ -47,6 +47,9 @@ export function requestView(request: Shown, note?: string): Message {
     ...(request.title ? [code(request.title)] : []),
     ...(request.details ? [block(request.details)] : []),
     ...facts(request).map(([name, value]) => `${name}: ${code(value)}`),
+    ...(request.messages?.length
+      ? [`**${board.messages.title}**`, ...request.messages.map((m) => `${partName(m.from)}: ${code(m.text)}`)]
+      : []),
     ...request.actions.filter((a) => !guarded.includes(a)).map((a) => `*${board.actions[a].text}*`),
     // Shown above the price button, since the form itself opens before anything can be looked up.
     ...(request.actions.includes('price') ? [guide(request)].filter(Boolean) : []),
@@ -57,6 +60,8 @@ export function requestView(request: Shown, note?: string): Message {
     if (action === 'accept') return button(`do:accept:${id}:${request.price}`, words.accept(amount(request.price!)), 1);
     return button(`do:${action}:${id}`, board.actions[action].button, 1);
   });
+  // Everything needed to post it again travels in the button and in the message above it.
+  if (request.again) buttons.push(button(`again:${request.koffer.id}`, board.form.again, 1));
   return {
     content: note ?? '',
     embeds: [{ title: `#${id} ${request.title ? '' : board.sealed}`.trim(), description: lines.join('\n'), color: LILAC }],
@@ -72,7 +77,9 @@ export function listView(mine: Shown[], others: Shown[]): Message {
   const options = all.slice(0, 25).map((r) => ({
     label: short(`#${r.id} ${titleOf(r)}`, 100),
     value: String(r.id),
-    description: short(`${r.mine ? `${board.sections.mine}. ` : ''}${board.statuses[r.status]}`, 100),
+    description: short([
+      r.neededBy && `Needed by ${date(r.neededBy)}`, r.escort && 'Escort wanted', r.mine && board.sections.mine, board.statuses[r.status],
+    ].filter(Boolean).join('. '), 100),
   }));
   return say(all.length > 25 ? words.more(all.length) : board.payment, [select('open', words.pick, options), ...post]);
 }

@@ -38,6 +38,10 @@ interface Row {
   dropped_by: string;
   pickup_by_harvester: boolean;
   created_at: Date;
+  needed_by: Date | null;
+  escort: boolean;
+  thanks: number | null;
+  thanks_note: string;
 }
 
 /** One request as one member may see it. A field that is missing is not theirs to know. */
@@ -61,6 +65,13 @@ export interface Shown {
   /** Runners who took the koffer, learned both places and put it down again. */
   droppedBy?: string;
   names: { part: Part; name: string }[];
+  neededBy?: Date;
+  escort: boolean;
+  /** Only for those on the job and the Architekt, and only until the job ends. */
+  messages?: { from: Part | 'architekt'; text: string }[];
+  thanks?: { stars: number; note?: string };
+  /** The seeker can bring a finished request again. */
+  again: boolean;
   actions: Action[];
 }
 
@@ -70,12 +81,16 @@ export type Problem = keyof typeof board.problems;
 export const MAX_OPEN = 5;
 export const MAX_A_DAY = 20;
 export const MAX_PRICE = 1_000_000_000;
-export const limits = { title: 80, details: 1000, destination: 200, pickup: 200 };
+export const limits = { title: 80, details: 1000, destination: 200, pickup: 200, message: 300, thanks: 200 };
+/** Messages one member may send about one job in a day, and how many are shown. */
+export const MAX_MESSAGES = 20;
+const SHOWN_MESSAGES = 8;
 /** Days before a job that nobody has touched moves on by itself. The wording in krypt.ts names both. */
 export const CLOSE_AFTER_DAYS = 3;
 export const REOPEN_AFTER_DAYS = 7;
 
 const LIVE = "('posted', 'priced', 'agreed', 'hunting', 'found', 'carrying', 'delivered')";
+const ENDED: Status[] = ['closed', 'withdrawn', 'called-off'];
 
 export const isArchitekt = (visitor: Visitor) => visitor.roles.includes(architekt.id);
 /** The Architekt can do every job. */
@@ -120,6 +135,11 @@ function show(row: Row, visitor: Visitor): Shown | null {
   offer('withdraw', seeker && ['posted', 'priced', 'agreed'].includes(row.status));
   offer('call-off', (all || broker) && !['closed', 'withdrawn', 'called-off'].includes(row.status));
   offer('strike', all);
+  const ended = ENDED.includes(row.status);
+  const onJob = seeker || broker || harvester || runner;
+  // Until a broker has taken the job there is nobody on the other side.
+  offer('say', (onJob || all) && !ended && row.broker_id !== null);
+  offer('thank', seeker && ['delivered', 'closed'].includes(row.status) && row.thanks === null);
 
   // An empty text is one that was erased when the job ended.
   const text = (value: string, allowed: boolean) => (allowed && value ? value : undefined);
@@ -145,6 +165,10 @@ function show(row: Row, visitor: Visitor): Shown | null {
     harvesterPay: pay(row.harvester_pay, dealer || harvester || mayHunt),
     runnerPay: pay(row.runner_pay, dealer || runner || mayCarry),
     names,
+    neededBy: ended || !row.needed_by ? undefined : row.needed_by,
+    escort: row.escort && !ended,
+    thanks: row.thanks !== null && (onJob || all) ? { stars: row.thanks, note: row.thanks_note || undefined } : undefined,
+    again: seeker && ended,
     actions,
   };
 }
@@ -157,6 +181,7 @@ const showAll = (rows: Row[], visitor: Visitor) => rows.flatMap((row) => show(ro
  * - A delivered koffer that nobody marks as received is closed, so that the work counts.
  * - A hunt that goes quiet is offered again.
  * - A koffer that stays in one runner's hands counts as lost, and has to be found again.
+ * - Messages about a job that has ended are erased.
  */
 export async function tidy(): Promise<void> {
   await query(
@@ -173,7 +198,15 @@ export async function tidy(): Promise<void> {
      WHERE status IN ('hunting', 'carrying') AND updated_at < now() - make_interval(days => $1)`,
     [REOPEN_AFTER_DAYS],
   );
+  await hush();
 }
+
+/** Erases what was said about jobs that are over or gone. */
+const hush = () => query(
+  `DELETE FROM job_messages m WHERE NOT EXISTS
+     (SELECT 1 FROM requests r WHERE r.id = m.job AND r.status IN ${LIVE})`,
+  [],
+);
 
 export async function readBoard(visitor: Visitor) {
   await tidy();
@@ -206,12 +239,26 @@ export async function readBoard(visitor: Visitor) {
   return { mine: showAll(mine, visitor), others: showAll(others, visitor) };
 }
 
+/** How many koffers have arrived, and how long that usually took. No names, and nothing about one job. */
+export async function readTally(): Promise<{ done: number; hours?: number }> {
+  const [row] = await query<{ done: number; timed: number; seconds: number | null }>(
+    `SELECT count(*)::int AS done, count(delivered_at)::int AS timed,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM delivered_at - created_at)::float8) AS seconds
+     FROM requests WHERE status IN ('delivered', 'closed')`,
+    [],
+  );
+  // With only a few jobs, the usual time would be the time of one of them.
+  const enough = row!.timed >= TALLY_AFTER && row!.seconds !== null;
+  return { done: row!.done, hours: enough ? Math.max(1, Math.round(row!.seconds! / 3600)) : undefined };
+}
+export const TALLY_AFTER = 5;
+
 export const readId = (text: string | undefined) => (/^[1-9]\d{0,8}$/.test(text ?? '') ? Number(text) : null);
 
 /** Who is on a request and where it stands. For notices only: nothing here is shown as it is. */
 export async function readRow(id: number) {
-  const [row] = await query<Pick<Row, 'status' | 'seeker_id' | 'broker_id' | 'harvester_id' | 'runner_id'>>(
-    'SELECT status, seeker_id, broker_id, harvester_id, runner_id FROM requests WHERE id = $1',
+  const [row] = await query<Pick<Row, 'status' | 'seeker_id' | 'broker_id' | 'harvester_id' | 'runner_id' | 'escort'>>(
+    'SELECT status, seeker_id, broker_id, harvester_id, runner_id, escort FROM requests WHERE id = $1',
     [id],
   );
   return row;
@@ -223,7 +270,15 @@ export async function readRequest(visitor: Visitor, idText: string | undefined):
   if (!id) return null;
   await tidy();
   const [row] = await query<Row>('SELECT * FROM requests WHERE id = $1', [id]);
-  return row ? show(row, visitor) : null;
+  const shown = row ? show(row, visitor) : null;
+  const onJob = row && [row.seeker_id, row.broker_id, row.harvester_id, row.runner_id].includes(visitor.id);
+  if (shown && (onJob || isArchitekt(visitor)) && !ENDED.includes(shown.status)) {
+    shown.messages = (await query<{ part: Part | 'architekt'; body: string }>(
+      'SELECT part, body FROM (SELECT id, part, body FROM job_messages WHERE job = $1 ORDER BY id DESC LIMIT $2) t ORDER BY id',
+      [id, SHOWN_MESSAGES],
+    )).map(({ part, body }) => ({ from: part, text: body }));
+  }
+  return shown;
 }
 
 /** What was typed in one field, cleaned. */
@@ -256,18 +311,22 @@ export async function post(visitor: Visitor, form: FormData): Promise<{ id: numb
   if (spot === null) return { problem: 'spot' };
   // The koffer must have somewhere to go: a place from the lists, or the seeker's own words.
   if (!spot && !destination) return { problem: 'missing' };
+  // A choice of several is taken together: the soonest day counts, and "escort" asks for a guard.
+  const wants = readLine(form, 'soon').split(',');
+  const days = Object.keys(board.soon).map(Number).find((d) => wants.includes(String(d))) ?? null;
+  const escort = wants.includes('escort') || ['on', 'true'].includes(readLine(form, 'escort'));
   // A job that should have closed does not count as open.
   await tidy();
   // Withdrawn requests count for the day, so that nobody can fill the table by posting and withdrawing.
   const [row] = await query<{ id: number | null; room: boolean }>(
     `WITH load AS MATERIALIZED (SELECT * FROM seeker_load($5)),
      made AS (
-       INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name, destination_spot)
-       SELECT $1, $2, $3, $4, $5, $6, $8 FROM load WHERE live < $7 AND today < $9
+       INSERT INTO requests (koffer, title, details, destination, seeker_id, seeker_name, destination_spot, needed_by, escort)
+       SELECT $1, $2, $3, $4, $5, $6, $8, now() + make_interval(days => $10::int), $11::boolean FROM load WHERE live < $7 AND today < $9
        RETURNING id
      )
      SELECT (SELECT id FROM made) AS id, live < $7 AS room FROM load`,
-    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN, spot, MAX_A_DAY],
+    [koffer, title, details, destination, visitor.id, visitor.name, MAX_OPEN, spot, MAX_A_DAY, days, escort],
   );
   if (row!.id !== null) return { id: row!.id };
   return { problem: row!.room ? 'often' : 'many' };
@@ -293,6 +352,42 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
     return rows.length ? null : 'late';
   };
   const { name } = visitor;
+  const end = async (set: string, where: string, extra: unknown[] = []) => {
+    const problem = await change(set, where, extra);
+    if (!problem) await hush();
+    return problem;
+  };
+
+  // Neither of these moves the job, so neither touches updated_at, which the time limits run on.
+  if (action === 'say') {
+    const message = readLine(form, 'message');
+    if (!message) return 'missing';
+    if (message.length > limits.message) return 'long';
+    const sent = await query(
+      `INSERT INTO job_messages (job, sender_id, part, body)
+       SELECT id, $2, CASE $2 WHEN seeker_id THEN 'seeker' WHEN broker_id THEN 'broker'
+           WHEN harvester_id THEN 'harvester' WHEN runner_id THEN 'runner' ELSE 'architekt' END, $3
+       FROM requests
+       WHERE id = $1 AND status IN ${LIVE} AND broker_id IS NOT NULL
+         AND ($4::boolean OR $2 IN (seeker_id, broker_id, harvester_id, runner_id))
+         AND (SELECT count(*) FROM job_messages WHERE job = $1 AND sender_id = $2 AND created_at > now() - interval '1 day') < $5
+       RETURNING id`,
+      [id, visitor.id, message, isArchitekt(visitor), MAX_MESSAGES],
+    );
+    return sent.length ? null : 'unsent';
+  }
+  if (action === 'thank') {
+    const stars = Number(readLine(form, 'stars'));
+    const note = readLine(form, 'note');
+    if (!Object.hasOwn(board.stars, stars)) return 'missing';
+    if (note.length > limits.thanks) return 'long';
+    const rows = await query(
+      `UPDATE requests SET thanks = $3, thanks_note = $4
+       WHERE id = $1 AND seeker_id = $2 AND status IN ('delivered', 'closed') AND thanks IS NULL RETURNING id`,
+      [id, visitor.id, stars, note],
+    );
+    return rows.length ? null : 'late';
+  }
 
   switch (action) {
     case 'price': {
@@ -339,15 +434,17 @@ export async function act(visitor: Visitor, idText: string | undefined, form: Fo
     case 'drop-hunt':
       return change("status = 'agreed', harvester_id = NULL, harvester_name = NULL", "harvester_id = $2 AND status = 'hunting'");
     case 'deliver':
-      return change("status = 'delivered'", "runner_id = $2 AND status = 'carrying'");
+      return change("status = 'delivered', delivered_at = now()", "runner_id = $2 AND status = 'carrying'");
     case 'close':
-      return change(`status = 'closed', ${ERASE}`, "$2 IN (seeker_id, broker_id) AND status = 'delivered'");
+      return end(`status = 'closed', ${ERASE}`, "$2 IN (seeker_id, broker_id) AND status = 'delivered'");
     case 'withdraw':
-      return change(`status = 'withdrawn', ${ERASE}`, "seeker_id = $2 AND status IN ('posted', 'priced', 'agreed')");
+      return end(`status = 'withdrawn', ${ERASE}`, "seeker_id = $2 AND status IN ('posted', 'priced', 'agreed')");
     case 'call-off':
-      return change(`status = 'called-off', ${ERASE}`, `(broker_id = $2 OR $3) AND status IN ${LIVE}`, [isArchitekt(visitor)]);
+      return end(`status = 'called-off', ${ERASE}`, `(broker_id = $2 OR $3) AND status IN ${LIVE}`, [isArchitekt(visitor)]);
     case 'strike':
       if (!isArchitekt(visitor)) return 'late';
-      return (await query('DELETE FROM requests WHERE id = $1 RETURNING id', [id])).length ? null : 'late';
+      if (!(await query('DELETE FROM requests WHERE id = $1 RETURNING id', [id])).length) return 'late';
+      await hush();
+      return null;
   }
 }

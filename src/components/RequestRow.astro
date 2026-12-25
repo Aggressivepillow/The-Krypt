@@ -2,7 +2,7 @@
 import { board } from '../data/krypt';
 import Art from './Art.astro';
 import type { Shown } from '../server/board';
-import { amount } from '../server/format';
+import { amount, date } from '../server/format';
 
 interface Props { request: Shown }
 const { request } = Astro.props;
@@ -16,6 +16,9 @@ const to = request.destination ?? request.destinationSpot;
   <div>
     <h3><a href={`/board/${request.id}/`}>{request.title ?? `${board.sealed} ${request.id}`}</a></h3>
     <p>{request.koffer.name}{to && `, to ${to}`}</p>
+    {(request.neededBy || request.escort) && (
+      <p>{[request.neededBy && `Needed by ${date(request.neededBy)}`, request.escort && 'Escort wanted'].filter(Boolean).join('. ')}</p>
+    )}
   </div>
   <p class="standing">
     <span>{board.statuses[request.status]}</span>

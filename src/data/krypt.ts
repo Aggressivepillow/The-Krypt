@@ -343,7 +343,7 @@ export const enlist = {
   title: 'Give us a name',
   text: 'Sign in with Discord. We never see your password.',
   kept: 'We read your Discord ID and name and, if you are in our server, your nickname and roles there. Signing in keeps them in a cookie in your browser for one day, and nowhere else.',
-  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, with your Discord ID and name. Details and places are erased when a request ends. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until you take your name out from your dossier, or the Architekt strikes them. A private copy of this, without details or places, is kept in case the database is lost.',
+  keptByBoard: 'If you use the request board, here or in Discord, we also store what you write there, with your Discord ID and name. Messages about a job go to the others on it. Details, places and messages are erased when a request ends. A thank-you stays with the job. Finished jobs count toward your rank. A claim stores what you write in it, with your Discord ID and name, until the Architekt strikes it. The title, the names and the prices stay until you take your name out from your dossier, or the Architekt strikes them. A private copy of this, without details or places, is kept in case the database is lost.',
   closed: 'The rolls are closed for now. Come back later.',
   problems: {
     expired: 'That took too long, or it did not start here. Try again.',
@@ -412,6 +412,10 @@ export const board = {
     withdrawn: 'Withdrawn by the seeker',
     'called-off': 'Called off',
   },
+  /** Days a seeker can give. Smallest first: the soonest chosen one counts. */
+  soon: { 1: 'Within a day', 3: 'Within three days', 7: 'Within a week' } as Record<number, string>,
+  stars: { 3: 'Superb', 2: 'Good', 1: 'It arrived' } as Record<number, string>,
+  messages: { title: 'Messages', yours: 'Your message', none: 'Nothing has been said yet.' },
   form: {
     title: 'Post a request',
     warning: 'Write only about things in the game. No real names, accounts or addresses.',
@@ -422,6 +426,13 @@ export const board = {
     destination: 'Where should the koffer go?',
     extra: 'Additional info or requests',
     destinationHint: 'Such as: behind the barn at the farm. Needed if you choose no place above. Only the broker and the runner see it.',
+    soon: 'How soon? (optional)',
+    noHurry: 'No hurry',
+    escort: 'Ask for a guard on the run',
+    extras: 'Hurry or danger? (optional)',
+    stars: 'How did it go?',
+    note: 'A word to the crew (optional)',
+    again: 'Ask again',
     submit: 'Post it',
   },
   spot: {
@@ -476,6 +487,8 @@ export const board = {
     withdraw: { button: 'Withdraw the request', text: 'This cannot be undone. The details and places are erased.' },
     'call-off': { button: 'Call the deal off', text: 'This cannot be undone. The details and places are erased.' },
     strike: { button: 'Strike it from the ledger', text: 'This deletes the request and everyone in it for good.' },
+    say: { button: 'Send a message', text: 'Everyone on this job reads it, and so can the Architekt. Names are not shown.' },
+    thank: { button: 'Thank the crew', text: 'Once only. The crew of this job and the Architekt read it.' },
   },
   backup: {
     link: 'Download a copy of the ledger',
@@ -490,7 +503,18 @@ export const board = {
     amount: 'Write each amount as a whole number, one billion aUEC at most.',
     loss: 'The harvester and the runner would cost more than the price.',
     late: 'That is no longer possible. Someone may have been faster.',
+    unsent: 'The message was not sent. The job may be over, or you have sent twenty about it today.',
   },
+};
+
+/** The public count, at /tally/. */
+export const tally = {
+  title: 'The tally',
+  link: 'The tally',
+  text: 'What the Krypt has delivered. No names, and nothing about any one job.',
+  done: (count: number) => (count === 1 ? '1 koffer delivered' : `${count} koffers delivered`),
+  usual: (hours: number) =>
+    hours < 48 ? `Usually there within ${hours === 1 ? 'an hour' : `${hours} hours`} of asking.` : `Usually there within ${Math.round(hours / 24)} days of asking.`,
 };
 
 /** Shown for the word blinked in Morse code on the entrance page. See ROADMAP.md. */
@@ -601,7 +625,7 @@ export const extras = {
 /** What the Krypt says inside Discord. Requests, claims and ranks use the wording above as well. */
 export const discord = {
   panel: 'Bring what you want found, or take up work. Only you see what opens.',
-  kept: 'The Krypt keeps what you write in a request or a claim, and what the treasury owes and pays you, with your Discord ID and name. Details and places are erased when a request ends.',
+  kept: 'The Krypt keeps what you write in a request or a claim, and what the treasury owes and pays you, with your Discord ID and name. Details, places and messages are erased when a request ends.',
   buttons: { post: 'Post a request', mine: 'My jobs and open work', rank: 'My rank', back: 'Yes, do it' },
   pick: 'Open a request',
   more: (count: number) => `The first 25 of ${count} are listed.`,
@@ -649,6 +673,9 @@ export const discord = {
     agreed: (id: number) => `Request #${id} waits for a harvester.`,
     found: (id: number) => `Request #${id} waits for a runner.`,
     claim: 'A claim waits for your word. Use /claims.',
+    escort: (id: number) => `Request #${id} wants a guard on the run. Answer here if you will stand watch.`,
+    message: (id: number) => `Request #${id} has a new message.`,
+    thanked: (id: number) => `Request #${id}: the seeker has thanked the crew.`,
     yours: (id: number, status: string) => `Request #${id}: ${status.toLowerCase()}.`,
   },
   commands: {
@@ -682,6 +709,8 @@ export const discord = {
     kind: 'Recruit or callout',
     job: 'The number of the request',
     where: 'Where exactly?',
+    soon: 'How soon is it needed?',
+    escort: 'Ask for a guard on the run',
     show: 'What is held, owed and paid',
     received: 'Write down aUEC the treasury received',
     settle: 'Turn a delivered job into pay for its workers',

@@ -2,7 +2,7 @@
 import SpotFields from '../../components/SpotFields.astro';
 import { board, koffers } from '../../data/krypt';
 import Page from '../../layouts/Page.astro';
-import { limits, post, type Problem } from '../../server/board';
+import { limits, post, readRequest, type Problem } from '../../server/board';
 import { announce } from '../../server/bot/announce';
 import { readConfig } from '../../server/config';
 import { boardIsOpen, logFault } from '../../server/db';
@@ -17,6 +17,15 @@ if (!boardIsOpen()) return Astro.redirect('/board/');
 let problem: Problem | undefined;
 let broken = false;
 let form = new FormData();
+// "Ask again" brings the kind and the title back. The details and places were erased.
+const again = Astro.url.searchParams.get('again');
+if (Astro.request.method === 'GET' && again) {
+  const before = await readRequest(visitor, again).catch(logFault);
+  if (before?.again) {
+    form.set('koffer', before.koffer.id);
+    form.set('title', before.title ?? '');
+  }
+}
 if (Astro.request.method === 'POST') {
   form = await Astro.request.formData().catch(() => form);
   try {
@@ -67,6 +76,16 @@ const words = board.form;
             <p id="destination-hint">{words.destinationHint}</p>
           </div>
         </SpotFields>
+      </fieldset>
+      <div>
+        <label for="soon">{words.soon}</label>
+        <select id="soon" name="soon">
+          <option value="">{words.noHurry}</option>
+          {Object.entries(board.soon).map(([value, label]) => <option value={value} selected={typed('soon') === value}>{label}</option>)}
+        </select>
+      </div>
+      <fieldset>
+        <label><input type="checkbox" name="escort" checked={typed('escort') === 'on'} />{words.escort}</label>
       </fieldset>
       <button class="button" type="submit">{words.submit}</button>
       <p>{board.payment}</p>
