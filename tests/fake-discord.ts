@@ -25,6 +25,7 @@ const notices: object[] = [];
 let posted = '';
 /** The members that the daily shout-outs look up, as a test sets them. */
 const members = new Map<string, unknown>();
+const followups = new Map<string, unknown>();
 
 createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${PORT}`);
@@ -37,7 +38,9 @@ createServer(async (req, res) => {
     const sent = text ? JSON.parse(text) : undefined;
     const path = url.pathname.replace('/api/v10', '');
     const answer = /^\/webhooks\/10001\/([\w.-]+)\/messages\/@original$/.exec(path);
+    const followup = /^\/webhooks\/10001\/([\w.-]+)$/.exec(path);
     if (answer && req.method === 'PATCH') answers.set(answer[1]!, sent);
+    else if (followup && req.method === 'POST') followups.set(followup[1]!, sent);
     else if (path === '/guilds/50005/channels') return json(200, [{ id: '700', name: 'brokers-table', type: 0 }, { id: '701', name: 'jobs', type: 0 },
       { id: '702', name: 'seekers-hall', type: 0 },
       // Closed to everyone, as the real one must be.
@@ -54,6 +57,14 @@ createServer(async (req, res) => {
     return json(200, {});
   }
   if (url.pathname === '/answer') return json(200, answers.get(url.searchParams.get('token')!) ?? null);
+  if (url.pathname === '/followup') return json(200, followups.get(url.searchParams.get('token')!) ?? null);
+  // Stands in for the UEX price list.
+  if (url.pathname === '/2.0/commodities') {
+    return json(200, { status: 'ok', data: [
+      { id: 1, name: 'Laranite', price_buy: 2700.4, price_sell: 3100, is_illegal: 0 },
+      { id: 2, name: 'WiDoW', price_buy: 0, price_sell: 25000, is_illegal: 1 },
+    ] });
+  }
   if (url.pathname === '/posted') return json(200, notices);
   if (url.pathname === '/member' && req.method === 'POST') {
     const member = JSON.parse(text);

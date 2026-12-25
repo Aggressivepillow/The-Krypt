@@ -55,6 +55,24 @@ const commands = [
     ],
   },
   { name: 'rank', description: does.rank },
+  { name: 'tonight', description: does.tonight },
+  { name: 'price', description: does.price, options: [option('commodity', asks.commodity, { required: true, autocomplete: true })] },
+  {
+    name: 'op',
+    description: does.op,
+    ...owner,
+    options: [option('title', asks.title, { required: true, max_length: 80 }), option('time', asks.time, { required: true, max_length: 16 })],
+  },
+  {
+    name: 'split',
+    description: does.split,
+    ...owner,
+    options: [
+      option('total', asks.total, { required: true, max_length: 16 }),
+      { type: NUMBER, name: 'op', description: asks.op, min_value: 1 },
+      { type: NUMBER, name: 'percent', description: asks.percent, min_value: 0, max_value: 100 },
+    ],
+  },
   { name: 'owed', description: does.owed },
   { name: 'report', description: does.report },
   {
