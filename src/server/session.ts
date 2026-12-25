@@ -47,7 +47,7 @@ export function endSession(config: Config, cookies: AstroCookies): void {
 }
 
 // The pages that sign-in may lead back to. A list, so that no link can send a member elsewhere.
-const BACK = /^\/(board\/(new\/|[1-9]\d{0,8}\/)?|claims\/)$/;
+const BACK = /^\/(board\/(new\/|[1-9]\d{0,8}\/)?|claims\/|wall\/)$/;
 export const backTo = (path: string | null | undefined): string | undefined => (path && BACK.test(path) ? path : undefined);
 /** Where to send someone who has to sign in before they can see a page. */
 export const enlistFor = (path: string) => (backTo(path) ? `/enlist/?next=${encodeURIComponent(path)}` : '/enlist/');

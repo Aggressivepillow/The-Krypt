@@ -1,0 +1,26 @@
+---
+import { clients } from '../data/krypt';
+import Page from '../layouts/Page.astro';
+---
+<Page title="What to expect | The Krypt" description="What a client of The Krypt can count on, and common questions.">
+  <section class="scroll">
+    <h1>{clients.title}</h1>
+    <p>{clients.text}</p>
+    {clients.sections.map((section) => (
+      <article>
+        <h2>{section.name}</h2>
+        {section.text.map((text) => <p>{text}</p>)}
+      </article>
+    ))}
+    <article>
+      <h2>{clients.faqTitle}</h2>
+      {clients.faq.map(({ ask, answer }) => (
+        <>
+          <h3>{ask}</h3>
+          <p>{answer}</p>
+        </>
+      ))}
+    </article>
+    <a class="onward" href="/board/">Go to the board</a>
+  </section>
+</Page>

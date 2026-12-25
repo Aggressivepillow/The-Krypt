@@ -353,13 +353,28 @@ export const enlist = {
   } as Record<string, string>,
 };
 
+/** The wall of keyholders: members who finished the doors and chose to be listed. */
+export const wall = {
+  title: 'The wall of keyholders',
+  text: 'Those who opened every door and chose to say so. It runs on honour: keep the answers to yourself.',
+  offer: 'Put your name on the wall of keyholders',
+  link: 'The wall of keyholders',
+  sign: 'Add my name',
+  signText: 'You are through the doors. Your Discord name goes on the wall only if you add it.',
+  leave: 'Take my name off',
+  strike: 'Strike',
+  first: 'First through the door',
+  season: (name: string) => `Season ${name}`,
+  empty: 'No names yet.',
+  broken: 'The wall does not answer. Try again in a minute.',
+};
 export const dossier = {
   greeting: 'Your name is in the ledger.',
   seeker: 'An ambassador can give you another role. It shows here the next time you sign in.',
   /** Taking a member out of the database. See src/server/forget.ts. */
   forget: {
     ask: 'Forget me',
-    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. The treasury’s ledger keeps its amounts without your name. Takes you off operations and the list of who is on. The titles of your own requests are erased. This cannot be undone.',
+    text: 'Takes your name and Discord ID off the board and deletes your claims, so your rank starts over. The treasury’s ledger keeps its amounts without your name. Takes you off operations and the list of who is on, and off the wall of keyholders. The titles of your own requests are erased. This cannot be undone.',
     sure: 'Yes, forget me',
     busy: 'You are still on a job that is not finished, or the treasury still owes or holds money of yours. Finish the job or hand it back, or ask the Architekt. Then try again.',
     broken: 'The ledger does not answer, so nothing was changed. Try again in a minute.',
@@ -367,6 +382,21 @@ export const dossier = {
     name: 'Forgotten member',
     title: 'Erased',
   },
+};
+
+/**
+ * One goal for the whole Krypt, shown on the board until it ends. It counts koffers delivered and
+ * received between the two times, each worked by at least two members. The story it unlocks is
+ * told in Discord and is not kept here.
+ */
+export const goal = {
+  title: 'The shared goal',
+  text: 'Every koffer counts, whoever carried it. Reach the mark by the end of March 31, US Eastern time, and a new story is told.',
+  target: 20,
+  from: '2026-12-25T00:00:00Z',
+  until: '2027-04-01T04:00:00Z',
+  reached: 'The mark is reached. Listen for the story.',
+  count: (done: number, target: number) => `${done} of ${target} koffers delivered`,
 };
 
 /** The request board. The keys are used by src/server/board.ts, so change only the wording. */
@@ -511,6 +541,8 @@ export const vault = {
   submit: 'Say it',
   wrong: 'The door stays shut. That is not the word.',
   hint: 'Ask the crew for a hint',
+  again: 'Ask the crew again',
+  waiting: 'Still stuck after half an hour at this door? Come back to this page and the crew will say more.',
   imageAlt: 'A camera frame that looks entirely black.',
   soundLabel: 'A recorded transmission. Its message is in the shape of the sound.',
   saveSound: 'Save the recording',
@@ -520,7 +552,7 @@ export const vault = {
   join: 'Enter the Discord',
   notReady: 'The last lock is still being fitted. Your place is kept, so come back later.',
   changes: (day: string) => `These doors change on ${day}. After that, everybody starts again at the first one.`,
-  kept: 'Your place is kept in a cookie in this browser for 90 days, and nowhere else. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
+  kept: 'Your place, and when you got there, is kept in a cookie in this browser for 90 days, and nowhere else unless you add your name to the wall. Everything you need is on this site, in the game or on a public map. You never have to break in, guess at an account or look up a real person.',
 };
 
 /** The frame around the hunt for lost koffers. The hunt itself is a private setting: see src/server/salvage.ts. */
@@ -815,6 +847,68 @@ export const discord = {
   night: { name: 'Krypt night', description: 'The Architekt picks what we play. Press Interested if you are in.', where: 'Open Comms, then in the Verse' },
 };
 
+/** The monthly night, said on the front page. src/scripts/night.ts works out the date of the next one. */
+export const nights = {
+  text: 'One night a month we all turn out: the Saturday closest to the 15th, at 7 pm Eastern.',
+  next: 'Next',
+  /** The day of the first one, and what it is called. */
+  first: '2027-01-16',
+  firstName: 'The first koffer',
+};
+
+/**
+ * What a client can count on, and common questions, at /clients/. It states how the board works,
+ * so check it against src/server/board.ts when a rule changes.
+ */
+export const clients = {
+  title: 'What to expect',
+  link: 'What to expect',
+  text: 'Read this before you ask us for something.',
+  sections: [
+    {
+      name: 'Who sees your request',
+      text: [
+        'Only brokers and the Architekt see who is asking.',
+        'What you want, and your notes for the harvester, are read by brokers and harvesters. Where it goes is told to your broker, your runner and the Architekt.',
+        'Details and places are erased when the request ends.',
+      ],
+    },
+    {
+      name: 'What it costs',
+      text: [
+        'A broker names a price. Nothing starts until you agree to it.',
+        'Every price is in aUEC and paid inside the game. Never pay or accept real money.',
+      ],
+    },
+    {
+      name: 'How to cancel',
+      text: [
+        'You can withdraw a request until a harvester takes it. After that, ask your broker to call the deal off.',
+        'When the koffer reaches you, press "Koffer received". Left alone, a delivered job closes after three days, so speak up before then if it is not there.',
+      ],
+    },
+    {
+      name: 'What we will not take',
+      text: [
+        'Anything outside the game: real names, addresses or accounts, real hacking, or anything paid in real money.',
+        'Exploits, cheats or duping.',
+        'Harassment, or griefing dressed up as roleplay.',
+      ],
+    },
+  ],
+  faqTitle: 'Questions people ask',
+  faq: [
+    { ask: 'Does it cost anything to join?', answer: 'No. There are no dues and nothing is sold for real money.' },
+    { ask: 'Do I have to join to ask for something?', answer: 'No. Sign in with Discord and post it on the board.' },
+    { ask: 'How long does a job take?', answer: 'We promise no time. A hunt or a delivery that goes quiet for seven days is offered to someone else.' },
+    { ask: 'How many requests can I have open?', answer: 'Five at once.' },
+    { ask: 'Do I need a ship?', answer: 'Not to ask for something. Carrying koffers is the runner’s work.' },
+    { ask: 'How often do I have to play?', answer: 'There is no minimum. Play when you can, and do what you said you would.' },
+    { ask: 'Can I be in another organization too?', answer: 'Yes. Keep what you hear in one out of the other.' },
+    { ask: 'How old do I have to be?', answer: 'At least 13, which is Discord’s own minimum.' },
+  ],
+};
+
 /** What the site keeps about people, at /privacy/. Change it whenever what is stored changes. */
 export const privacy = {
   title: 'What we keep',
@@ -823,7 +917,11 @@ export const privacy = {
   sections: [
     { name: 'Signing in', text: [enlist.kept] },
     { name: 'The board and the claims', text: [enlist.keptByBoard] },
-    { name: 'The vault', text: ['The doors and the salvage list keep your place in cookies in your browser, and nowhere else.'] },
+    { name: 'The vault', text: ['The doors and the salvage list keep your place, and the doors when you got there, in cookies in your browser, and nowhere else.'] },
+    {
+      name: 'The wall of keyholders',
+      text: ['Nobody is listed unless they ask. If you finish the doors and add your name, we store your Discord ID and name, which set of doors it was and when you finished. Members who are signed in can read the names. You can take yours off on the wall, the Architekt can take it off, and it is in the private copy of the ledger.'],
+    },
     {
       name: 'The host',
       text: ['The site runs on Vercel and its database on Neon. Like any web host, Vercel records technical details of visits, such as your IP address, for a while.'],
