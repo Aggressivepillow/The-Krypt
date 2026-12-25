@@ -5,6 +5,10 @@ import { act, isArchitekt, limits, post, readBoard, readRequest, type Action } f
 import { act as claim, claimKinds, readAll } from '../claims';
 import type { BotConfig } from '../config';
 import { boardIsOpen, logFault } from '../db';
+import { cleanText } from '../text';
+import { createOp, MAX_AHEAD_DAYS, readOp } from '../ops';
+import { easternTime } from '../payday';
+import { opPress, opView, price, priceChoices, splitCommand, splitCrew, splitRecord, tonight } from './ops';
 import { visitorFrom, type Visitor } from '../discord';
 import { readStandings } from '../rank';
 import { ledgerCommand, owedView, paidClick, payOne } from './money';
@@ -74,6 +78,53 @@ function later(config: BotConfig, i: Interaction, work: (visitor: Visitor) => Pr
     await answer(config, i.token, message);
   })().catch((error) => console.error('Could not answer in Discord:', error instanceof Error ? error.name : 'unknown')));
   return isEphemeral(i) ? { type: 6 } : { type: 5, data: { flags: EPHEMERAL } };
+}
+
+/**
+ * For a message that everybody sees: the work rewrites it, or returns words that only the person
+ * who pressed will read.
+ */
+function redraw(config: BotConfig, i: Interaction, work: (visitor: Visitor) => Promise<Message | string>) {
+  waitUntil((async () => {
+    let result: Message | string;
+    try {
+      const visitor = await identify(config, i);
+      result = !visitor ? words.outsider : boardIsOpen() ? await work(visitor) : board.closed;
+    } catch (error) {
+      logFault(error);
+      result = board.broken;
+    }
+    if (typeof result !== 'string') await answer(config, i.token, result);
+    else await discordCall(config, 'follow-up', 'POST', `/webhooks/${config.clientId}/${i.token}`, { ...say(result), flags: EPHEMERAL });
+  })().catch((error) => console.error('Could not answer in Discord:', error instanceof Error ? error.name : 'unknown')));
+  return { type: 6 };
+}
+
+/** Who sent this, when it can be told at once: in the server, from what Discord sends along. */
+const caller = (config: BotConfig, i: Interaction) =>
+  i.member && i.guild_id === config.server.id ? visitorFrom(config, i.member.user, i.member) : null;
+
+/** The operation is posted for everyone, so anything wrong is said before that, to its writer alone. */
+function newOp(config: BotConfig, i: Interaction, options: Record<string, string>) {
+  const visitor = caller(config, i);
+  if (!visitor || !isArchitekt(visitor)) return now(say(words.notYours));
+  if (!boardIsOpen()) return now(say(board.closed));
+  const title = cleanText(options.title ?? '').replace(/\s+/g, ' ').slice(0, limits.title);
+  if (!title) return now(say(words.ops.badTitle));
+  const starts = easternTime(options.time ?? '');
+  const ahead = starts ? starts.getTime() - Date.now() : 0;
+  if (!starts || ahead <= 0 || ahead > MAX_AHEAD_DAYS * 86_400_000) return now(say(words.ops.badTime));
+  waitUntil((async () => {
+    let message: Message;
+    try {
+      message = opView((await readOp(await createOp(title, starts)))!);
+    } catch (error) {
+      logFault(error);
+      message = say(board.broken);
+    }
+    await answer(config, i.token, message);
+  })().catch((error) => console.error('Could not answer in Discord:', error instanceof Error ? error.name : 'unknown')));
+  return { type: 5, data: {} };
 }
 
 /** Discord sends the roles with every click in the server. In a direct message they are asked for. */
@@ -233,12 +284,16 @@ function command(config: BotConfig, i: Interaction) {
   switch (i.data?.name) {
     case 'panel': {
       // The one message that everybody sees. The buttons open private answers.
-      const caller = i.member && i.guild_id === config.server.id ? visitorFrom(config, i.member.user, i.member) : null;
-      if (!caller || !isArchitekt(caller)) return now(say(words.notYours));
+      const visitor = caller(config, i);
+      if (!visitor || !isArchitekt(visitor)) return now(say(words.notYours));
       const buttons = [button('post', words.buttons.post, 1), button('mine', words.buttons.mine), button('rank', words.buttons.rank)];
       return { type: 4, data: { content: `**${board.title}**\n${words.panel}\n${board.payment}\n-# ${words.kept}`, components: rows(buttons), allowed_mentions: quiet } };
     }
     case 'board': return later(config, i, list);
+    case 'op': return newOp(config, i, options);
+    case 'split': return later(config, i, (v) => splitCommand(v, options));
+    case 'tonight': return later(config, i, (v) => tonight(v));
+    case 'price': return later(config, i, (v) => price(v, options.commodity));
     case 'owed': return later(config, i, owedView);
     case 'ledger': return later(config, i, (v) => ledgerCommand(config, v, i));
     case 'rank': return later(config, i, rank);
@@ -271,6 +326,12 @@ function click(config: BotConfig, i: Interaction) {
   const chosen = i.data?.values?.[0] ?? '';
   switch (verb) {
     case 'post': return postModal();
+    case 'opsit':
+    case 'opleave':
+    case 'opclose': return redraw(config, i, (v) => opPress(v, verb, first, second));
+    case 'crew': return later(config, i, (v) => splitCrew(config, v, i, first));
+    case 'splitdo': return later(config, i, (v) => splitRecord(v, first, second, third ?? ''));
+    case 'ready': return later(config, i, (v) => tonight(v, first));
     case 'mine': return later(config, i, list);
     case 'rank': return later(config, i, rank);
     case 'open': return later(config, i, (v) => open(v, first || chosen));
@@ -299,10 +360,11 @@ function click(config: BotConfig, i: Interaction) {
   }
 }
 
-export function handle(config: BotConfig, i: Interaction): object {
+export async function handle(config: BotConfig, i: Interaction): Promise<object> {
   if (i.type === PING) return { type: 1 };
   if (i.type === AUTOCOMPLETE) {
     const wanted = String(i.data?.options?.find((o) => o.focused)?.value ?? '').toLowerCase();
+    if (i.data?.name === 'price') return { type: 8, data: { choices: await priceChoices(wanted) } };
     return { type: 8, data: { choices: SPOTS.filter((s) => s.name.toLowerCase().includes(wanted)).slice(0, 25) } };
   }
   if (i.type === COMMAND) return command(config, i);

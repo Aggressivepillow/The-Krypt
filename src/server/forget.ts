@@ -51,6 +51,13 @@ export async function forget(visitor: Visitor): Promise<'gone' | 'busy'> {
        WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
      ), told AS (
        DELETE FROM notices WHERE what LIKE '% ' || $1 AND NOT EXISTS (SELECT 1 FROM busy)
+     ), seats AS (
+       DELETE FROM op_seats WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
+     ), listed AS (
+       DELETE FROM ready WHERE member_id = $1 AND NOT EXISTS (SELECT 1 FROM busy)
+     ), crews AS (
+       -- A split is only the choosing of a crew. What it wrote is in the ledger, handled above.
+       DELETE FROM splits WHERE crew @> jsonb_build_array(jsonb_build_object('id', $1::text)) AND NOT EXISTS (SELECT 1 FROM busy)
      )
      SELECT EXISTS (SELECT 1 FROM busy) AS busy`,
     [visitor.id, visitor.name, mark, dossier.forget.name, dossier.forget.title],
